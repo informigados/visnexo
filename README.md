@@ -1,10 +1,9 @@
-﻿<p align="center">
-  <img src="images/app/app.png" alt="Visnexo" width="88">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/app/visnexo-dark.svg">
+  <img src="images/app/visnexo-light.svg" alt="Visnexo" width="306" height="80">
+</picture>
 
-<h1 align="center">Visnexo</h1>
-
-<p align="center">Local video monitoring, motion review, and image capture for Windows.</p>
+Local video monitoring, motion review, and image capture for Windows.
 
 [![Release](https://img.shields.io/github/v/release/informigados/visnexo?logo=github)](https://github.com/informigados/visnexo/releases)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#-install-on-windows)
