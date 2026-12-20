@@ -1,0 +1,385 @@
+#include "studio.h"
+#include "motion.h"
+#include <QElapsedTimer>
+#include <QDateTime>
+#include <QDir>
+#include <QSqlDatabase>
+#include <QThread>
+#include <QSaveFile>
+#include <QSettings>
+#include <QUuid>
+#include <opencv2/imgproc.hpp>
+
+QImage Images::requestImage(const QString& id, QSize* size, const QSize&) {
+    if (id.startsWith("photo/") || id.startsWith("thumb/")) {
+        auto img=photoImage(id.section('/',1,1).toInt(),id.startsWith("thumb/"));
+        if (size) *size=img.size();
+        return img;
+    }
+    if (id.startsWith("preview/")) { if (size) *size=preview.size(); return preview; }
+    if (id.startsWith("frozen/") || id.startsWith("sample/")) {
+        auto img=id.startsWith("frozen/") ? frozen : sampleImage(id.section('/',1,1).toInt(),true);
+        if (size) *size=img.size();
+        return img;
+    }
+    if (id.startsWith("event/")) {
+        auto preview=eventPreview(id.section('/',1).toInt());
+        if (size) *size=preview.size();
+        return preview;
+    }
+    auto img = id.startsWith("result/") ? analyzed.original : id.startsWith("a") ? current.original : current.processed;
+    if (id.startsWith("a/q") || id.startsWith("b/q")) {
+        const int side=id.section('/',1,1).mid(1).toInt();
+        if ((side==640 || side==1280 || side==1920 || side==3840) && std::max(img.width(),img.height())>side)
+            img=img.scaled(side,side,Qt::KeepAspectRatio,Qt::FastTransformation);
+    }
+    if (size) *size = img.size();
+    return img;
+}
+
+static bool validEventInterval(int value) {
+    return value==0 || value==10 || value==30 || value==60 || value==300;
+}
+EventPolicy::EventPolicy() {
+    QSettings settings;
+    logging=settings.value("events/enabled",true).toBool();
+    const int value=settings.value("events/intervalSeconds",0).toInt();
+    if(validEventInterval(value)) seconds=value;
+}
+void EventPolicy::setEnabled(bool value) {
+    if(logging.exchange(value)==value)return;
+    QSettings().setValue("events/enabled",value);
+    emit changed();
+}
+void EventPolicy::setInterval(int value) {
+    if(!validEventInterval(value) || seconds.exchange(value)==value)return;
+    QSettings().setValue("events/intervalSeconds",value);
+    emit changed();
+}
+
+Studio::Studio(Images* provider,int id,std::shared_ptr<EventPolicy> policy)
+    : images(provider),eventPolicy(policy ? policy : std::make_shared<EventPolicy>()),channel(id) {
+    modelIndex=availableDetectors().value(0,2).toInt();
+    connect(&recorder,&visnexo::Recorder::status,this,&Studio::recording,Qt::QueuedConnection);
+    connect(&recorder,&visnexo::Recorder::committed,this,&Studio::videoSaved,Qt::QueuedConnection);
+    connect(&timer, &QTimer::timeout, this, &Studio::refresh);
+    timer.setInterval(16);
+}
+Studio::~Studio() {
+    stop();
+    if (inference.joinable()) { inference.request_stop(); inference.join(); }
+    if (motionCommand.joinable()) motionCommand.join();
+    if (network.joinable()) network.join();
+    if (worker.joinable()) worker.join();
+    if (saver.joinable()) saver.join();
+    if (photoWriter.joinable()) photoWriter.join();
+    if (writer.joinable()) writer.join();
+    if (exporter.joinable()) exporter.join();
+    if (scanner.joinable()) scanner.join();
+    if (seeker.joinable()) seeker.join();
+    const auto name = QString::number(quintptr(QThread::currentThreadId()));
+    if (QSqlDatabase::contains(name)) QSqlDatabase::removeDatabase(name);
+}
+void Studio::stop() { worker.request_stop(); }
+
+void Studio::camera(int index, int mode, QString name) {
+    if (index < 0 || name.isEmpty()) return;
+    visnexo::Source s{{}, index};
+    QStringList ids;
+    if (visnexo::cameras(&ids).value(index)!=name) { emit notice("Atualize a lista de câmeras"); return; }
+    s.fingerprint=ids.value(index);
+    s.expectedName = name;
+    s.fps=requestedRate;
+    if (mode == 1) { s.width=640; s.height=480; }
+    if (mode == 2) { s.width=1280; s.height=720; }
+    if (mode == 4) { s.width=3840; s.height=2160; }
+    if (mode == 3) { s.width=1920; s.height=1080; }
+    begin(s);
+}
+void Studio::file(QUrl url) {
+    const auto path = url.toLocalFile();
+    if (!url.isLocalFile() || path.isEmpty() || !url.host().isEmpty() ||
+        !QStringList{"mp4","avi","mov","mkv","webm","m4v"}.contains(QFileInfo(path).suffix().toLower())) {
+        emit notice("Selecione um vídeo local compatível");
+        return;
+    }
+    begin({path});
+}
+
+static QImage wrapFrame(cv::Mat mat, QImage::Format format) {
+    auto data = new cv::Mat(std::move(mat));
+    return QImage(data->data, data->cols, data->rows, data->step, format,
+                  [](void* p){delete static_cast<cv::Mat*>(p);}, data);
+}
+
+void Studio::begin(visnexo::Source source,QString id,QString name) {
+    if (timer.isActive() || searching) return;
+    const auto generation=++sourceGeneration;
+    switching=false;
+    requestedQuality=-1;
+    currentSource=source;
+    emit qualityChanged();
+    emit ptzChanged(source.onvif.pan,source.onvif.zoom,ptzBusy);
+    deviceId=id;
+    deviceName=name;
+    emit registrationChanged(name);
+    if (id.isEmpty()) emit recordingProfileLoaded({});
+    received=presented=retries=analyses=0;
+    inferenceMs=0;
+    delays.clear();
+    arrival=ended=-1;
+    clock.start();
+    motion=storageError=false;
+    eventCount=0;
+    images->current = pending = {};
+    ++aiGeneration;
+    images->analyzed={};
+    emit aiResult({});
+    priorMessage.clear();
+    running = true;
+    skipped = 0;
+    message = "Abrindo fonte…";
+    timer.start();
+    refresh();
+    worker = std::jthread([this, source,id,name,generation](std::stop_token token) {
+        QString result;
+        auto started = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+        const QString kind=QString("C%1 · ").arg(channel)+(!source.streamUrl.isEmpty() ? "Rede" : source.live() ? "Webcam" : "Arquivo")+(name.isEmpty() ? QString{} : " · "+name);
+        const auto session=QUuid::createUuid().toString(QUuid::Id128);
+        visnexo::Motion detector;
+        qint64 lastSavedEvent=-1;
+        QElapsedTimer elapsed;
+        elapsed.start();
+        Pair last;
+        cv::Mat previous;
+        Profile prior;
+        int lastEpoch=-1;
+        std::vector<double> samples;
+        try {
+            result = visnexo::run(source, token, [&](visnexo::Frame frame) {
+
+                const auto now=clock.elapsed();
+                Profile params;
+                auto utc=QDateTime::currentDateTimeUtc();
+                int sensitivity,mode;
+                bool preview;
+                visnexo::Pipeline config;
+                { std::lock_guard guard(lock); arrival=now; ++received; params=profile; config=pipeline; sensitivity=level; mode=motionMode; preview=thumbnails; }
+                if (lastEpoch!=config.epoch) {
+                    lastEpoch=config.epoch;
+                    detector={}; previous.release();
+                }
+                auto inputSize=frame.pixels.size();
+                auto hidden=config.prepare(frame.pixels);
+                auto size=frame.pixels.size();
+                auto area=config.roi.pixels(size);
+                auto change=config.motion ? detector.inspect(frame.pixels(area),elapsed.elapsed(),sensitivity,mode)
+                                          : visnexo::Change{};
+                auto t = std::chrono::steady_clock::now();
+                if (params!=prior) previous.release();
+                prior=params;
+                auto processed=config.filters ? process(frame.pixels,params,previous) : frame.pixels;
+                if (!hidden.empty()) processed(hidden).setTo(0);
+                auto format=processed.channels()==1 ? QImage::Format_Grayscale8 : QImage::Format_BGR888;
+                last = {wrapFrame(std::move(frame.pixels), QImage::Format_BGR888),
+                        wrapFrame(std::move(processed), format), frame.count, frame.fps};
+                last.arrival=now;
+                last.ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now()-t).count();
+                if (samples.size()<10000) samples.push_back(last.ms);
+                else samples[(frame.count-1)%10000] = last.ms;
+                last.metadata={{"inputWidth",inputSize.width},{"inputHeight",inputSize.height},{"utc",utc.toString(Qt::ISODateWithMs)},{"source",kind},{"session",session},{"deviceId",id},
+                    {"frame",frame.count},{"position",frame.positionMs},{"mode",mode},{"level",sensitivity}};
+                for (const auto& region:change.regions) {
+                    auto r=visnexo::project(region,area,size);
+                    last.regions.append(QVariantMap{{"x",r.x},{"y",r.y},{"w",r.width},{"h",r.height}});
+                }
+                { std::lock_guard guard(lock); if (pipeline.epoch!=config.epoch) return; }
+                recorder.push(last.original,config.filters ? last.processed : QImage{},elapsed.elapsed(),change.active,lastEpoch);
+                // Each channel throttles its own session. Recording still sees all motion.
+                const bool logEvent=change.newEvent && eventPolicy->accepts(now,lastSavedEvent);
+                const bool saved=logEvent && recordEvent(last,change.percent,preview);
+                if(saved)lastSavedEvent=now;
+                std::lock_guard guard(lock);
+                if (pipeline.epoch!=config.epoch) return;
+                if (pending.frames) ++skipped;
+                motion=change.active;
+                if (logEvent) {
+                    if(saved)++eventCount;
+                    storageError=!saved;
+                }
+                pending = last;
+                message = !source.streamUrl.isEmpty() ? "Câmera de rede" : source.live() ? "Câmera ativa" : "Reproduzindo vídeo";
+            }, [&](QString msg){ detector={}; previous.release();
+                std::lock_guard guard(lock); ++retries; motion=false; message=msg; },visnexo::openDevice,
+                [&](visnexo::Source& active,visnexo::Reader& reader,cv::Mat& probe){
+                    if(!applyQuality(active,reader,probe,generation))return false;
+                    detector={};
+                    previous.release();
+                    return true;
+                });
+            if (last.frames) {
+                std::sort(samples.begin(), samples.end());
+                if (!recordSession(started, kind, last, skipped,
+                                   samples[(samples.size()-1)/2], samples[(95*samples.size()-1)/100]))
+                    result += " · Falha ao salvar sessão";
+            }
+        } catch (const std::exception&) { result = "Falha no processamento"; }
+        std::lock_guard guard(lock);
+        recorder.finish();
+        releaseDatabase();
+        motion=false;
+        ended=clock.elapsed();
+        running = false;
+        message = result;
+    });
+}
+
+void Studio::refresh() {
+    QVariantMap state;
+    {
+        std::lock_guard guard(lock);
+        if (!pending.frames && running && message==priorMessage) return;
+        priorMessage=message;
+        if (pending.frames) {
+            images->current = std::exchange(pending, Pair{});
+            ++presented;
+            delays.push_back(clock.elapsed()-images->current.arrival);
+            if (delays.size()>240) delays.pop_front();
+            ++revision;
+        }
+        const auto& p = images->current;
+        state = {{"regions",p.regions},{"meta",p.metadata},{"activity",motion},{"eventCount",eventCount},{"storageError",storageError},{"running",running},{"message",message},{"frames",p.frames},{"skipped",skipped},
+                 {"fps",p.fps},{"ms",p.ms},{"revision",revision},
+                 {"inputResolution",QString("%1 × %2").arg(p.metadata.value("inputWidth").toInt()).arg(p.metadata.value("inputHeight").toInt())},
+                 {"width",p.original.width()},{"height",p.original.height()},
+                 {"resolution",QString("%1 × %2").arg(p.original.width()).arg(p.original.height())}};
+        if (!running) timer.stop();
+    }
+    if(!timer.isActive() && switching){
+        switching=false;
+        emit qualityChanged();
+    }
+    emit updateView(state);
+    analyze();
+}
+
+void Studio::save(QUrl folder) {
+    if (!folder.isLocalFile() || !folder.host().isEmpty() || !images->current.frames) return;
+    if (saver.joinable()) { emit notice("Salvamento em andamento"); return; }
+    saver = std::jthread([this, p=images->current, dir=QDir(folder.toLocalFile())] {
+        QString prefix = dir.filePath("Visnexo-" + QUuid::createUuid().toString(QUuid::Id128));
+        auto write = [&](QString suffix, const QImage& image) {
+            QSaveFile file(prefix + suffix);
+            return file.open(QIODevice::WriteOnly) && image.save(&file, "PNG") && file.commit();
+        };
+        bool ok = write("-original.png",p.original) && write("-processada.png",p.processed);
+        QMetaObject::invokeMethod(this,[this,ok]{
+            saver.join();
+            emit notice(ok ? "Duas imagens PNG salvas" : "Falha ao salvar o par de imagens");
+        });
+    });
+}
+
+void Studio::configure(int filter, int brightness, int contrast, int threshold) {
+    Profile next{filter,brightness,contrast,threshold};
+    std::lock_guard guard(lock);
+    if (next.valid()) profile=next;
+}
+void Studio::exportProfile(QUrl path) {
+    emit notice(profile.save(path) ? "Perfil salvo" : "Falha ao salvar perfil");
+}
+QVariantList Studio::importProfile(QUrl path) {
+    Profile next;
+    if (!next.load(path)) { emit notice("Perfil inválido"); return {}; }
+    return {next.filter,next.brightness,next.contrast,next.threshold};
+}
+
+void Studio::observe(int sensitivity, bool preview) {
+    std::lock_guard guard(lock);
+    level=std::clamp(sensitivity,0,2);
+    thumbnails=preview;
+}
+
+void Studio::discover() {
+    if (searching || timer.isActive()) return;
+    searching=true;
+    network=std::jthread([this]{
+        auto list=visnexo::discover();
+        QMetaObject::invokeMethod(this,[this,list]{
+            profiles=list;
+            searching=false;
+            QStringList names;
+            for (const auto& item:profiles) names<<item.title;
+            emit discovered(names);
+        });
+    });
+}
+void Studio::connectProfile(int index) {
+    if (searching || timer.isActive() || index<0 || index>=profiles.size()) return;
+    searching=true;
+    network=std::jthread([this,profile=profiles.at(index)]{
+        auto uri=visnexo::resolveStream(profile);
+        QMetaObject::invokeMethod(this,[this,uri,profile]{
+            searching=false;
+            emit connectionDone();
+            if (uri.isEmpty()) { emit notice("Transmissão indisponível ou protegida"); return; }
+            visnexo::Source s;
+            s.streamUrl=uri;
+            s.onvif=profile;
+            s.alternatives=visnexo::matchingProfiles(profile,profiles);
+            begin(s);
+        });
+    });
+}
+
+bool Studio::ptz(QString command) {
+    const auto p=currentSource.onvif;
+    if(switching || ptzBusy || !timer.isActive() || !images->current.frames || visnexo::ptzBody(p,command).isEmpty())return false;
+    if (command!="stop" && (pipeline.hide || QUrl(currentSource.streamUrl).host()!=p.media.host()))return false;
+    ptzBusy=true;
+    emit ptzChanged(p.pan,p.zoom,true);
+    motionCommand=std::jthread([this,p,command]{
+        bool ok=visnexo::sendPtz(p,command);
+        QMetaObject::invokeMethod(this,[this,ok,p]{
+            ptzBusy=false;
+            const auto& active=currentSource.onvif;
+            emit ptzChanged(active.pan,active.zoom,false);
+            if (!ok && active.media==p.media && active.token==p.token)
+                emit notice("A câmera não confirmou o comando PTZ.");
+        });
+    });
+    return true;
+}
+
+void Studio::setMotionMode(int value) {
+    std::lock_guard guard(lock);
+    motionMode=std::clamp(value,0,2);
+}
+
+void Studio::options(QVariantMap v) {
+    visnexo::Pipeline p;
+    p.zoom=std::clamp(v.value("zoom",100).toInt(),100,400);
+    p.turn=std::clamp(v["turn"].toInt(),0,3);
+    p.mirror=v["mirror"].toBool();
+    p.hide=v["hide"].toBool();
+    p.motion=v.value("motion",true).toBool();
+    p.filters=v.value("filters",true).toBool();
+    p.roi=visnexo::Zone::parse(v["roi"].toList());
+    p.mask=visnexo::Zone::parse(v["mask"].toList());
+    p.hz=std::clamp(v.value("hz",5).toInt(),1,30);
+    p.confidence=std::clamp(v.value("confidence",35).toInt(),5,99);
+    p.label=v["label"].toString();
+    {
+        std::lock_guard guard(lock);
+        p.epoch=pipeline.epoch+1;
+        pipeline=p;
+        pending={};
+        motion=false;
+    }
+    if (p.hide || timer.isActive()) {
+        images->current={};
+        priorMessage.clear();
+        refresh();
+    }
+    enableAI(aiEnabled);
+}

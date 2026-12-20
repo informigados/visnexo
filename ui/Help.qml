@@ -1,0 +1,179 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
+
+ColumnLayout {
+    id:guide
+    required property var host
+    property int selectedPage:0
+    spacing:10
+    readonly property var topics:[
+        {page:0,name:"Monitor",title:qsTr("Monitor"),sections:[
+            {heading:qsTr("Primeira imagem"),
+             body:qsTr("Escolha uma câmera USB ou outro dispositivo de vídeo reconhecido pelo Windows e clique em Iniciar. Para câmeras IP ligadas por cabo Ethernet, com ou sem PoE, ou por Wi-Fi, abra Rede local e escolha um perfil ONVIF autorizado. O computador e a câmera devem estar acessíveis na rede local. Abrir vídeo reproduz um arquivo local. O Monitor usa o canal C1 do Mosaico.")},
+            {heading:qsTr("Imagem e movimento"),
+             body:qsTr("Compare Original e Processada. Experimente um filtro e ajuste brilho, contraste e limiar. Salvar par exporta as duas imagens. Se houver muitos alertas, reduza a sensibilidade ou limite a região de interesse.")},
+            {heading:qsTr("IA e privacidade"),
+             body:qsTr("Em Configurações, escolha modelo, confiança mínima e classes. Ative a IA e revise as sugestões em Marcar. A região de interesse limita a análise. Para ocultar uma área nas próximas imagens, use a máscara de privacidade e confira o resultado.")}
+        ]},
+        {page:5,name:"Mosaico",title:qsTr("Mosaico"),sections:[
+            {heading:qsTr("Organizar câmeras"),
+             body:qsTr("Escolha uma grade de até 16 canais e o primeiro canal. Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, buscar câmeras ONVIF, abrir um arquivo ou informar uma URL RTSP, HTTP ou HTTPS. Para uma URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmeras, salve fontes e ajustes e acompanhe CPU, memória e perdas de quadros.")},
+            {heading:qsTr("Controles da câmera"),
+             body:qsTr("Abra a mira para tirar uma foto, gravar ou iniciar um clipe de 15 s. A prévia SD, HD ou UHD altera apenas a exibição. A resolução da fonte afeta a análise e a gravação. O PTZ depende de suporte ONVIF e fica bloqueado com a máscara ativa.")},
+            {heading:qsTr("Tela cheia"),
+             body:qsTr("Dê dois cliques para ampliar e repita para ocupar a tela inteira. F11 projeta a grade. Esc volta uma etapa. Use a roda para zoom e arraste para reposicionar a imagem.")}
+        ]},
+        {page:6,name:"Gravações",title:qsTr("Gravações"),sections:[
+            {heading:qsTr("Escolher o destino"),
+             body:qsTr("Abra a fonte no Mosaico. Em Pasta, escolha onde guardar os vídeos. Selecione o canal, a imagem, os FPS, a resolução e a duração de cada arquivo. Inicie a gravação e confira o estado do canal.")},
+            {heading:qsTr("Quando gravar"),
+             body:qsTr("Contínua grava até você parar. Diária usa o horário local e exige o aplicativo aberto e a fonte ativa. Para Movimento ou Detecção IA, ligue o módulo correspondente e ajuste o tempo antes e depois do evento.")},
+            {heading:qsTr("Reproduzir e exportar"),
+             body:qsTr("Filtre por canal ou data. Libere C1 para reproduzir. Exporte o vídeo inteiro ou use Selecionar trecho para definir início e fim. O formato AVI não inclui áudio. Verifique o espaço livre regularmente.")}
+        ]},
+        {page:8,name:"Capturas",title:qsTr("Capturas"),sections:[
+            {heading:qsTr("Salvar uma imagem"),
+             body:qsTr("Selecione o canal, a vista e o álbum antes de clicar em Capturar. Todos os álbuns salva em Geral. No Mosaico, Capturar visíveis guarda uma imagem original de cada canal visível com vídeo atualizado.")},
+            {heading:qsTr("Organizar álbuns"),
+             body:qsTr("Clique na miniatura para ampliar. Use o lápis para renomear ou mover a imagem. Digite um nome novo para criar um álbum. A busca aceita nome, data, hora ou canal. A data indica quando o quadro foi lido.")},
+            {heading:qsTr("Cópias externas"),
+             body:qsTr("Exportar cria um PNG independente. Mover ou apagar a captura na galeria não altera essa cópia.")}
+        ]},
+        {page:1,name:"Eventos",title:qsTr("Eventos"),sections:[
+            {heading:qsTr("Reduzir o volume"),
+             body:qsTr("Comece com 30 s em Intervalo por canal. Depois de salvar um evento, esse canal ignora novos episódios durante 30 segundos. Outras câmeras continuam independentes. Sem limite registra cada novo episódio.")},
+            {heading:qsTr("Pausar o registro"),
+             body:qsTr("Desmarque Registrar eventos em todos os canais para interromper novos registros e miniaturas. O vídeo e as gravações por movimento continuam. Ao reativar, apenas novos episódios elegíveis entram na lista. A preferência fica salva.")},
+            {heading:qsTr("Revisar um episódio"),
+             body:qsTr("Ative Miniaturas antes da observação em C1 para ampliar e marcar a imagem depois. Sem imagem, ainda é possível classificar o evento. Acima de 200 eventos ativos, os mais antigos vão para a lixeira, inclusive os revisados.")}
+        ]},
+        {page:2,name:"Registros",title:qsTr("Registros"),sections:[
+            {heading:qsTr("Marcar observações"),
+             body:qsTr("Use Marcar no Monitor ou em um evento com miniatura. Arraste para desenhar uma caixa por objeto e escolha a categoria. Confira as sugestões da IA. Para uma imagem sem objetos de interesse, selecione a opção de exemplo negativo.")},
+            {heading:qsTr("Preparar dados"),
+             body:qsTr("Informe local e notas. Use Pendente se ainda não escolheu entre Treino, Validação e Teste. Mantenha a mesma sessão ou local no mesmo conjunto. Salvar registro guarda uma imagem mesmo com Miniaturas desligadas.")},
+            {heading:qsTr("Exportar resultados"),
+             body:qsTr("Filtre os registros antes de exportar. O relatório CSV contém dados sem imagens. A exportação JSONL inclui imagens e marcações. Proteja a pasta de destino.")}
+        ]},
+        {page:3,name:"Histórico",title:qsTr("Histórico"),sections:[
+            {heading:qsTr("Consultar sessões"),
+             body:qsTr("Encerre uma fonte para consultar a sessão. Cada linha mostra data, fonte, resolução, quadros lidos, FPS e quadros pulados na prévia. Para procurar um vídeo salvo, abra Gravações.")},
+            {heading:qsTr("Entender o desempenho"),
+             body:qsTr("FPS indica quantos quadros são lidos por segundo. P50 e P95 resumem o tempo de processamento em milissegundos. Se a prévia pular muitos quadros, reduza a resolução ou a quantidade de canais ativos e compare outra sessão.")}
+        ]},
+        {page:4,name:"Lixeira",title:qsTr("Lixeira"),sections:[
+            {heading:qsTr("Selecionar em lote"),
+             body:qsTr("Marque itens individuais, use Esta página para os itens exibidos ou Todos para incluir todas as páginas do filtro atual. Confira a quantidade antes de confirmar. Limpar seleção desfaz a seleção.")},
+            {heading:qsTr("Restaurar ou excluir"),
+             body:qsTr("Restaurar devolve o item à origem. Se um arquivo já existe no destino, verifique o nome e a pasta. Excluir de vez é irreversível. Revise a seleção e mantenha cópias dos arquivos importantes.")},
+            {heading:qsTr("Arquivos locais"),
+             body:qsTr("Para mover um arquivo local, pare a captura e escolha o arquivo. Ele precisa estar na mesma unidade da lixeira do Visnexo. Confira as permissões e feche programas que estejam usando o arquivo.")}
+        ]},
+        {page:7,name:"Sobre",title:qsTr("Sobre"),sections:[
+            {heading:qsTr("Idioma e aparência"),
+             body:qsTr("Altere o idioma na barra superior ou em Mais → Sobre. A escolha fica salva na conta do Windows. O botão de sol ou lua alterna entre os temas claro e escuro.")},
+            {heading:qsTr("Navegação e atalhos"),
+             body:qsTr("Pressione F1 em uma página para ler a ajuda correspondente. Pesquise uma palavra, escolha um tópico e use Abrir página para ir até ele. Tab e Shift+Tab percorrem os controles. Sobre mostra a versão e os atalhos de visualização.")}
+        ]}
+    ]
+    function normalize(value){
+        return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    }
+    readonly property var results:{
+        const words=normalize(search.text.trim()).split(/\s+/)
+        return topics.filter(topic=>{
+            const content=normalize(topic.title+" "+topic.sections.map(s=>s.heading+" "+s.body).join(" "))
+            return words.every(word=>content.includes(word))
+        })
+    }
+    readonly property var current:results.find(t=>t.page===selectedPage) || results[0] || null
+    onCurrentChanged:article.contentY=0
+    function showTopic(page){
+        search.clear()
+        selectedPage=page
+        Qt.callLater(function(){
+            menu.positionViewAtIndex(guide.results.findIndex(t=>t.page===page),ListView.Contain)
+            search.forceActiveFocus()
+        })
+    }
+    RowLayout {
+        SearchField {
+            id:search;objectName:"helpSearch"
+            Layout.fillWidth:true
+            placeholderText:qsTr("Pesquisar na ajuda")
+            onAccepted:if(guide.current)guide.selectedPage=guide.current.page
+        }
+        AppButton {theme:guide.host;text:"Limpar";glyph:"Fechar";enabled:search.text.length>0;onClicked:{search.clear();search.forceActiveFocus()}}
+    }
+    RowLayout {
+        Layout.fillHeight:true
+        spacing:14
+        ListView {
+            id:menu
+            Layout.preferredWidth:Math.min(235,guide.width*0.26)
+            Layout.fillHeight:true
+            clip:true;spacing:4
+            model:guide.results
+            ScrollBar.vertical:ScrollBar {}
+            delegate:AppButton {
+                required property var modelData
+                objectName:"helpTopic"+modelData.page
+                width:menu.width-10
+                theme:guide.host
+                text:modelData.name
+                selected:!!guide.current && modelData.page===guide.current.page
+                onClicked:{guide.selectedPage=modelData.page;article.contentY=0}
+            }
+        }
+        Rectangle {
+            Layout.fillWidth:true;Layout.fillHeight:true
+            color:guide.host.surface;radius:12;border.color:guide.host.line
+            EmptyState {
+                theme:guide.host;glyph:"Buscar";visible:!guide.current
+                heading:qsTr("Nenhum resultado");hint:qsTr("Altere os filtros ou limpe a pesquisa.")
+            }
+            ColumnLayout {
+                anchors.fill:parent;anchors.margins:16;spacing:12
+                visible:!!guide.current
+                RowLayout {
+                    Label {
+                        Layout.fillWidth:true;font.pixelSize:22;font.bold:true
+                        text:guide.current ? guide.current.title:""
+                        color:guide.host.ink;elide:Text.ElideRight
+                    }
+                    AppButton {
+                        objectName:"helpOpenPage"
+                        theme:guide.host;glyph:"Próxima";text:"Abrir página"
+                        onClicked:if(guide.current){
+                            guide.host.selectTab(guide.current.page)
+                        }
+                    }
+                }
+                Rectangle {Layout.fillWidth:true;implicitHeight:1;color:guide.host.line}
+                Flickable {
+                    id:article
+                    Layout.fillWidth:true;Layout.fillHeight:true
+                    contentWidth:width;contentHeight:body.implicitHeight
+                    clip:true;boundsBehavior:Flickable.StopAtBounds
+                    ScrollBar.vertical:ScrollBar {}
+                    activeFocusOnTab:true
+                    Keys.onDownPressed:contentY=Math.min(Math.max(0,contentHeight-height),contentY+48)
+                    Keys.onUpPressed:contentY=Math.max(0,contentY-48)
+                    Column {
+                        id:body;width:Math.max(0,article.width-16);spacing:18
+                        Repeater {
+                            model:guide.current ? guide.current.sections:[]
+                            Column {
+                                required property var modelData
+                                width:body.width;spacing:5
+                                Label {width:parent.width;text:parent.modelData.heading;color:guide.host.green;font.bold:true;font.pixelSize:16;wrapMode:Text.WordWrap}
+                                Label {width:parent.width;text:parent.modelData.body;color:guide.host.ink;font.pixelSize:14;lineHeight:1.18;wrapMode:Text.WordWrap}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

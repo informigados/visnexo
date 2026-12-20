@@ -1,0 +1,23 @@
+.deps/
+out/
+vcpkg_installed/
+datasets/
+models/
+*.sqlite*
+*.user
+.vs/
+CMakeUserPresets.json
+/.env*
+/docs/
+/brand/
+/tools/
+/ROADMAP.md
+/scripts/carga.ps1
+/images/authors/*.webp
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Projeto externo de referência e dados locais
+/Sistema de Vigilância com Reconhecimento Facial/

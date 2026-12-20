@@ -1,0 +1,781 @@
+#include <QProcess>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+QSqlDatabase database();
+#include "channels.h"
+#include "../benchmarks/load.h"
+#include <opencv2/imgproc.hpp>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickStyle>
+#include <QQuickWindow>
+#include <QTemporaryDir>
+#include <QStandardPaths>
+#include <QUuid>
+#include <QDir>
+#include <QSettings>
+#include <QRegularExpression>
+#include <QQuickItem>
+#include <QTest>
+#include <QSignalSpy>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+
+static QQuickItem* findItem(QQuickItem* parent,QString name) {
+    if (parent->objectName()==name) return parent;
+    for (auto child:parent->childItems())
+        if (auto found=findItem(child,name)) return found;
+    return nullptr;
+}
+
+static int exerciseDataset(QQuickWindow* window, Studio& studio, QTemporaryDir& tmp) {
+    window->setProperty("page",0);
+    if (!QMetaObject::invokeMethod(window,"markFrame")) return 20;
+    QTest::qWait(250);
+    auto area=findItem(window->contentItem(),"drawArea");
+    auto save=findItem(window->contentItem(),"saveSample");
+    if (!area || !save || area->width()<100) return 21;
+    auto point=[&](double x,double y){
+        return area->mapToScene({x*area->width(),y*area->height()}).toPoint();
+    };
+    QTest::mousePress(window,Qt::LeftButton,{},point(.5,.08));
+    QTest::mouseMove(window,point(.63,.21),30);
+    QTest::mouseRelease(window,Qt::LeftButton,{},point(.63,.21));
+    QTest::qWait(150);
+    if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("annotation.png");
+    if (!save->isEnabled()) return 22;
+    QSignalSpy stored(&studio,&Studio::sampleSaved);
+    QTest::mouseClick(window,Qt::LeftButton,{},save->mapToScene(save->boundingRect().center()).toPoint());
+    if (stored.isEmpty() && !stored.wait(3000)) return 23;
+    if (!stored.takeFirst().first().toBool() || studio.samples().size()!=1) return 24;
+    auto id=studio.samples().first().toMap()["id"].toInt();
+    auto record=studio.loadSample(id);
+    auto boxes=record["boxes"].toList();
+    if (record["frame"].toInt()!=50 || record["position"].toInt()!=1960 || boxes.size()!=1 ||
+        std::abs(boxes.first().toMap()["x"].toDouble()-.5)>.01 || sampleImage(id).size()!=QSize(640,480)) return 25;
+    studio.storeSample(boxes,"Jardim","=teste",1,false);
+    if (!stored.wait(3000) || !stored.takeFirst().first().toBool()) return 26;
+    if (studio.freeze(0)["id"].toInt()!=id) return 33;
+    auto originals=studio.events();
+    if (originals.size()!=1 || studio.freeze(originals.first().toMap()["key"].toInt()).isEmpty()) return 34;
+    studio.storeSample({},"Jardim","",2,true);
+    if (!stored.wait(3000) || stored.takeFirst().first().toBool()) return 27;
+    studio.storeSample({},"Jardim","",1,true);
+    if (!stored.wait(3000) || !stored.takeFirst().first().toBool()) return 28;
+    studio.discard();
+    if (!studio.clearEvents() || !studio.events().isEmpty() || studio.samples().size()!=2) return 35;
+    window->setProperty("page",2);
+    QTest::qWait(250);
+    if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("journal.png");
+    QSignalSpy exported(&studio,&Studio::exported);
+    for (bool images:{false,true}) {
+        QFile file(tmp.filePath(images ? "data.jsonl" : "data.csv"));
+        studio.exportSamples(QUrl::fromLocalFile(file.fileName()),{id},images);
+        if (!exported.wait(3000) || !exported.takeFirst().first().toBool() || !file.open(QIODevice::ReadOnly)) return 29;
+        auto bytes=file.readAll();
+        if (!images && !bytes.contains("'=teste")) return 30;
+        if (images && QJsonDocument::fromJson(bytes).object()["jpegBase64"].toString().isEmpty()) return 31;
+    }
+    if (!studio.deleteSample(id) || studio.samples().size()!=1) return 32;
+    auto trash=studio.trash();
+    if (trash.size()!=3 || !studio.changeTrash(trash.first().toMap()["key"].toInt(),false)
+        || studio.samples().size()!=2) return 36;
+    if (!studio.deleteSample(id) || !studio.changeTrash(studio.trash().first().toMap()["key"].toInt(),true)
+        || !sampleImage(id).isNull()) return 37;
+    QFile exportedFile(tmp.filePath("data.csv"));
+    auto url=QUrl::fromLocalFile(exportedFile.fileName());
+    if (!studio.trashFile(url) || exportedFile.exists()) return 38;
+    auto key=studio.trash().first().toMap()["key"].toInt();
+    if (!exportedFile.open(QIODevice::WriteOnly)) return 39;
+    exportedFile.write("collision");
+    exportedFile.close();
+    if (studio.changeTrash(key,false) || !exportedFile.rename(tmp.filePath("other.csv"))) return 40;
+    if (!studio.changeTrash(key,false) || !QFileInfo::exists(url.toLocalFile())) return 41;
+    if (!studio.trashFile(url) || !studio.changeTrash(studio.trash().first().toMap()["key"].toInt(),true)) return 42;
+    for (int i=0;i<12;++i) {
+        auto file=tmp.filePath(QString("row%1.csv").arg(i));
+        QFile f(file);
+        if (!f.open(QIODevice::WriteOnly)) return 43;
+        f.close();
+        if (!studio.trashFile(QUrl::fromLocalFile(file))) return 44;
+    }
+    auto media=findItem(window->contentItem(),"section1");
+    if (!media) return 49;
+    QTest::mouseClick(window,Qt::LeftButton,{},media->mapToScene(media->boundingRect().center()).toPoint());
+    QTest::qWait(100);
+    auto nav=findItem(window->contentItem(),"navigation4");
+    if (!nav || nav->property("text").toString()!="Lixeira") return 49;
+    QTest::mouseClick(window,Qt::LeftButton,{},nav->mapToScene(nav->boundingRect().center()).toPoint());
+    if (window->property("page").toInt()!=4) return 50;
+    QTest::qWait(180);
+    if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("trash.png");
+    auto click=[&](QString name) {
+        auto button=findItem(window->contentItem(),name);
+        if (!button || !button->isEnabled()) return false;
+        QTest::mouseClick(window,Qt::LeftButton,{},button->mapToScene(button->boundingRect().center()).toPoint());
+        QTest::qWait(60);
+        return true;
+    };
+    auto selected=findItem(window->contentItem(),"selectPagetrash");
+    if (!selected || !click("selectPagetrash") || selected->parentItem()->property("count").toInt()!=10) return 70;
+    if (!click("selectAlltrash") || selected->parentItem()->property("count").toInt()!=studio.trash().size()) return 71;
+    auto next=findItem(window->contentItem(),"nextTrash");
+    if (!next || !next->isEnabled()) return 45;
+    QTest::mouseClick(window,Qt::LeftButton,{},next->mapToScene(next->boundingRect().center()).toPoint());
+    QTest::qWait(80);
+    if (next->isEnabled()) return 46;
+    if (!click("selectPagetrash") || selected->parentItem()->property("count").toInt()!=studio.trash().size()-10) return 72;
+    auto confirm=window->findChild<QObject*>("confirmtrash");
+    if (!confirm || !click("purgeSelected") || !confirm->property("visible").toBool()) return 79;
+    if(!QMetaObject::invokeMethod(confirm,"reject") || studio.trash().size()!=14) return 80;
+    QTest::qWait(100);
+    if(!click("purgeSelected") || !QMetaObject::invokeMethod(confirm,"accept") ||
+       !QTest::qWaitFor([&]{return studio.trash().size()==10;},3000)) return 81;
+    if (!click("selectAlltrash") || !click("batchActiontrash") ||
+        !QMetaObject::invokeMethod(confirm,"accept") ||
+        !QTest::qWaitFor([&]{return studio.trash().isEmpty();},3000)) return 82;
+    QSignalSpy photo(&studio,&Studio::photoSaved);
+    for(int i=0;i<2;++i)
+        if (!studio.snapshot("Campo","Insetos",i) || !photo.wait(3000) || !photo.last().first().toBool()) return 73;
+    auto pics=studio.photos();
+    if (pics.size()!=2) return 74;
+    auto a=pics.first().toMap()["key"],b=pics.last().toMap()["key"];
+    auto time=pics.first().toMap()["time"];
+    if (!studio.editPhotos({a,b},"","Jardim") || !studio.editPhotos({a},"Mosca","Insetos") ||
+        studio.editPhotos({b},"../bad","Campo") || studio.photos().first().toMap()["time"]!=time) return 75;
+    window->setProperty("page",8);
+    QTest::qWait(180);
+    if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("photos.png");
+    auto check=findItem(window->contentItem(),"photoCheck"+a.toString());
+    if(!check || !click("photoCheck"+a.toString()) || !check->property("checked").toBool()) return 83;
+    if (!studio.exportPhoto(a.toInt(),QUrl::fromLocalFile(tmp.path())) ||
+        studio.exportPhoto(a.toInt(),QUrl::fromLocalFile(tmp.path()))) return 76;
+    window->setProperty("page",0);
+    if (!studio.moveToTrash("photos",a.toInt()) || studio.photos().size()!=1 ||
+        !studio.changeTrash(studio.trash().first().toMap()["key"].toInt(),false) ||
+        studio.photos().size()!=2 || !studio.moveToTrash("photos",b.toInt()) ||
+        !studio.changeTrash(studio.trash().first().toMap()["key"].toInt(),true) ||
+        !photoImage(b.toInt(),false).isNull()) return 77;
+    window->setProperty("page",0);
+    QSignalSpy inferred(&studio,&Studio::aiResult);
+    window->setProperty("aiOn",true);
+    if (!inferred.wait(6000) || inferred.last().first().toMap()["frame"].toInt()!=50) return 47;
+    if (studio.freeze(-1)["frame"].toInt()!=50) return 48;
+    if (qEnvironmentVariableIsSet("VISNEXO_AI_TEST")) {
+        auto img=QImage(qEnvironmentVariable("VISNEXO_AI_TEST")).convertToFormat(QImage::Format_BGR888);
+        if (img.isNull()) return 51;
+        studio.images->current.original=img;
+        studio.images->current.metadata["session"]="test-objects";
+        studio.enableAI(true);
+        if (!inferred.wait(6000)) return 52;
+        QStringList names;
+        for(auto box:studio.freeze(-1)["boxes"].toList()) names<<box.toMap()["label"].toString();
+        if (!names.contains("Pessoa") || !names.contains("Ônibus")) return 53;
+        const int originalModel=studio.selectedDetector();
+        const auto available=studio.availableDetectors();
+        if(available.contains(QVariant(2))){
+            if(studio.selectedDetector()!=2){
+                studio.selectDetector(2);
+                if(!inferred.wait(6000))return 78;
+            }
+            const auto reviewed=studio.freeze(-1);
+            if(reviewed["model"]!="yolox_s" || reviewed["boxes"].toList().isEmpty())return 78;
+        }
+        if(available.contains(QVariant(1))){
+            if(studio.selectedDetector()!=1){
+                studio.selectDetector(1);
+                if(!inferred.wait(8000))return 85;
+            }
+            const auto reviewed=studio.freeze(-1);
+            if(reviewed["model"]!="yolo26s")return 86;
+            bool bus=false,person=false;
+            for(auto value:reviewed["boxes"].toList()){
+                const auto box=value.toMap();
+                if(box["label"]=="Ônibus" && box["w"].toDouble()>.6 && box["h"].toDouble()>.3)bus=true;
+                if(box["label"]=="Pessoa")person=true;
+            }
+            if(!person || !bus)return 87;
+        }
+        if(studio.selectedDetector()!=originalModel){
+            studio.selectDetector(originalModel);
+            if(!inferred.wait(6000))return 84;
+        }
+    }
+    studio.discard();
+    if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) {
+        QTest::qWait(150);
+        window->grabWindow().save("ai.png");
+        for (int index:{5,6,7}) {
+            window->setProperty("page",index);
+            QTest::qWait(100);
+            window->grabWindow().save(QString("page%1.png").arg(index));
+        }
+        window->setProperty("page",0);
+        auto panel=window->findChild<QObject*>("analysis");
+        if (!panel || !QMetaObject::invokeMethod(panel,"open")) return 55;
+        QTest::qWait(200);
+        window->grabWindow().save("settings.png");
+        QMetaObject::invokeMethod(panel,"close");
+    }
+    return 0;
+}
+
+static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QString& dir,const QString& path) {
+    auto all=engine.rootContext()->contextProperty("channels").toList();
+    if (all.size()!=channelCount) return 56;
+    auto channel=[&](int i){return qobject_cast<Studio*>(all[i].value<QObject*>());};
+    window->setProperty("page",5);
+    auto recorderUI=window->findChild<QObject*>("library");
+    if(!recorderUI)return 148;
+    recorderUI->setProperty("folder",QUrl::fromLocalFile(dir));
+    for (int i=1;i<4;++i) {
+        auto c=channel(i);
+        c->options({{"hide",true},{"mask",QVariantList{0,0,50,50}},{"motion",false}});
+        c->configure(10,0,100,128);
+        c->file(QUrl::fromLocalFile(path));
+        if (i==1) {
+            if(!QTest::qWaitFor([&]{return c->images->current.frames>0;},2000) ||
+               !QMetaObject::invokeMethod(recorderUI,"quick",Q_ARG(QVariant,i),Q_ARG(QVariant,true)) ||
+               !c->health()["recording"].toBool() || c->ptz("up"))return 149;
+        } else if (!c->record(QUrl::fromLocalFile(dir),{{"processed",i==2}}))return 57;
+    }
+    QTest::qWait(800);
+    if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("mosaic.png");
+    for(int i=1;i<4;++i) {
+        auto& p=channel(i)->images->current;
+        if (!p.frames || p.original.pixelColor(50,50)!=QColor(Qt::black)
+            || p.processed.pixelColor(50,50)!=QColor(Qt::black)) return 58;
+    }
+    auto wall=findItem(window->contentItem(),"mosaicWall");
+    auto view=findItem(window->contentItem(),"liveView1");
+    auto card=[&](int n){return findItem(window->contentItem(),"mosaicCard"+QString::number(n));};
+    if(!wall || !view || !card(0) || !card(1) || !card(2) || !card(3)) return 112;
+    if(channel(1)->switchQuality(1) || !channel(1)->streamOptions()["items"].toStringList().isEmpty())return 153;
+    card(1)->setProperty("streamInfo",QVariantMap{{"items",QStringList{"SD · 640 × 480","HD · 1280 × 720"}},
+        {"usb",true},{"busy",false},{"index",0}});
+    auto button=findItem(window->contentItem(),"openTools1");
+    if(!button)return 150;
+    QTest::mouseClick(window,Qt::LeftButton,Qt::NoModifier,button->mapToScene(button->boundingRect().center()).toPoint());
+    QTest::qWait(80);
+    if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW"))window->grabWindow().save("cameraTools.png");
+    if(!button->property("selected").toBool())return 151;
+    auto quality=findItem(window->contentItem(),"sourceQuality1");
+    if(!quality || !quality->isVisible() || quality->isEnabled())return 154;
+    card(1)->setProperty("streamInfo",channel(1)->streamOptions());
+    QTest::keyClick(window,Qt::Key_Escape);
+    QTest::qWait(60);
+    if(button->property("selected").toBool())return 152;
+    const int counts[]={4,2,4,1,6,8,10,12,15,16};
+    for(int layout=0;layout<10;++layout) {
+        wall->setProperty("arrangement",layout);
+        int visible=0;
+        for(int n=0;n<channelCount;++n){
+            auto tile=card(n);
+            if(!tile) return 127;
+            if(!tile->isVisible())continue;
+            ++visible;
+            const auto rect=tile->mapRectToScene(tile->boundingRect());
+            if(rect.width()<140 || rect.height()<84 || rect.left()<0 || rect.right()>window->width()+1 ||
+                rect.bottom()>window->height()+1) return 128;
+            for(int j=0;j<n;++j)
+                if(card(j)->isVisible() && rect.intersects(card(j)->mapRectToScene(card(j)->boundingRect())))return 129;
+        }
+        if(visible!=counts[layout])return 130;
+    }
+    QTest::qWait(60);
+    if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW"))window->grabWindow().save("grid16.png");
+    wall->setProperty("arrangement",1);
+    QTest::qWait(50);
+    if(!card(0)->isVisible() || !card(1)->isVisible() || card(2)->isVisible() || card(3)->isVisible()) return 113;
+    if(!QMetaObject::invokeMethod(view,"magnify",Q_ARG(QVariant,20),Q_ARG(QVariant,5),Q_ARG(QVariant,5)) ||
+       view->property("zoom").toDouble()!=8 || view->property("panX").toDouble()<=0) return 114;
+    if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("duo.png");
+    auto before=channel(0)->photos().size();
+    wall->setProperty("secondary",2);
+    wall->setProperty("primary",1);
+    if(!QMetaObject::invokeMethod(wall,"captureVisible")) return 122;
+    auto gallery=window->findChild<QObject*>("gallery");
+    if(!gallery || !QTest::qWaitFor([&]{return !gallery->property("saving").toBool();},2500)) return 123;
+    auto saved=channel(0)->photos();
+    if(saved.size()!=before+2) return 124;
+    QStringList captured;
+    for(int i=0;i<2;++i) {
+        auto row=saved[i].toMap();
+        auto img=photoImage(row["key"].toInt(),false);
+        if(row["album"]!="Mosaico" || img.size()!=QSize(640,480) ||
+           img.pixelColor(50,50)!=QColor(Qt::black) || img.pixelColor(500,380)==QColor(Qt::black)) return 125;
+        captured.append(row["source"].toString().left(2));
+    }
+    if(!captured.contains("C2") || !captured.contains("C3")) return 126;
+    wall->setProperty("arrangement",2);
+    QTest::qWait(80);
+    if(card(1)->width()<=card(0)->width() || !card(3)->isVisible() || card(3)->y()<=card(2)->y()) return 115;
+    if(!QMetaObject::invokeMethod(view,"reset") || view->property("zoom").toDouble()!=1) return 116;
+    if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("focus.png");
+    wall->setProperty("solo",3);
+    QTest::qWait(50);
+    if(card(1)->isVisible() || !card(3)->isVisible()) return 117;
+    wall->setProperty("solo",-1);
+    wall->setProperty("arrangement",0);
+    wall->setProperty("primary",0);
+    if (!channel(1)->saveDevice("Fonte reservada")) return 86;
+    auto hub=window->findChild<QObject*>("central");
+    if (!hub || !QMetaObject::invokeMethod(hub,"open")) return 87;
+    QTest::qWait(230);
+    if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("control.png");
+    QMetaObject::invokeMethod(hub,"close");
+    auto count=[&]{return QDir(dir).entryList({"Visnexo_C?_*.avi"}).filter(QRegularExpression("(?<!part)[.]avi$")).size();};
+    if (!QTest::qWaitFor([&]{return count()==3;},6000)) return 59;
+    wall->setProperty("arrangement",7);
+    wall->setProperty("primary",11);
+    if(!card(15)->isVisible() || card(9)->isVisible())return 131;
+    if(!QMetaObject::invokeMethod(window,"present",Q_ARG(QVariant,1)))return 132;
+    QTest::qWait(100);
+    if(!window->property("presenting").toBool() || !card(1)->isVisible() || card(0)->isVisible()
+        || card(1)->width()<window->width()-1 || card(1)->height()<window->height()-1)return 133;
+    if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW"))window->grabWindow().save("fullscreen.png");
+    QTest::keyClick(window,Qt::Key_Escape);
+    QTest::qWait(100);
+    if(window->property("presenting").toBool() || !card(15)->isVisible() || wall->property("primary").toInt()!=11)return 134;
+    QTest::keyClick(window,Qt::Key_F11);
+    QTest::qWait(80);
+    if(!window->property("presenting").toBool() || !card(15)->isVisible() || !card(1)->isVisible())return 135;
+    QTest::keyClick(window,Qt::Key_Escape);
+    QTest::qWait(60);
+    if(window->property("presenting").toBool()) return 136;
+    auto doubleClick=[&](QQuickItem* item){
+        QTest::mouseDClick(window,Qt::LeftButton,Qt::NoModifier,item->mapToScene(item->boundingRect().center()).toPoint());
+        QTest::qWait(80);
+    };
+    auto escape=[&](){QTest::keyClick(window,Qt::Key_Escape); QTest::qWait(80);};
+    for(int layout:{9,3}){
+        wall->setProperty("arrangement",layout);
+        wall->setProperty("primary",1);
+        QTest::qWait(80);
+        doubleClick(view);
+        if(wall->property("solo").toInt()!=1 || window->property("presenting").toBool()) return 139;
+        doubleClick(view);
+        if(!window->property("presenting").toBool() || wall->property("displayIndex").toInt()!=1)return 140;
+        escape();
+        if(window->property("presenting").toBool() || wall->property("solo").toInt()!=1)return 141;
+        escape();
+        if(wall->property("solo").toInt()!=-1 || wall->property("arrangement").toInt()!=layout ||
+           wall->property("primary").toInt()!=1 || card(15)->isVisible()!=(layout==9))return 142;
+    }
+    window->setProperty("page",0);
+    QTest::qWait(100);
+    auto monitor=findItem(window->contentItem(),"monitorImage2");
+    if(!monitor || !monitor->isVisible())return 143;
+    doubleClick(monitor);
+    if(window->property("focusPane").toInt()!=2)return 144;
+    doubleClick(monitor);
+    if(window->property("projectedPane").toInt()!=2 || monitor->width()<window->width()-1)return 145;
+    escape();
+    if(window->property("focusPane").toInt()!=2 || window->property("presenting").toBool())return 146;
+    escape();
+    if(window->property("focusPane").toInt()!=0)return 147;
+    auto library=window->findChild<QObject*>("library");
+    library->setProperty("folder",QUrl::fromLocalFile(dir));
+    window->setProperty("page",6);
+    if (!QTest::qWaitFor([&]{return library->property("files").toList().size()==3;},3000)) return 60;
+    for (const auto& entry:library->property("files").toList()) {
+        auto file=entry.toMap()["url"].toUrl().toLocalFile();
+        cv::VideoCapture reader(file.toStdString(),cv::CAP_FFMPEG);
+        cv::Mat frame;
+        if(!reader.read(frame) || cv::mean(frame(cv::Rect(10,10,200,200)))[2]>4) return 61;
+    }
+    if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) { QTest::qWait(100);window->grabWindow().save("library.png"); }
+    auto url=library->property("files").toList().first().toMap()["url"];
+    auto clip=window->findChild<QObject*>("clipDialog");
+    if (!clip || !QMetaObject::invokeMethod(clip,"showFile",Q_ARG(QVariant,url)) ||
+        !QTest::qWaitFor([&]{return clip->property("frames").toInt()>8;},4000)) return 62;
+    if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) { QTest::qWait(150);window->grabWindow().save("clip.png"); }
+    auto c=channel(1);
+    QSignalSpy exported(c,&Studio::trimmed);
+    c->trimRecording(url.toUrl(),QUrl::fromLocalFile(dir),2,8);
+    if (!exported.wait(5000)) return 63;
+    auto cut=exported.last().first().toUrl();
+    cv::VideoCapture reader(cut.toLocalFile().toStdString(),cv::CAP_FFMPEG);
+    if (reader.get(cv::CAP_PROP_FRAME_COUNT)!=6) return 64;
+    QTemporaryDir target;
+    if (!target.isValid()) return 65;
+    QSignalSpy copied(c,&Studio::notice);
+    c->exportRecording(cut,QUrl::fromLocalFile(target.path()));
+    if (!copied.wait(4000) || !copied.last().first().toString().contains("SHA-256")) return 66;
+    QVariantMap pref{{"mode",3},{"processed",true},{"fps",15},{"side",640},{"seconds",900},
+                     {"pre",0},{"post",15},{"from",1320},{"to",0}};
+    if(!c->saveRecordingProfile(pref) || channel(2)->saveRecordingProfile(pref)) return 118;
+    auto invalid=pref;
+    invalid["fps"]=28;
+    if(c->saveRecordingProfile(invalid)) return 119;
+    QTemporaryDir archive;
+    if(!archive.isValid() || !QFile::copy(url.toUrl().toLocalFile(),archive.filePath("Visnexo_C16_test.avi"))) return 137;
+    QSignalSpy found(channel(15),&Studio::listing);
+    channel(15)->scan(QUrl::fromLocalFile(archive.path()));
+    if(!found.wait(2500) || found.first().first().toList().size()!=1)return 138;
+    auto targetChannel=channel(2);
+    auto list=targetChannel->savedDevices();
+    if(list.size()!=1 || !list.first().toMap()["masked"].toBool()) return 88;
+    auto id=list.first().toMap()["id"].toString();
+    auto stats=targetChannel->health();
+    if(stats["received"].toInt()!=50 || !stats["written"].toInt() || stats["delivered"].toInt()+stats["skipped"].toInt()!=50) return 89;
+    QFile output(dir+"/health.json");
+    if(!targetChannel->report(QUrl::fromLocalFile(output.fileName()),all) || !output.open(QIODevice::ReadOnly)) return 90;
+    auto data=output.readAll();
+    if(data.contains("reservada") || data.contains("negative.avi") || QJsonDocument::fromJson(data).object()["channels"].toArray().size()!=channelCount) return 91;
+    targetChannel->options({{"hide",false}});
+    bool leaked=false;
+    auto guard=QObject::connect(targetChannel,&Studio::updateView,window,[&](QVariantMap state){
+        if(state["frames"].toInt() && targetChannel->images->current.original.pixelColor(50,50)!=QColor(Qt::black)) leaked=true;
+    });
+    if(!targetChannel->openDevice(id) || targetChannel->openDevice(id)) return 92;
+    if(!QTest::qWaitFor([&]{return targetChannel->images->current.frames>0;},3000) || leaked) return 93;
+    auto control=findItem(window->contentItem(),"recControl2");
+    QVariant restored;
+    if(!control || !QMetaObject::invokeMethod(control,"preferences",Q_RETURN_ARG(QVariant,restored))
+        || restored.toMap()!=pref || targetChannel->health()["recording"].toBool()) return 120;
+    QObject::disconnect(guard);
+    targetChannel->stop();
+    if(!QTest::qWaitFor([&]{return !targetChannel->health()["running"].toBool();},3000)) return 94;
+    if(!targetChannel->saveDevice("Renomeada") || targetChannel->savedDevices().size()!=1) return 95;
+    if(QProcess::execute(QCoreApplication::applicationFilePath(),{"--verify-profile",dir,id})!=0) return 99;
+    QSqlQuery query(database());
+    if(!query.exec("SELECT payload FROM devices") || !query.next() || query.value(0).toByteArray().contains("negative.avi")) return 96;
+    if(!query.exec("UPDATE devices SET payload=x'0011'") || channel(3)->openDevice(id)) return 97;
+    if(!targetChannel->forgetDevice(id) || !targetChannel->savedDevices().isEmpty()) return 98;
+    return 0;
+}
+
+int main(int argc, char** argv) {
+    QGuiApplication app(argc,argv);
+
+    app.setOrganizationName("INformigados");
+    app.setApplicationName(QUuid::createUuid().toString(QUuid::Id128));
+    app.setApplicationVersion("1.0.0");
+    const int startupArgument=app.arguments().indexOf("--startup-language");
+    const QString startupLanguage=startupArgument<0 ? QString{}:app.arguments().value(startupArgument+1);
+    if(startupArgument>=0){
+        if(startupLanguage.isEmpty())return 202;
+        QSettings settings;
+        settings.setValue("language",startupLanguage);
+        settings.sync();
+        if(settings.status()!=QSettings::NoError)return 203;
+    }
+    if(app.arguments().contains("--languages")){
+        QSettings settings;
+        settings.setValue("language","es");
+        {
+            Languages initial(nullptr);
+            if(initial.code()!="es" || initial.select(-1) || initial.select(initial.names().size()))return 186;
+        }
+        settings.setValue("language","unknown");
+    }
+    QTemporaryDir tmp;
+    if (!tmp.isValid()) return 3;
+    app.setProperty("testStorage",tmp.path());
+    QQuickStyle::setStyle("Basic");
+    auto images = new Images;
+    Studio studio(images);
+    if(argc==4 && app.arguments()[1]=="--verify-profile") {
+        app.setProperty("testStorage",app.arguments()[2]);
+        QSignalSpy loaded(&studio,&Studio::recordingProfileLoaded);
+        if(!studio.openDevice(app.arguments()[3]) || studio.registeredName()!="Renomeada") return 110;
+        if(loaded.size()!=1 || loaded.first().first().toMap()["fps"].toInt()!=15) return 121;
+        if(!QTest::qWaitFor([&]{return images->current.frames>0;},3000) ||
+            images->current.original.pixelColor(50,50)!=QColor(Qt::black) ||
+            images->current.processed.pixelColor(50,50)!=QColor(Qt::black)) return 111;
+        studio.stop();
+        return 0;
+    }
+    QQmlApplicationEngine engine;
+    bool warnings=false;
+    QObject::connect(&engine,&QQmlEngine::warnings,&app,[&](const QList<QQmlError>&){warnings=true;});
+    installChannels(engine,studio);
+    if(app.arguments().contains("--local-ui"))
+        engine.load(QUrl::fromLocalFile(QDir::current().absoluteFilePath("ui/Main.qml")));
+    else engine.load(QUrl("qrc:/ui/Main.qml"));
+    if (engine.rootObjects().isEmpty()) return 2;
+    auto window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    if(startupArgument>=0){
+        QTest::qWait(140);
+        const QStringList codes={"pt-BR","pt-PT","es","en"};
+        const QStringList moreTitles={"Mais","Mais","Más","More"};
+        const int index=codes.indexOf(startupLanguage);
+        auto menu=findItem(window->contentItem(),"menuLanguage");
+        auto more=findItem(window->contentItem(),"section3");
+        if(index>=0 && menu && more && menu->property("currentIndex").toInt()==index &&
+           more->property("accessibleTitle").toString()==moreTitles[index] && !warnings)return 0;
+        qWarning()<<"Startup language"<<startupLanguage
+                  <<"selector"<<(menu ? menu->property("currentIndex").toInt():-1)
+                  <<"section"<<(more ? more->property("accessibleTitle").toString():QString())
+                  <<"QML warnings"<<warnings;
+        return 204;
+    }
+    if(app.arguments().contains("--languages")){
+        QDir output(qEnvironmentVariable("VISNEXO_OUTPUT",tmp.path()));
+        if(!output.mkpath("."))return 180;
+        const QStringList codes={"pt-BR","pt-PT","es","en"};
+        const QStringList trash={"Lixeira","Reciclagem","Papelera","Trash"};
+        window->resize(800,600);
+        window->setProperty("page",7);
+        QTest::qWait(180);
+        auto menu=findItem(window->contentItem(),"menuLanguage");
+        auto about=findItem(window->contentItem(),"aboutLanguage");
+        if(!menu || !about || menu->property("currentIndex").toInt()!=0)return 181;
+        auto click=[&](QQuickItem *item){
+            QTest::mouseClick(window,Qt::LeftButton,{},item->mapToScene(item->boundingRect().center()).toPoint());
+            QTest::qWait(200);
+        };
+        for(int i:{1,2,3,0}){
+            auto picker=i%2 ? menu:about;
+            click(picker);
+            auto option=findItem(window->contentItem(),picker->objectName()+"Option"+QString::number(i));
+            if(!option || !option->isVisible())return 182;
+            click(option);
+            if(menu->property("currentIndex").toInt()!=i || about->property("currentIndex").toInt()!=i ||
+                QSettings().value("language").toString()!=codes[i])return 183;
+            for(int page:{7,9,8,5,0,6,1,2,3,4}){
+                window->setProperty("page",page);
+                QTest::qWait(65);
+                if(page==4){
+                    auto tab=findItem(window->contentItem(),"navigation4");
+                    if(!tab || tab->property("translated").toString()!=trash[i])return 183;
+                }
+                if(page==7){
+                    for(const auto &account:{"informigados","alexbritodev"}){
+                        auto photo=findItem(window->contentItem(),QString("authorPhoto")+account);
+                        auto name=findItem(window->contentItem(),QString("authorName")+account);
+                        if(!photo || !name || photo->property("status").toInt()!=1 ||
+                           photo->width()<72 || photo->height()<72)return 205;
+                        const auto gap=name->mapToScene(QPointF()).x()-photo->mapToScene(QPointF(photo->width(),0)).x();
+                        if(gap<0 || gap>16)return 206;
+                    }
+                }
+                if(!window->grabWindow().save(output.filePath(codes[i]+"-"+QString::number(page)+".png")))return 184;
+            }
+            window->setProperty("page",7);
+            QTest::qWait(60);
+        }
+        return warnings ? 185:0;
+    }
+    if(app.arguments().contains("--visual-review")) {
+        QDir output(qEnvironmentVariable("VISNEXO_OUTPUT",tmp.path()));
+        if(!output.mkpath("."))return 160;
+        for(bool dark:{false,true}){
+            window->setProperty("dark",dark);
+            const QString style=dark ? "dark" : "light";
+            auto color=[&](const char* key){return window->property(key).value<QColor>();};
+            auto luminance=[](QColor c) {
+                auto linear=[](double x){return x<=.04045 ? x/12.92 : std::pow((x+.055)/1.055,2.4);};
+                return .2126*linear(c.redF())+.7152*linear(c.greenF())+.0722*linear(c.blueF());
+            };
+            auto check=[&](const char* fg,const char* bg,double target=4.5){
+                auto a=luminance(color(fg)),b=luminance(color(bg));
+                const auto contrast=(std::max(a,b)+.05)/(std::min(a,b)+.05);
+                if(contrast<target)qWarning()<<style<<fg<<bg<<contrast;
+                return contrast>=target;
+            };
+            for(auto fg:{"ink","muted","green","info","warning","success","danger"})
+                if(!check(fg,"surface") || !check(fg,"bg"))return 161;
+            if(!check("info","infoWash") || !check("danger","dangerWash") || !check("success","successWash") ||
+               !check("warning","warningWash") || !check("actionInk","action") || !check("green","wash") ||
+               !check("focusRing","surface",3) || !check("edge","bg",3))return 162;
+            for(auto size:{QSize(800,600),QSize(1160,760),QSize(1600,960),QSize(2560,1440)}){
+                window->resize(size);
+                QTest::qWait(85);
+                auto prefix=style+QString::number(size.width())+"-";
+                QVector<QRectF> bounds;
+                for(int i=0;i<4;++i){
+                    auto nav=findItem(window->contentItem(),"section"+QString::number(i));
+                    if(!nav || !nav->isVisible() || nav->property("text").toString().isEmpty())return 163;
+                    auto r=nav->mapRectToScene(nav->boundingRect());
+                    if(r.left()<0 || r.right()>size.width()+1 || r.height()<32 || r.width()<32)return 164;
+                    for(auto other:bounds)if(other.intersects(r))return 165;
+                    bounds.append(r);
+                }
+                auto tabs=findItem(window->contentItem(),"sectionTabs");
+                if(!tabs)return 163;
+                const auto tabsBounds=tabs->mapRectToScene(tabs->boundingRect());
+                for(int page=0;page<10;++page){
+                    window->setProperty("page",page);
+                    QTest::qWait(55);
+                    auto active=findItem(window->contentItem(),"navigation"+QString::number(page));
+                    if(!active || !active->property("selected").toBool() ||
+                       tabs->mapRectToScene(tabs->boundingRect())!=tabsBounds)return 165;
+                    if(size.width()<=1160 || page==0 || page==5)
+                        if(!window->grabWindow().save(output.filePath(prefix+QString::number(page)+".png")))return 166;
+                }
+                if(size.width()==800){
+                    window->setProperty("page",0);
+                    window->setProperty("aiOn",true);
+                    QTest::qWait(80);
+                    auto title=findItem(window->contentItem(),"processedTitle");
+                    if(!title || !title->isVisible() || title->property("truncated").toBool())return 207;
+                    if(!window->grabWindow().save(output.filePath(style+"-three-panes.png")))return 208;
+                    window->setProperty("aiOn",false);
+                }
+            }
+            auto choose=[&](const char *name){
+                auto button=findItem(window->contentItem(),name);
+                if(!button)return false;
+                QTest::mouseClick(window,Qt::LeftButton,{},button->mapToScene(button->boundingRect().center()).toPoint());
+                QTest::qWait(70);
+                return true;
+            };
+            window->setProperty("page",4);
+            QTest::qWait(70);
+            if(!choose("section3") || window->property("page").toInt()!=9 ||
+               !choose("section1") || window->property("page").toInt()!=4)return 175;
+            window->resize(1160,760);
+            window->setProperty("page",8);
+            QTest::qWait(100);
+            auto album=findItem(window->contentItem(),"albumFilter");
+            if(!album)return 170;
+            QTest::mouseClick(window,Qt::LeftButton,{},album->mapToScene(album->boundingRect().center()).toPoint());
+            QTest::qWait(220);
+            auto option=findItem(window->contentItem(),"albumFilterOption2");
+            if(!option || !option->isVisible())return 171;
+            QTest::mouseMove(window,option->mapToScene(option->boundingRect().center()).toPoint());
+            QTest::qWait(100);
+            auto shot=window->grabWindow();
+            if(!shot.save(output.filePath(style+"-albums.png")))return 172;
+            const auto sample=option->mapToScene(QPointF(5,option->height()/2))*shot.devicePixelRatio();
+            if(album->property("highlightedIndex").toInt()!=2 || album->property("currentIndex").toInt()!=0 ||
+               shot.pixelColor(sample.toPoint()).rgb()!=color("action").rgb())return 173;
+            QTest::keyClick(window,Qt::Key_Down);
+            if(album->property("highlightedIndex").toInt()!=3)return 174;
+            QTest::keyClick(window,Qt::Key_Escape);
+            window->setProperty("page",0);
+            for(QString level:{"info","success","warning","error"}){
+                if(!QMetaObject::invokeMethod(window,"alert",Q_ARG(QVariant,QString("Mensagem de teste")),Q_ARG(QVariant,level)))return 167;
+                QTest::qWait(160);
+                auto bar=window->findChild<QObject*>("noticeBar");
+                if(!bar || bar->property("kind").toString()!=level)return 168;
+                window->grabWindow().save(output.filePath(style+"-"+level+".png"));
+                QMetaObject::invokeMethod(bar,"clear");
+            }
+        }
+        return warnings ? 169:0;
+    }
+    if (qEnvironmentVariableIsSet("VISNEXO_LOAD")) return loadTest(window,engine,tmp);
+    if (qEnvironmentVariableIsSet("VISNEXO_UI_CAMERA")) {
+        int index=qEnvironmentVariableIntValue("VISNEXO_UI_CAMERA");
+        QObject::connect(&studio,&Studio::discovered,&app,[&](QStringList names){
+            if (index<0 || index>=names.size()) {app.exit(10);return;}
+            studio.connectProfile(index);
+        });
+        QObject::connect(&studio,&Studio::updateView,&app,[&](QVariantMap state){
+            if (state["frames"].toInt()>=140) studio.stop();
+            if (!state["running"].toBool()) {
+                auto events=studio.events();
+                for (auto row:events) if (row.toMap()["picture"].toBool()) {app.exit(11);return;}
+                qInfo()<<"Quadros"<<state["frames"].toInt()<<state["resolution"].toString()
+                       <<"FPS"<<state["fps"].toDouble()<<"eventos"<<events.size();
+                app.exit(state["frames"].toInt()>=140 && studio.history().size()==1 ? 0 : 12);
+            }
+        });
+        QTimer::singleShot(45000,&app,[&]{app.exit(13);});
+        QTimer::singleShot(50,&studio,&Studio::discover);
+        return app.exec();
+    }
+    QString path = tmp.filePath("negative.avi");
+    cv::VideoWriter writer(path.toStdString(),cv::CAP_FFMPEG,cv::VideoWriter::fourcc('M','J','P','G'),25,{640,480});
+    if (!writer.isOpened()) return 4;
+    studio.observe(1,true);
+    for (int i=0;i<50;++i) {
+        cv::Mat frame(480,640,CV_8UC3,cv::Scalar(i,90,180));
+        cv::rectangle(frame,{30+i*6,50,32,32},cv::Scalar::all(230),-1);
+        writer.write(frame);
+    }
+    writer.release();
+    if(app.arguments().contains("--help-events")){
+        QDir output(qEnvironmentVariable("VISNEXO_OUTPUT",tmp.path()));
+        if(!output.mkpath("."))return 190;
+        window->resize(800,600);
+        window->setProperty("page",1);
+        QTest::qWait(200);
+        auto click=[&](QString name){
+            auto item=findItem(window->contentItem(),name);
+            if(!item || !item->isVisible())return false;
+            QTest::mouseClick(window,Qt::LeftButton,{},item->mapToScene(item->boundingRect().center()).toPoint());
+            QTest::qWait(180);
+            return true;
+        };
+        auto policy=studio.eventPolicy;
+        if(!policy->enabled() || policy->interval()!=0 || !click("eventInterval") ||
+           !click("eventIntervalOption2") || policy->interval()!=30)return 191;
+        if(!policy->accepts(0,-1) || policy->accepts(30099,100) || !policy->accepts(30100,100))return 192;
+        if(!click("logEvents") || policy->enabled() || EventPolicy().enabled() || EventPolicy().interval()!=30)return 193;
+        window->grabWindow().save(output.filePath("paused.png"));
+        QTest::keyClick(window,Qt::Key_F1);
+        QTest::qWait(180);
+        if(!window->property("helping").toBool() || !window->grabWindow().save(output.filePath("guide.png")))return 194;
+        auto search=findItem(window->contentItem(),"helpSearch");
+        if(!search)return 195;
+        search->setProperty("text","resolucao PTZ");
+        QTest::qWait(100);
+        if(!click("helpOpenPage") || window->property("page").toInt()!=5)return 196;
+        window->setProperty("page",1);
+        auto second=engine.rootContext()->contextProperty("channels").toList()[1].value<Studio*>();
+        if(!second || second->eventPolicy!=policy)return 197;
+        bool motionSeen=false,done=false;
+        auto connection=QObject::connect(second,&Studio::updateView,window,[&](QVariantMap state){
+            motionSeen|=state["activity"].toBool();
+            done=!state["running"].toBool() && state["frames"].toInt()==50 && !state["eventCount"].toInt();
+        });
+        second->file(QUrl::fromLocalFile(path));
+        if(!QTest::qWaitFor([&]{return done;},6000) || !motionSeen || !studio.events().isEmpty())return 198;
+        QObject::disconnect(connection);
+        if(!click("logEvents") || !policy->enabled())return 199;
+        studio.file(QUrl::fromLocalFile(path));
+        if(!QTest::qWaitFor([&]{return studio.events().size()==1;},5000))return 200;
+        studio.stop();
+        QTest::qWait(200);
+        window->grabWindow().save(output.filePath("events.png"));
+        return warnings ? 201:0;
+    }
+    if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) {
+        QTimer::singleShot(1200,window,[&]{
+            window->setProperty("dark",false);
+            window->resize(840,620);
+        });
+        QTimer::singleShot(1350,window,[&]{window->grabWindow().save("light.png");});
+        QTimer::singleShot(1500,window,[&]{window->setProperty("page",1);});
+        QTimer::singleShot(1900,window,[&]{window->grabWindow().save("review.png");});
+    }
+    QTimer::singleShot(300,window,[&]{
+        if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("preview.png");
+        studio.file(QUrl::fromLocalFile(path));
+    });
+    QObject::connect(&studio,&Studio::updateView,&app,[&](QVariantMap s){
+        if (s["running"].toBool()) return;
+        if (s["frames"].toInt()!=50 || studio.history().size()!=1 || !studio.history().first().toMap()["text"].toString().contains("50 quadros")) {
+            app.exit(5); return;
+        }
+        auto events=studio.events();
+        if (events.size()!=1) {app.exit(7); return;}
+        int id=events.first().toMap()["key"].toInt();
+        if (eventPreview(id).isNull() || !studio.review(id,1) ||
+            studio.events().first().toMap()["label"].toInt()!=1 ) {app.exit(8);return;}
+        studio.save(QUrl::fromLocalFile(tmp.path()));
+    });
+    QObject::connect(&studio,&Studio::notice,&app,[&](QString){
+        auto files = QDir(tmp.path()).entryList({"*.png"});
+        bool ok = files.size()==2 && studio.clearHistory() && studio.history().isEmpty();
+        for (auto f:files) {
+            auto c = QImage(tmp.filePath(f)).pixelColor(0,0);
+            ok &= f.contains("processada") ? c.red()==c.green() : c.red()>c.green();
+        }
+        if (!ok) {app.exit(6); return;}
+        QTimer::singleShot(0,window,[&]{
+            auto code=exerciseDataset(window,studio,tmp);
+            qInfo()<<"Dataset result"<<code;
+            if (!code) code=exerciseChannels(window,engine,tmp.path(),path);
+            qInfo()<<"Channels result"<<code;
+            app.exit(warnings ? 54 : code);
+        });
+    });
+    return app.exec();
+}

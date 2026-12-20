@@ -1,0 +1,15 @@
+name: Windows
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        shell: pwsh
+        run: ./scripts/setup.ps1
+      - name: Build and test
+        shell: pwsh
+        run: ./scripts/build.ps1

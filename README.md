@@ -1,0 +1,69 @@
+﻿<p align="center">
+  <img src="images/app/app.png" alt="Visnexo" width="88">
+</p>
+
+<h1 align="center">Visnexo</h1>
+
+<p align="center">Local video monitoring, motion review, and image capture for Windows.</p>
+
+[![Release](https://img.shields.io/github/v/release/informigados/visnexo?logo=github)](https://github.com/informigados/visnexo/releases)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#-install-on-windows)
+[![Qt](https://img.shields.io/badge/Qt-6-41CD52?logo=qt)](https://www.qt.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+
+## 📥 Install on Windows
+
+Open the [1.0.0 release](https://github.com/informigados/visnexo/releases/tag/v1.0.0) and download `Visnexo-1.0.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
+
+For portable use, extract `Visnexo-1.0.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
+
+## 🖥️ What you can do
+
+| Section | Tools |
+| --- | --- |
+| Monitoring | Open a Windows video device, an authorized IP camera over Ethernet or Wi-Fi, or a local video file. Arrange up to 16 channels in Mosaic and switch between grid, enlarged, and full-screen views. |
+| Media | Record video in segments, capture PNG images, organize albums, and restore or permanently delete items in Trash. |
+| Activity | Review movement events and session history, save observations, and export records. Event logging can be paused or limited per channel. |
+| More | Open About and search the built-in Help guide. Press F1 for help with the current page. |
+
+## 🚀 Start monitoring
+
+1. Open **Monitoring → Monitor** and select a camera or choose **Open video**.
+2. For multiple sources, open **Mosaic** and set the source on each channel.
+3. Use **Media → Recordings** to choose a writable folder, or open **Captures** to save a frame.
+4. Open **Activity → Events** to review motion or adjust how often events are saved.
+
+Use **Local network** to discover compatible ONVIF cameras on the local network. In **Mosaic → Source**, you can also enter an RTSP, HTTP, or HTTPS URL using the device's private IP. Manual URLs omit credentials, query parameters, and fragments.
+
+Light and dark themes are available. The application starts in Brazilian Portuguese on a fresh portable profile. Use the language selector to switch to European Portuguese, Spanish, or English.
+
+## 🔒 Where your data stays
+
+Application records are stored under the current Windows profile. Video recordings and exports go to folders you choose. The included YOLOX-S detector runs locally through ONNX Runtime. The categories available depend on the loaded model. Review automated suggestions before using them as observations.
+
+## 🔧 Run from source
+
+Use Windows x64, Visual Studio 2026 with **Desktop development with C++**, CMake 4.2 or newer, and Git. Run the following from the repository root in PowerShell.
+
+~~~powershell
+.\scripts\setup.ps1
+.\scripts\build.ps1
+~~~
+
+The executable is generated at `out/build/Release/Visnexo.exe`. For the Windows installer, install Inno Setup 6 and run `.\scripts\package.ps1` after the build.
+
+## 📚 Project resources
+
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Release notes](CHANGELOG.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## 👥 Authors
+
+- [Alex Brito](https://github.com/alexbritodev)
+- [INformigados](https://github.com/informigados)
+
+## 📄 License
+
+Visnexo source code is available under the [MIT License](LICENSE). Bundled libraries and models retain their [own terms](THIRD_PARTY_NOTICES.md).

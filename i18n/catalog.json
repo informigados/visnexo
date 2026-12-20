@@ -1,0 +1,3652 @@
+{
+  "languages": [
+    {
+      "code": "pt-BR",
+      "name": "Português (Brasil)"
+    },
+    {
+      "code": "pt-PT",
+      "name": "Português (Portugal)"
+    },
+    {
+      "code": "es",
+      "name": "Español"
+    },
+    {
+      "code": "en",
+      "name": "English"
+    }
+  ],
+  "messages": {
+    "Autores": {
+      "pt-PT": "Autores",
+      "es": "Autores",
+      "en": "Authors"
+    },
+    "Tecnologias e referências": {
+      "pt-PT": "Tecnologias e referências",
+      "es": "Tecnologías y referencias",
+      "en": "Technologies and references"
+    },
+    "Monitoramento": {
+      "pt-PT": "Monitorização",
+      "es": "Monitoreo",
+      "en": "Monitoring"
+    },
+    "Mídias": {
+      "pt-PT": "Multimédia",
+      "es": "Multimedia",
+      "en": "Media"
+    },
+    "Atividades": {
+      "pt-PT": "Atividades",
+      "es": "Actividad",
+      "en": "Activity"
+    },
+    "Mais": {
+      "pt-PT": "Mais",
+      "es": "Más",
+      "en": "More"
+    },
+    "Ajuda": {
+      "pt-PT": "Ajuda",
+      "es": "Ayuda",
+      "en": "Help"
+    },
+    "Abrir página": {
+      "pt-PT": "Abrir página",
+      "es": "Abrir página",
+      "en": "Open page"
+    },
+    "Pesquisar na ajuda": {
+      "pt-PT": "Pesquisar na ajuda",
+      "es": "Buscar en la ayuda",
+      "en": "Search help"
+    },
+    "Registrar eventos em todos os canais": {
+      "pt-PT": "Registar eventos em todos os canais",
+      "es": "Registrar eventos en todos los canales",
+      "en": "Log events on all channels"
+    },
+    "Intervalo por canal": {
+      "pt-PT": "Intervalo por canal",
+      "es": "Intervalo por canal",
+      "en": "Channel interval"
+    },
+    "Sem limite": {
+      "pt-PT": "Sem limite",
+      "es": "Sin límite",
+      "en": "No limit"
+    },
+    "Eventos pausados": {
+      "pt-PT": "Eventos em pausa",
+      "es": "Eventos en pausa",
+      "en": "Events paused"
+    },
+    "Eventos pausados. A análise e as gravações continuam. Os eventos anteriores ficam disponíveis.": {
+      "pt-PT": "Eventos em pausa. A análise e as gravações continuam. Os eventos anteriores ficam disponíveis.",
+      "es": "Eventos en pausa. El análisis y las grabaciones continúan. Los eventos anteriores siguen disponibles.",
+      "en": "Events paused. Analysis and recording continue. Existing events remain available."
+    },
+    "Cada canal salva no máximo um novo evento por intervalo. Episódios ignorados não são recuperados.": {
+      "pt-PT": "Cada canal guarda no máximo um evento por intervalo. Os episódios ignorados não são recuperados.",
+      "es": "Cada canal guarda como máximo un evento por intervalo. Los eventos omitidos no se recuperan.",
+      "en": "Each channel saves at most one new event per interval. Skipped events cannot be recovered."
+    },
+    "Ative o registro acima para salvar novos episódios de movimento.": {
+      "pt-PT": "Ative o registo acima para guardar novos episódios de movimento.",
+      "es": "Active el registro para guardar nuevos eventos de movimiento.",
+      "en": "Enable logging above to save new motion events."
+    },
+    "Primeira imagem": {
+      "pt-PT": "Primeira imagem",
+      "es": "Primera imagen",
+      "en": "First image"
+    },
+    "Escolha uma câmera USB ou outro dispositivo de vídeo reconhecido pelo Windows e clique em Iniciar. Para câmeras IP ligadas por cabo Ethernet, com ou sem PoE, ou por Wi-Fi, abra Rede local e escolha um perfil ONVIF autorizado. O computador e a câmera devem estar acessíveis na rede local. Abrir vídeo reproduz um arquivo local. O Monitor usa o canal C1 do Mosaico.": {
+      "pt-PT": "Escolha uma câmara USB ou outro dispositivo de vídeo reconhecido pelo Windows e clique em Iniciar. Para câmaras IP ligadas por cabo Ethernet, com ou sem PoE, ou por Wi-Fi, abra Rede local e escolha um perfil ONVIF autorizado. O computador e a câmara devem estar acessíveis na rede local. Abrir vídeo reproduz um ficheiro local. O Monitor usa o canal C1 do Mosaico.",
+      "es": "Elija una cámara USB u otro dispositivo de vídeo reconocido por Windows y pulse Iniciar. Para cámaras IP conectadas por cable Ethernet, con o sin PoE, o por Wi-Fi, abra Red local y elija un perfil ONVIF autorizado. El ordenador y la cámara deben ser accesibles en la red local. Abrir vídeo reproduce un archivo local. Monitor usa el canal C1 de Mosaico.",
+      "en": "Select a USB camera or another video device recognized by Windows and click Start. For IP cameras connected over Ethernet, with or without PoE, or Wi-Fi, open Local network and choose an authorized ONVIF profile. The computer and camera must be reachable on the local network. Open video plays a local file. Monitor uses Mosaic channel C1."
+    },
+    "Compare Original e Processada. Experimente um filtro e ajuste brilho, contraste e limiar. Salvar par exporta as duas imagens. Se houver muitos alertas, reduza a sensibilidade ou limite a região de interesse.": {
+      "pt-PT": "Compare Original e Processada. Experimente um filtro e ajuste o brilho, o contraste e o limiar. Guardar par exporta as duas imagens. Se houver muitos alertas, reduza a sensibilidade ou limite a região de interesse.",
+      "es": "Compare Original y Procesada. Pruebe un filtro y ajuste brillo, contraste y umbral. Guardar par exporta ambas imágenes. Si hay muchas alertas, reduzca la sensibilidad o limite la región de interés.",
+      "en": "Compare Original and Processed. Try a filter and adjust brightness, contrast and threshold. Save pair exports both images. For frequent alerts, reduce sensitivity or narrow the region of interest."
+    },
+    "IA e privacidade": {
+      "pt-PT": "IA e privacidade",
+      "es": "IA y privacidad",
+      "en": "AI and privacy"
+    },
+    "Em Configurações, escolha modelo, confiança mínima e classes. Ative a IA e revise as sugestões em Marcar. A região de interesse limita a análise. Para ocultar uma área nas próximas imagens, use a máscara de privacidade e confira o resultado.": {
+      "pt-PT": "Em Definições, escolha o modelo, a confiança mínima e as classes. Ative a IA e reveja as sugestões em Marcar. A região de interesse limita a análise. Para ocultar uma área nas próximas imagens, use a máscara de privacidade e verifique o resultado.",
+      "es": "En Configuración, elija modelo, confianza mínima y clases. Active la IA y revise las sugerencias en Marcar. La región de interés limita el análisis. Para ocultar una zona en imágenes futuras, use la máscara de privacidad y compruebe el resultado.",
+      "en": "In Settings, select a model, minimum confidence and classes. Enable AI and review suggestions in Mark. The region of interest limits analysis. To hide an area in future images, use the privacy mask and check the result."
+    },
+    "Organizar câmeras": {
+      "pt-PT": "Organizar câmaras",
+      "es": "Organizar cámaras",
+      "en": "Arrange cameras"
+    },
+    "Escolha uma grade de até 16 canais e o primeiro canal. Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, buscar câmeras ONVIF, abrir um arquivo ou informar uma URL RTSP, HTTP ou HTTPS. Para uma URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmeras, salve fontes e ajustes e acompanhe CPU, memória e perdas de quadros.": {
+      "pt-PT": "Escolha uma grelha de até 16 canais e o primeiro canal. Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, procurar câmaras ONVIF, abrir um ficheiro ou introduzir um URL RTSP, HTTP ou HTTPS. Para um URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmaras, guarde fontes e definições e acompanhe CPU, memória e perdas de fotogramas.",
+      "es": "Elija una cuadrícula de hasta 16 canales y el canal inicial. En cada recuadro, abra Fuente para seleccionar un dispositivo de vídeo, buscar cámaras ONVIF, abrir un archivo o introducir una URL RTSP, HTTP o HTTPS. Para una URL manual, use la IP privada del dispositivo o grabador, sin credenciales, parámetros ni fragmento. En Central de cámaras, guarde fuentes y ajustes y revise CPU, memoria y pérdidas de fotogramas.",
+      "en": "Choose a grid of up to 16 channels and a starting channel. In each tile, open Source to select a video device, discover ONVIF cameras, open a file, or enter an RTSP, HTTP, or HTTPS URL. For a manual URL, use the private IP of the device or recorder, without credentials, query parameters, or a fragment. In Camera center, save sources and settings and check CPU, memory, and frame loss."
+    },
+    "Controles da câmera": {
+      "pt-PT": "Controlos da câmara",
+      "es": "Controles de cámara",
+      "en": "Camera controls"
+    },
+    "Abra a mira para tirar uma foto, gravar ou iniciar um clipe de 15 s. A prévia SD, HD ou UHD altera apenas a exibição. A resolução da fonte afeta a análise e a gravação. O PTZ depende de suporte ONVIF e fica bloqueado com a máscara ativa.": {
+      "pt-PT": "Abra a mira para tirar uma fotografia, gravar ou iniciar um clipe de 15 s. A pré-visualização SD, HD ou UHD altera apenas a apresentação. A resolução da fonte afeta a análise e a gravação. O PTZ exige suporte ONVIF e fica bloqueado com a máscara ativa.",
+      "es": "Abra la mira para hacer una foto, grabar o iniciar un clip de 15 s. La vista SD, HD o UHD solo cambia la pantalla. La resolución de origen afecta al análisis y la grabación. PTZ requiere ONVIF y se bloquea con la máscara activa.",
+      "en": "Open the crosshair to take a photo, record or start a 15 s clip. SD, HD or UHD preview only changes the display. Source resolution affects analysis and recording. PTZ requires ONVIF support and is blocked by the privacy mask."
+    },
+    "Dê dois cliques para ampliar e repita para ocupar a tela inteira. F11 projeta a grade. Esc volta uma etapa. Use a roda para zoom e arraste para reposicionar a imagem.": {
+      "pt-PT": "Dê dois cliques para ampliar e repita para ocupar o ecrã inteiro. F11 projeta a grelha. Esc volta uma etapa. Use a roda para ampliar e arraste para reposicionar a imagem.",
+      "es": "Haga doble clic para ampliar y repita para pantalla completa. F11 proyecta la cuadrícula. Esc vuelve un paso. Use la rueda para acercar y arrastre para mover la imagen.",
+      "en": "Double-click to enlarge and repeat for full screen. F11 projects the grid. Esc goes back one step. Scroll to zoom and drag to reposition the image."
+    },
+    "Escolher o destino": {
+      "pt-PT": "Escolher o destino",
+      "es": "Elegir destino",
+      "en": "Choose destination"
+    },
+    "Abra a fonte no Mosaico. Em Pasta, escolha onde guardar os vídeos. Selecione o canal, a imagem, os FPS, a resolução e a duração de cada arquivo. Inicie a gravação e confira o estado do canal.": {
+      "pt-PT": "Abra a fonte no Mosaico. Em Pasta, escolha onde guardar os vídeos. Selecione o canal, a imagem, os FPS, a resolução e a duração de cada ficheiro. Inicie a gravação e verifique o estado do canal.",
+      "es": "Abra la fuente en Mosaico. Use Carpeta para elegir el destino. Seleccione canal, imagen, FPS, resolución y duración por archivo. Inicie la grabación y revise el estado del canal.",
+      "en": "Open the source in Mosaic. Use Folder to choose where to save videos. Select channel, image, FPS, resolution and file duration. Start recording and check the channel status."
+    },
+    "Quando gravar": {
+      "pt-PT": "Quando gravar",
+      "es": "Cuándo grabar",
+      "en": "When to record"
+    },
+    "Contínua grava até você parar. Diária usa o horário local e exige o aplicativo aberto e a fonte ativa. Para Movimento ou Detecção IA, ligue o módulo correspondente e ajuste o tempo antes e depois do evento.": {
+      "pt-PT": "Contínua grava até parar. Diária usa a hora local e exige a aplicação aberta e a fonte ativa. Para Movimento ou Deteção IA, ligue o módulo correspondente e ajuste o tempo antes e depois do evento.",
+      "es": "Continua graba hasta detenerla. Diaria usa la hora local y requiere la aplicación abierta y la fuente activa. Para Movimiento o Detección IA, active el módulo correspondiente y ajuste el tiempo antes y después del evento.",
+      "en": "Continuous runs until stopped. Daily uses local time and requires the app and source to stay open. For Motion or AI detection, enable the corresponding module and set pre-event and post-event times."
+    },
+    "Reproduzir e exportar": {
+      "pt-PT": "Reproduzir e exportar",
+      "es": "Reproducir y exportar",
+      "en": "Play and export"
+    },
+    "Filtre por canal ou data. Libere C1 para reproduzir. Exporte o vídeo inteiro ou use Selecionar trecho para definir início e fim. O formato AVI não inclui áudio. Verifique o espaço livre regularmente.": {
+      "pt-PT": "Filtre por canal ou data. Liberte C1 para reproduzir. Exporte o vídeo completo ou use Selecionar excerto para definir início e fim. O formato AVI não inclui áudio. Verifique o espaço livre regularmente.",
+      "es": "Filtre por canal o fecha. Libere C1 para reproducir. Exporte el vídeo completo o use Seleccionar fragmento para definir inicio y fin. El AVI no incluye audio. Revise el espacio libre con frecuencia.",
+      "en": "Filter by channel or date. Free C1 for playback. Export the entire video or use Select clip to set start and end points. AVI files have no audio. Check free space regularly."
+    },
+    "Salvar uma imagem": {
+      "pt-PT": "Guardar uma imagem",
+      "es": "Guardar una imagen",
+      "en": "Save an image"
+    },
+    "Selecione o canal, a vista e o álbum antes de clicar em Capturar. Todos os álbuns salva em Geral. No Mosaico, Capturar visíveis guarda uma imagem original de cada canal visível com vídeo atualizado.": {
+      "pt-PT": "Selecione o canal, a vista e o álbum antes de clicar em Capturar. Todos os álbuns guarda em Geral. No Mosaico, Capturar visíveis guarda uma imagem original de cada canal visível com vídeo atualizado.",
+      "es": "Elija canal, vista y álbum antes de pulsar Capturar. Todos los álbumes guarda en General. En Mosaico, Capturar visibles guarda una imagen original por canal visible con vídeo actualizado.",
+      "en": "Choose the channel, view and album before clicking Capture. All albums saves to General. In Mosaic, Capture visible saves an original image from each visible channel with a fresh frame."
+    },
+    "Organizar álbuns": {
+      "pt-PT": "Organizar álbuns",
+      "es": "Organizar álbumes",
+      "en": "Organize albums"
+    },
+    "Clique na miniatura para ampliar. Use o lápis para renomear ou mover a imagem. Digite um nome novo para criar um álbum. A busca aceita nome, data, hora ou canal. A data indica quando o quadro foi lido.": {
+      "pt-PT": "Clique na miniatura para ampliar. Use o lápis para mudar o nome ou mover a imagem. Escreva um nome novo para criar um álbum. A pesquisa aceita nome, data, hora ou canal. A data indica quando o fotograma foi lido.",
+      "es": "Pulse la miniatura para ampliar. Use el lápiz para renombrar o mover la imagen. Escriba un nombre nuevo para crear un álbum. Busque por nombre, fecha, hora o canal. La fecha indica cuándo se leyó el fotograma.",
+      "en": "Click a thumbnail to enlarge it. Use the pencil to rename or move an image. Type a new name to create an album. Search by name, date, time or channel. The date shows when the frame was read."
+    },
+    "Cópias externas": {
+      "pt-PT": "Cópias externas",
+      "es": "Copias externas",
+      "en": "External copies"
+    },
+    "Exportar cria um PNG independente. Mover ou apagar a captura na galeria não altera essa cópia.": {
+      "pt-PT": "Exportar cria um PNG independente. Mover ou apagar a captura na galeria não altera essa cópia.",
+      "es": "Exportar crea un PNG independiente. Mover o eliminar la captura de la galería no afecta a esa copia.",
+      "en": "Export creates a separate PNG. Moving or deleting the gallery capture leaves that copy intact."
+    },
+    "Reduzir o volume": {
+      "pt-PT": "Reduzir o volume",
+      "es": "Reducir el volumen",
+      "en": "Reduce event volume"
+    },
+    "Comece com 30 s em Intervalo por canal. Depois de salvar um evento, esse canal ignora novos episódios durante 30 segundos. Outras câmeras continuam independentes. Sem limite registra cada novo episódio.": {
+      "pt-PT": "Comece com 30 s em Intervalo por canal. Após guardar um evento, o canal ignora novos episódios durante 30 segundos. As outras câmaras continuam independentes. Sem limite regista cada novo episódio.",
+      "es": "Empiece con 30 s en Intervalo por canal. Tras guardar un evento, el canal omite los nuevos episodios durante 30 segundos. Las demás cámaras siguen independientes. Sin límite registra cada episodio nuevo.",
+      "en": "Start with a 30 s channel interval. After saving an event, that channel skips new episodes for 30 seconds. Other cameras operate independently. No limit logs every new episode."
+    },
+    "Pausar o registro": {
+      "pt-PT": "Pausar o registo",
+      "es": "Pausar el registro",
+      "en": "Pause logging"
+    },
+    "Desmarque Registrar eventos em todos os canais para interromper novos registros e miniaturas. O vídeo e as gravações por movimento continuam. Ao reativar, apenas novos episódios elegíveis entram na lista. A preferência fica salva.": {
+      "pt-PT": "Desmarque Registar eventos em todos os canais para parar novos registos e miniaturas. O vídeo e as gravações por movimento continuam. Ao reativar, apenas novos episódios elegíveis entram na lista. A preferência fica guardada.",
+      "es": "Desmarque Registrar eventos en todos los canales para detener las nuevas entradas y miniaturas. El vídeo y la grabación por movimiento continúan. Al reactivar solo aparecen los nuevos episodios válidos. La preferencia se guarda.",
+      "en": "Clear Log events on all channels to stop new entries and thumbnails. Video and motion recording continue. When you resume, only eligible new episodes appear. The setting is saved."
+    },
+    "Revisar um episódio": {
+      "pt-PT": "Rever um episódio",
+      "es": "Revisar un episodio",
+      "en": "Review an episode"
+    },
+    "Ative Miniaturas antes da observação em C1 para ampliar e marcar a imagem depois. Sem imagem, ainda é possível classificar o evento. Acima de 200 eventos ativos, os mais antigos vão para a lixeira, inclusive os revisados.": {
+      "pt-PT": "Ative Miniaturas antes da observação em C1 para ampliar e marcar a imagem depois. Pode classificar eventos sem imagem. Acima de 200 eventos ativos, os mais antigos vão para a reciclagem, incluindo os revistos.",
+      "es": "Active Miniaturas antes de observar C1 para ampliar y marcar después. Puede clasificar eventos sin imagen. Al superar 200 eventos activos, los más antiguos pasan a la papelera, incluidos los revisados.",
+      "en": "Enable Thumbnails before observing C1 to enlarge and mark images later. You can classify an event without an image. Above 200 active events, the oldest go to Trash, including reviewed events."
+    },
+    "Marcar observações": {
+      "pt-PT": "Marcar observações",
+      "es": "Marcar observaciones",
+      "en": "Mark observations"
+    },
+    "Use Marcar no Monitor ou em um evento com miniatura. Arraste para desenhar uma caixa por objeto e escolha a categoria. Confira as sugestões da IA. Para uma imagem sem objetos de interesse, selecione a opção de exemplo negativo.": {
+      "pt-PT": "Use Marcar no Monitor ou num evento com miniatura. Arraste para desenhar uma caixa por objeto e escolha a categoria. Reveja as sugestões da IA. Para uma imagem sem objetos de interesse, selecione a opção de exemplo negativo.",
+      "es": "Use Marcar en Monitor o en un evento con miniatura. Arrastre para dibujar un recuadro por objeto y elija la categoría. Revise las sugerencias de IA. Si no hay objetos de interés, seleccione la opción de ejemplo negativo.",
+      "en": "Use Mark in Monitor or on an event with a thumbnail. Drag to draw one box per object and select the category. Review AI suggestions. For an image without relevant objects, choose the negative example option."
+    },
+    "Preparar dados": {
+      "pt-PT": "Preparar dados",
+      "es": "Preparar datos",
+      "en": "Prepare data"
+    },
+    "Informe local e notas. Use Pendente se ainda não escolheu entre Treino, Validação e Teste. Mantenha a mesma sessão ou local no mesmo conjunto. Salvar registro guarda uma imagem mesmo com Miniaturas desligadas.": {
+      "pt-PT": "Indique o local e as notas. Use Pendente se ainda não escolheu entre Treino, Validação e Teste. Mantenha a mesma sessão ou local no mesmo conjunto. Guardar registo conserva a imagem mesmo com Miniaturas desligadas.",
+      "es": "Añada lugar y notas. Use Pendiente hasta elegir Entrenamiento, Validación o Prueba. Mantenga cada sesión o lugar en el mismo conjunto. Guardar registro conserva una imagen aunque Miniaturas esté desactivada.",
+      "en": "Add location and notes. Use Pending until you choose Training, Validation or Test. Keep a session or location in the same split. Save record stores an image even when Thumbnails is off."
+    },
+    "Exportar resultados": {
+      "pt-PT": "Exportar resultados",
+      "es": "Exportar resultados",
+      "en": "Export results"
+    },
+    "Filtre os registros antes de exportar. O relatório CSV contém dados sem imagens. A exportação JSONL inclui imagens e marcações. Proteja a pasta de destino.": {
+      "pt-PT": "Filtre os registos antes de exportar. O relatório CSV contém dados sem imagens. A exportação JSONL inclui imagens e marcações. Proteja a pasta de destino.",
+      "es": "Filtre los registros antes de exportar. El informe CSV contiene datos sin imágenes. La exportación JSONL incluye imágenes y marcas. Proteja la carpeta de destino.",
+      "en": "Filter records before exporting. The CSV report contains data without images. JSONL export includes images and labels. Protect the destination folder."
+    },
+    "Consultar sessões": {
+      "pt-PT": "Consultar sessões",
+      "es": "Consultar sesiones",
+      "en": "Review sessions"
+    },
+    "Encerre uma fonte para consultar a sessão. Cada linha mostra data, fonte, resolução, quadros lidos, FPS e quadros pulados na prévia. Para procurar um vídeo salvo, abra Gravações.": {
+      "pt-PT": "Encerre uma fonte para consultar a sessão. Cada linha mostra data, fonte, resolução, fotogramas lidos, FPS e fotogramas ignorados na pré-visualização. Para procurar um vídeo guardado, abra Gravações.",
+      "es": "Detenga una fuente para consultar su sesión. Cada fila indica fecha, fuente, resolución, fotogramas leídos, FPS y fotogramas omitidos en la vista previa. Busque los vídeos guardados en Grabaciones.",
+      "en": "Stop a source to review its session. Each row shows the date, source, resolution, frames read, FPS and skipped preview frames. Open Recordings to find a saved video."
+    },
+    "Entender o desempenho": {
+      "pt-PT": "Entender o desempenho",
+      "es": "Entender el rendimiento",
+      "en": "Understand performance"
+    },
+    "FPS indica quantos quadros são lidos por segundo. P50 e P95 resumem o tempo de processamento em milissegundos. Se a prévia pular muitos quadros, reduza a resolução ou a quantidade de canais ativos e compare outra sessão.": {
+      "pt-PT": "FPS indica quantos fotogramas são lidos por segundo. P50 e P95 resumem o tempo de processamento em milissegundos. Se a pré-visualização ignorar muitos fotogramas, reduza a resolução ou o número de canais ativos e compare outra sessão.",
+      "es": "FPS indica cuántos fotogramas se leen por segundo. P50 y P95 resumen el tiempo de procesamiento en milisegundos. Si se omiten muchos fotogramas, reduzca la resolución o los canales activos y compare otra sesión.",
+      "en": "FPS shows frames read per second. P50 and P95 summarize processing time in milliseconds. If the preview skips many frames, lower the resolution or reduce active channels and compare another session."
+    },
+    "Selecionar em lote": {
+      "pt-PT": "Selecionar em lote",
+      "es": "Seleccionar en lote",
+      "en": "Select in bulk"
+    },
+    "Marque itens individuais, use Esta página para os itens exibidos ou Todos para incluir todas as páginas do filtro atual. Confira a quantidade antes de confirmar. Limpar seleção desfaz a seleção.": {
+      "pt-PT": "Marque itens individuais, use Esta página para os itens exibidos ou Todos para incluir todas as páginas do filtro atual. Confira a quantidade antes de confirmar. Limpar seleção desfaz a seleção.",
+      "es": "Marque elementos individuales, use Esta página para los visibles o Todos para todas las páginas del filtro actual. Revise la cantidad antes de confirmar. Borrar selección desmarca todo.",
+      "en": "Check individual items, use This page for visible items or All for every page of the current filter. Check the count before confirming. Clear selection deselects all items."
+    },
+    "Restaurar ou excluir": {
+      "pt-PT": "Restaurar ou eliminar",
+      "es": "Restaurar o eliminar",
+      "en": "Restore or delete"
+    },
+    "Restaurar devolve o item à origem. Se um arquivo já existe no destino, verifique o nome e a pasta. Excluir de vez é irreversível. Revise a seleção e mantenha cópias dos arquivos importantes.": {
+      "pt-PT": "Restaurar devolve o item à origem. Se já existir um ficheiro no destino, verifique o nome e a pasta. Eliminar de vez é irreversível. Reveja a seleção e mantenha cópias dos ficheiros importantes.",
+      "es": "Restaurar devuelve el elemento a su origen. Si ya existe un archivo, revise el nombre y la carpeta. Eliminar para siempre es irreversible. Revise la selección y conserve copias de los archivos importantes.",
+      "en": "Restore returns an item to its original location. If a file already exists there, check the name and folder. Delete forever is irreversible. Review your selection and keep copies of important files."
+    },
+    "Arquivos locais": {
+      "pt-PT": "Ficheiros locais",
+      "es": "Archivos locales",
+      "en": "Local files"
+    },
+    "Para mover um arquivo local, pare a captura e escolha o arquivo. Ele precisa estar na mesma unidade da lixeira do Visnexo. Confira as permissões e feche programas que estejam usando o arquivo.": {
+      "pt-PT": "Para mover um ficheiro local, pare a captura e escolha o ficheiro. Deve estar na mesma unidade da reciclagem do Visnexo. Verifique as permissões e feche os programas que estejam a utilizar o ficheiro.",
+      "es": "Para mover un archivo local, detenga la captura y elija el archivo. Debe estar en la misma unidad que la papelera de Visnexo. Revise los permisos y cierre los programas que lo usen.",
+      "en": "To move a local file, stop capture and choose the file. It must be on the same drive as Visnexo Trash. Check permissions and close programs using the file."
+    },
+    "Idioma e aparência": {
+      "pt-PT": "Idioma e aspeto",
+      "es": "Idioma y apariencia",
+      "en": "Language and appearance"
+    },
+    "Altere o idioma na barra superior ou em Mais → Sobre. A escolha fica salva na conta do Windows. O botão de sol ou lua alterna entre os temas claro e escuro.": {
+      "pt-PT": "Altere o idioma na barra superior ou em Mais → Sobre. A escolha fica guardada na conta do Windows. O botão de sol ou lua alterna entre os temas claro e escuro.",
+      "es": "Cambie el idioma en la barra superior o en Más → Acerca de. La elección se guarda en su cuenta de Windows. El botón de sol o luna alterna entre los temas claro y oscuro.",
+      "en": "Change the language in the top bar or under More → About. Your choice is saved in your Windows account. The sun or moon button switches between light and dark themes."
+    },
+    "Navegação e atalhos": {
+      "pt-PT": "Navegação e atalhos",
+      "es": "Navegación y atajos",
+      "en": "Navigation and shortcuts"
+    },
+    "Pressione F1 em uma página para ler a ajuda correspondente. Pesquise uma palavra, escolha um tópico e use Abrir página para ir até ele. Tab e Shift+Tab percorrem os controles. Sobre mostra a versão e os atalhos de visualização.": {
+      "pt-PT": "Prima F1 numa página para ler a ajuda correspondente. Pesquise uma palavra, escolha um tópico e use Abrir página para navegar. Tab e Shift+Tab percorrem os controlos. Sobre mostra a versão e os atalhos de visualização.",
+      "es": "Pulse F1 en una página para leer su ayuda. Busque una palabra, elija un tema y pulse Abrir página para ir allí. Tab y Mayús+Tab recorren los controles. Acerca de muestra la versión y los atajos de visualización.",
+      "en": "Press F1 on a page to read its help. Search for a word, choose a topic and use Open page to go there. Tab and Shift+Tab move between controls. About shows the version and viewing shortcuts."
+    },
+    "Pessoa": {
+      "pt-PT": "Pessoa",
+      "es": "Persona",
+      "en": "Person"
+    },
+    "Carro": {
+      "pt-PT": "Automóvel",
+      "es": "Coche",
+      "en": "Car"
+    },
+    "Bicicleta": {
+      "pt-PT": "Bicicleta",
+      "es": "Bicicleta",
+      "en": "Bicycle"
+    },
+    "Caminhão": {
+      "pt-PT": "Camião",
+      "es": "Camión",
+      "en": "Truck"
+    },
+    "Ônibus": {
+      "pt-PT": "Autocarro",
+      "es": "Autobús",
+      "en": "Bus"
+    },
+    "Van": {
+      "pt-PT": "Carrinha",
+      "es": "Furgoneta",
+      "en": "Van"
+    },
+    "Veículo": {
+      "pt-PT": "Veículo",
+      "es": "Vehículo",
+      "en": "Vehicle"
+    },
+    "Moto": {
+      "pt-PT": "Mota",
+      "es": "Moto",
+      "en": "Motorcycle"
+    },
+    "Trem": {
+      "pt-PT": "Comboio",
+      "es": "Tren",
+      "en": "Train"
+    },
+    "Barco": {
+      "pt-PT": "Barco",
+      "es": "Barco",
+      "en": "Boat"
+    },
+    "Avião": {
+      "pt-PT": "Avião",
+      "es": "Avión",
+      "en": "Airplane"
+    },
+    "Animal": {
+      "pt-PT": "Animal",
+      "es": "Animal",
+      "en": "Animal"
+    },
+    "Cachorro": {
+      "pt-PT": "Cão",
+      "es": "Perro",
+      "en": "Dog"
+    },
+    "Gato": {
+      "pt-PT": "Gato",
+      "es": "Gato",
+      "en": "Cat"
+    },
+    "Mamífero": {
+      "pt-PT": "Mamífero",
+      "es": "Mamífero",
+      "en": "Mammal"
+    },
+    "Cavalo": {
+      "pt-PT": "Cavalo",
+      "es": "Caballo",
+      "en": "Horse"
+    },
+    "Gado": {
+      "pt-PT": "Gado",
+      "es": "Ganado",
+      "en": "Cattle"
+    },
+    "Ovelha": {
+      "pt-PT": "Ovelha",
+      "es": "Oveja",
+      "en": "Sheep"
+    },
+    "Cabra": {
+      "pt-PT": "Cabra",
+      "es": "Cabra",
+      "en": "Goat"
+    },
+    "Porco": {
+      "pt-PT": "Porco",
+      "es": "Cerdo",
+      "en": "Pig"
+    },
+    "Coelho": {
+      "pt-PT": "Coelho",
+      "es": "Conejo",
+      "en": "Rabbit"
+    },
+    "Roedor": {
+      "pt-PT": "Roedor",
+      "es": "Roedor",
+      "en": "Rodent"
+    },
+    "Esquilo": {
+      "pt-PT": "Esquilo",
+      "es": "Ardilla",
+      "en": "Squirrel"
+    },
+    "Raposa": {
+      "pt-PT": "Raposa",
+      "es": "Zorro",
+      "en": "Fox"
+    },
+    "Galinha": {
+      "pt-PT": "Galinha",
+      "es": "Gallina",
+      "en": "Chicken"
+    },
+    "Borboleta": {
+      "pt-PT": "Borboleta",
+      "es": "Mariposa",
+      "en": "Butterfly"
+    },
+    "Abelha": {
+      "pt-PT": "Abelha",
+      "es": "Abeja",
+      "en": "Bee"
+    },
+    "Formiga": {
+      "pt-PT": "Formiga",
+      "es": "Hormiga",
+      "en": "Ant"
+    },
+    "Libélula": {
+      "pt-PT": "Libélula",
+      "es": "Libélula",
+      "en": "Dragonfly"
+    },
+    "Besouro": {
+      "pt-PT": "Escaravelho",
+      "es": "Escarabajo",
+      "en": "Beetle"
+    },
+    "Lagarta": {
+      "pt-PT": "Lagarta",
+      "es": "Oruga",
+      "en": "Caterpillar"
+    },
+    "Joaninha": {
+      "pt-PT": "Joaninha",
+      "es": "Mariquita",
+      "en": "Ladybug"
+    },
+    "Aranha": {
+      "pt-PT": "Aranha",
+      "es": "Araña",
+      "en": "Spider"
+    },
+    "Carrapato": {
+      "pt-PT": "Carraça",
+      "es": "Garrapata",
+      "en": "Tick"
+    },
+    "Escorpião": {
+      "pt-PT": "Escorpião",
+      "es": "Escorpión",
+      "en": "Scorpion"
+    },
+    "Centopeia": {
+      "pt-PT": "Centopeia",
+      "es": "Ciempiés",
+      "en": "Centipede"
+    },
+    "Caracol": {
+      "pt-PT": "Caracol",
+      "es": "Caracol",
+      "en": "Snail"
+    },
+    "Lagarto": {
+      "pt-PT": "Lagarto",
+      "es": "Lagarto",
+      "en": "Lizard"
+    },
+    "Réptil": {
+      "pt-PT": "Réptil",
+      "es": "Reptil",
+      "en": "Reptile"
+    },
+    "Serpente": {
+      "pt-PT": "Serpente",
+      "es": "Serpiente",
+      "en": "Snake"
+    },
+    "Sapo": {
+      "pt-PT": "Sapo",
+      "es": "Sapo",
+      "en": "Toad"
+    },
+    "Peixe": {
+      "pt-PT": "Peixe",
+      "es": "Pez",
+      "en": "Fish"
+    },
+    "Urso": {
+      "pt-PT": "Urso",
+      "es": "Oso",
+      "en": "Bear"
+    },
+    "Elefante": {
+      "pt-PT": "Elefante",
+      "es": "Elefante",
+      "en": "Elephant"
+    },
+    "Girafa": {
+      "pt-PT": "Girafa",
+      "es": "Jirafa",
+      "en": "Giraffe"
+    },
+    "Zebra": {
+      "pt-PT": "Zebra",
+      "es": "Cebra",
+      "en": "Zebra"
+    },
+    "Planta": {
+      "pt-PT": "Planta",
+      "es": "Planta",
+      "en": "Plant"
+    },
+    "Flor": {
+      "pt-PT": "Flor",
+      "es": "Flor",
+      "en": "Flower"
+    },
+    "Árvore": {
+      "pt-PT": "Árvore",
+      "es": "Árbol",
+      "en": "Tree"
+    },
+    "Casa": {
+      "pt-PT": "Casa",
+      "es": "Casa",
+      "en": "House"
+    },
+    "Edificação": {
+      "pt-PT": "Edifício",
+      "es": "Edificio",
+      "en": "Building"
+    },
+    "Porta": {
+      "pt-PT": "Porta",
+      "es": "Puerta",
+      "en": "Door"
+    },
+    "Janela": {
+      "pt-PT": "Janela",
+      "es": "Ventana",
+      "en": "Window"
+    },
+    "Cadeira": {
+      "pt-PT": "Cadeira",
+      "es": "Silla",
+      "en": "Chair"
+    },
+    "Mesa": {
+      "pt-PT": "Mesa",
+      "es": "Mesa",
+      "en": "Table"
+    },
+    "Sofá": {
+      "pt-PT": "Sofá",
+      "es": "Sofá",
+      "en": "Sofa"
+    },
+    "Cama": {
+      "pt-PT": "Cama",
+      "es": "Cama",
+      "en": "Bed"
+    },
+    "Mochila": {
+      "pt-PT": "Mochila",
+      "es": "Mochila",
+      "en": "Backpack"
+    },
+    "Bolsa": {
+      "pt-PT": "Mala",
+      "es": "Bolso",
+      "en": "Handbag"
+    },
+    "Garrafa": {
+      "pt-PT": "Garrafa",
+      "es": "Botella",
+      "en": "Bottle"
+    },
+    "Caneca": {
+      "pt-PT": "Caneca",
+      "es": "Taza",
+      "en": "Mug"
+    },
+    "Tigela": {
+      "pt-PT": "Tigela",
+      "es": "Cuenco",
+      "en": "Bowl"
+    },
+    "Notebook": {
+      "pt-PT": "Portátil",
+      "es": "Portátil",
+      "en": "Laptop"
+    },
+    "Televisão": {
+      "pt-PT": "Televisão",
+      "es": "Televisión",
+      "en": "Television"
+    },
+    "Livro": {
+      "pt-PT": "Livro",
+      "es": "Libro",
+      "en": "Book"
+    },
+    "Câmera": {
+      "pt-PT": "Câmara",
+      "es": "Cámara",
+      "en": "Camera"
+    },
+    "Relógio": {
+      "pt-PT": "Relógio",
+      "es": "Reloj",
+      "en": "Clock"
+    },
+    "Bola": {
+      "pt-PT": "Bola",
+      "es": "Pelota",
+      "en": "Ball"
+    },
+    "Guarda-chuva": {
+      "pt-PT": "Guarda-chuva",
+      "es": "Paraguas",
+      "en": "Umbrella"
+    },
+    "Capacete": {
+      "pt-PT": "Capacete",
+      "es": "Casco",
+      "en": "Helmet"
+    },
+    "Caixa": {
+      "pt-PT": "Caixa",
+      "es": "Caja",
+      "en": "Box"
+    },
+    "Brinquedo": {
+      "pt-PT": "Brinquedo",
+      "es": "Juguete",
+      "en": "Toy"
+    },
+    "Mariposa ou borboleta": {
+      "pt-PT": "Traça ou borboleta",
+      "es": "Polilla o mariposa",
+      "en": "Moth or butterfly"
+    },
+    "Veículo terrestre": {
+      "pt-PT": "Veículo terrestre",
+      "es": "Vehículo terrestre",
+      "en": "Land vehicle"
+    },
+    "Celular": {
+      "pt-PT": "Telemóvel",
+      "es": "Teléfono móvil",
+      "en": "Mobile phone"
+    },
+    "Teclado": {
+      "pt-PT": "Teclado",
+      "es": "Teclado",
+      "en": "Keyboard"
+    },
+    "Mouse": {
+      "pt-PT": "Rato",
+      "es": "Ratón",
+      "en": "Mouse"
+    },
+    "Poste de luz": {
+      "pt-PT": "Poste de iluminação",
+      "es": "Farola",
+      "en": "Streetlight"
+    },
+    "Semáforo": {
+      "pt-PT": "Semáforo",
+      "es": "Semáforo",
+      "en": "Traffic light"
+    },
+    "Placa de trânsito": {
+      "pt-PT": "Sinal de trânsito",
+      "es": "Señal de tráfico",
+      "en": "Traffic sign"
+    },
+    "Amplie o intervalo para exportar.": {
+      "pt-PT": "Amplie o intervalo para exportar.",
+      "es": "Amplíe el intervalo para exportar.",
+      "en": "Extend the range to export."
+    },
+    "  ·  Abra uma fonte no Mosaico": {
+      "pt-PT": "  ·  Abra uma fonte no Mosaico",
+      "es": "  ·  Abra una fuente en Mosaico",
+      "en": "  ·  Open a source in Mosaic"
+    },
+    "Vídeo inválido ou incompatível": {
+      "pt-PT": "Vídeo inválido ou incompatível",
+      "es": "Vídeo no válido o incompatible",
+      "en": "Invalid or unsupported video"
+    },
+    "Leitura encerrada": {
+      "pt-PT": "Leitura terminada",
+      "es": "Reproducción finalizada",
+      "en": "Playback ended"
+    },
+    "Captura interrompida": {
+      "pt-PT": "Captura interrompida",
+      "es": "Captura interrumpida",
+      "en": "Capture stopped"
+    },
+    "Falha ao decodificar o vídeo": {
+      "pt-PT": "Falha ao descodificar o vídeo",
+      "es": "Error al decodificar el vídeo",
+      "en": "Video decoding failed"
+    },
+    "Câmera indisponível": {
+      "pt-PT": "Câmara indisponível",
+      "es": "Cámara no disponible",
+      "en": "Camera unavailable"
+    },
+    "Vídeo": {
+      "pt-PT": "Vídeo",
+      "es": "Vídeo",
+      "en": "Video"
+    },
+    "Cadastro ilegível": {
+      "pt-PT": "Registo ilegível",
+      "es": "Registro ilegible",
+      "en": "Unreadable entry"
+    },
+    "Este local ou sessão já pertence a outro conjunto.": {
+      "pt-PT": "Este local ou sessão já pertence a outro conjunto.",
+      "es": "Este lugar o sesión ya pertenece a otro conjunto.",
+      "en": "This site or session already belongs to another dataset."
+    },
+    "Não foi possível codificar a imagem.": {
+      "pt-PT": "Não foi possível codificar a imagem.",
+      "es": "No se pudo codificar la imagen.",
+      "en": "Could not encode the image."
+    },
+    "Revise os dados, as marcações e o local.": {
+      "pt-PT": "Reveja os dados, as marcações e o local.",
+      "es": "Revise los datos, las marcas y el lugar.",
+      "en": "Check data, labels and location."
+    },
+    "Falha ao salvar. Verifique o espaço disponível.": {
+      "pt-PT": "Falha ao guardar. Verifique o espaço disponível.",
+      "es": "Error al guardar. Revise el espacio disponible.",
+      "en": "Saving failed. Check available space."
+    },
+    "Perfil indisponível. Tentando manter a configuração anterior.": {
+      "pt-PT": "Perfil indisponível. A tentar manter a configuração anterior.",
+      "es": "Perfil no disponible. Intentando mantener la configuración anterior.",
+      "en": "Profile unavailable. Trying to keep previous settings."
+    },
+    "Pasta indisponível": {
+      "pt-PT": "Pasta indisponível",
+      "es": "Carpeta no disponible",
+      "en": "Folder unavailable"
+    },
+    "Vídeo incompleto. Confira o arquivo parcial": {
+      "pt-PT": "Vídeo incompleto. Verifique o ficheiro parcial",
+      "es": "Vídeo incompleto. Revise el archivo parcial",
+      "en": "Incomplete video. Check the partial file"
+    },
+    "Erro de codificação ou leitura": {
+      "pt-PT": "Erro de codificação ou leitura",
+      "es": "Error de codificación o lectura",
+      "en": "Encoding or read error"
+    },
+    "Falha ao criar AVI": {
+      "pt-PT": "Falha ao criar AVI",
+      "es": "Error al crear AVI",
+      "en": "Could not create AVI"
+    },
+    "Espaço insuficiente ou volume indisponível": {
+      "pt-PT": "Espaço insuficiente ou volume indisponível",
+      "es": "Espacio insuficiente o volumen no disponible",
+      "en": "Not enough space or drive unavailable"
+    },
+    "Falha ao finalizar arquivo parcial": {
+      "pt-PT": "Falha ao terminar o ficheiro parcial",
+      "es": "Error al finalizar el archivo parcial",
+      "en": "Could not finalize partial file"
+    },
+    "Resolução insuficiente": {
+      "pt-PT": "Resolução insuficiente",
+      "es": "Resolución insuficiente",
+      "en": "Insufficient resolution"
+    },
+    "Aguardando quadros": {
+      "pt-PT": "A aguardar fotogramas",
+      "es": "Esperando fotogramas",
+      "en": "Waiting for frames"
+    },
+    "Gravando": {
+      "pt-PT": "A gravar",
+      "es": "Grabando",
+      "en": "Recording"
+    },
+    "Falha no processamento": {
+      "pt-PT": "Falha no processamento",
+      "es": "Error de procesamiento",
+      "en": "Processing failed"
+    },
+    "Sobrecarga": {
+      "pt-PT": "Sobrecarga",
+      "es": "Sobrecarga",
+      "en": "Overload"
+    },
+    " descartes": {
+      "pt-PT": " fotogramas descartados",
+      "es": " fotogramas descartados",
+      "en": " dropped frames"
+    },
+    "%1   ·   %2   ·   %3 × %4   ·   %5 quadros   ·   %6 FPS   ·   %7 pulados   ·   P50/P95 %8/%9 ms": {
+      "pt-PT": "%1   ·   %2   ·   %3 × %4   ·   %5 fotogramas   ·   %6 FPS   ·   %7 ignorados   ·   P50/P95 %8/%9 ms",
+      "es": "%1   ·   %2   ·   %3 × %4   ·   %5 fotogramas   ·   %6 FPS   ·   %7 omitidos   ·   P50/P95 %8/%9 ms",
+      "en": "%1   ·   %2   ·   %3 × %4   ·   %5 frames   ·   %6 FPS   ·   %7 skipped   ·   P50/P95 %8/%9 ms"
+    },
+    "Configurações da câmera": {
+      "pt-PT": "Definições da câmara",
+      "es": "Configuración de cámara",
+      "en": "Camera settings"
+    },
+    " · Origem X": {
+      "pt-PT": " · Origem X",
+      "es": " · Origen X",
+      "en": " · X origin"
+    },
+    " · Origem Y": {
+      "pt-PT": " · Origem Y",
+      "es": " · Origen Y",
+      "en": " · Y origin"
+    },
+    "Largura": {
+      "pt-PT": "Largura",
+      "es": "Ancho",
+      "en": "Width"
+    },
+    " · Largura": {
+      "pt-PT": " · Largura",
+      "es": " · Ancho",
+      "en": " · Width"
+    },
+    "Altura": {
+      "pt-PT": "Altura",
+      "es": "Alto",
+      "en": "Height"
+    },
+    " · Altura": {
+      "pt-PT": " · Altura",
+      "es": " · Alto",
+      "en": " · Height"
+    },
+    "Imagem e movimento": {
+      "pt-PT": "Imagem e movimento",
+      "es": "Imagen y movimiento",
+      "en": "Image and motion"
+    },
+    "Filtros visuais": {
+      "pt-PT": "Filtros visuais",
+      "es": "Filtros visuales",
+      "en": "Visual filters"
+    },
+    "Movimento": {
+      "pt-PT": "Movimento",
+      "es": "Movimiento",
+      "en": "Motion"
+    },
+    "Espelhar": {
+      "pt-PT": "Espelhar",
+      "es": "Reflejar",
+      "en": "Mirror"
+    },
+    "Rotação": {
+      "pt-PT": "Rotação",
+      "es": "Rotación",
+      "en": "Rotation"
+    },
+    "Zoom digital (%)": {
+      "pt-PT": "Zoom digital (%)",
+      "es": "Zoom digital (%)",
+      "en": "Digital zoom (%)"
+    },
+    "Zoom digital em porcentagem": {
+      "pt-PT": "Zoom digital em percentagem",
+      "es": "Zoom digital en porcentaje",
+      "en": "Digital zoom percentage"
+    },
+    "Inteligência artificial local": {
+      "pt-PT": "Inteligência artificial local",
+      "es": "Inteligencia artificial local",
+      "en": "Local artificial intelligence"
+    },
+    "Ativar IA": {
+      "pt-PT": "Ativar IA",
+      "es": "Activar IA",
+      "en": "Enable AI"
+    },
+    "Modelo de detecção": {
+      "pt-PT": "Modelo de deteção",
+      "es": "Modelo de detección",
+      "en": "Detection model"
+    },
+    "YOLO26s · Geral": {
+      "pt-PT": "YOLO26s · Geral",
+      "es": "YOLO26s · General",
+      "en": "YOLO26s · General"
+    },
+    "YOLOX-S · Leve": {
+      "pt-PT": "YOLOX-S · Leve",
+      "es": "YOLOX-S · Ligero",
+      "en": "YOLOX-S · Lightweight"
+    },
+    "Confiança (%)": {
+      "pt-PT": "Confiança (%)",
+      "es": "Confianza (%)",
+      "en": "Confidence (%)"
+    },
+    "Confiança mínima em porcentagem": {
+      "pt-PT": "Confiança mínima em percentagem",
+      "es": "Confianza mínima en porcentaje",
+      "en": "Minimum confidence percentage"
+    },
+    "Limite por s": {
+      "pt-PT": "Limite por s",
+      "es": "Límite por s",
+      "en": "Limit per s"
+    },
+    "Máximo de análises por segundo": {
+      "pt-PT": "Máximo de análises por segundo",
+      "es": "Máximo de análisis por segundo",
+      "en": "Maximum analyses per second"
+    },
+    "Categorias da análise": {
+      "pt-PT": "Categorias da análise",
+      "es": "Categorías de análisis",
+      "en": "Analysis categories"
+    },
+    "Todas as classes": {
+      "pt-PT": "Todas as classes",
+      "es": "Todas las clases",
+      "en": "All classes"
+    },
+    "Áreas da imagem (%)": {
+      "pt-PT": "Áreas da imagem (%)",
+      "es": "Áreas de imagen (%)",
+      "en": "Image areas (%)"
+    },
+    "Privacidade  ·  Ocultar antes da rotação e do zoom": {
+      "pt-PT": "Privacidade  ·  Ocultar antes da rotação e do zoom",
+      "es": "Privacidad  ·  Ocultar antes de rotar y ampliar",
+      "en": "Privacy  ·  Hide before rotation and zoom"
+    },
+    "Região de interesse  ·  Limitar IA e movimento à área final": {
+      "pt-PT": "Região de interesse  ·  Limitar IA e movimento à área final",
+      "es": "Región de interés  ·  Limitar IA y movimiento al área final",
+      "en": "Region of interest  ·  Limit AI and motion to the final area"
+    },
+    "Atenção  ·  Desligar os filtros encerra a gravação processada.": {
+      "pt-PT": "Atenção  ·  Desativar os filtros termina a gravação processada.",
+      "es": "Atención  ·  Desactivar los filtros finaliza la grabación procesada.",
+      "en": "Warning  ·  Disabling filters ends processed recording."
+    },
+    "Fechar": {
+      "pt-PT": "Fechar",
+      "es": "Cerrar",
+      "en": "Close"
+    },
+    "Imagem indisponível ou operação em andamento": {
+      "pt-PT": "Imagem indisponível ou operação em andamento",
+      "es": "Imagen no disponible u operación en curso",
+      "en": "Image unavailable or operation in progress"
+    },
+    "Revisar sugestões da IA": {
+      "pt-PT": "Rever sugestões da IA",
+      "es": "Revisar sugerencias de IA",
+      "en": "Review AI suggestions"
+    },
+    "Editar registro": {
+      "pt-PT": "Editar registo",
+      "es": "Editar registro",
+      "en": "Edit record"
+    },
+    "Marcar observação": {
+      "pt-PT": "Marcar observação",
+      "es": "Marcar observación",
+      "en": "Mark observation"
+    },
+    "Exemplo negativo": {
+      "pt-PT": "Exemplo negativo",
+      "es": "Muestra negativa",
+      "en": "Negative sample"
+    },
+    "Arraste sobre cada objeto para marcar.": {
+      "pt-PT": "Arraste sobre cada objeto para o marcar.",
+      "es": "Arrastre sobre cada objeto para marcarlo.",
+      "en": "Drag over each object to mark it."
+    },
+    "Reduzir": {
+      "pt-PT": "Reduzir",
+      "es": "Alejar",
+      "en": "Zoom out"
+    },
+    "Aproximar": {
+      "pt-PT": "Aproximar",
+      "es": "Acercar",
+      "en": "Zoom in"
+    },
+    "Origem • miniatura do evento": {
+      "pt-PT": "Origem • miniatura do evento",
+      "es": "Origen • miniatura del evento",
+      "en": "Source • event thumbnail"
+    },
+    "Posição no vídeo • ": {
+      "pt-PT": "Posição no vídeo • ",
+      "es": "Posición en el vídeo • ",
+      "en": "Video position • "
+    },
+    "Quadro congelado para revisão": {
+      "pt-PT": "Fotograma em pausa para revisão",
+      "es": "Fotograma detenido para revisión",
+      "en": "Frame paused for review"
+    },
+    "Categoria da próxima marcação": {
+      "pt-PT": "Categoria da próxima marcação",
+      "es": "Categoría de la siguiente marca",
+      "en": "Next label category"
+    },
+    "Sem objetos (negativo)": {
+      "pt-PT": "Sem objetos (negativo)",
+      "es": "Sin objetos (negativo)",
+      "en": "No objects (negative)"
+    },
+    "Nenhuma marcação": {
+      "pt-PT": "Nenhuma marcação",
+      "es": "Sin marcas",
+      "en": "No labels"
+    },
+    "Marcação ": {
+      "pt-PT": "Marcação ",
+      "es": "Marca ",
+      "en": "Label "
+    },
+    ", selecionada": {
+      "pt-PT": ", selecionada",
+      "es": ", seleccionada",
+      "en": ", selected"
+    },
+    "Remover marcação ": {
+      "pt-PT": "Remover marcação ",
+      "es": "Quitar marca ",
+      "en": "Remove label "
+    },
+    "Detalhes do registro": {
+      "pt-PT": "Detalhes do registo",
+      "es": "Detalles del registro",
+      "en": "Record details"
+    },
+    "Local da observação": {
+      "pt-PT": "Local da observação",
+      "es": "Lugar de observación",
+      "en": "Observation site"
+    },
+    "Local, ex. Jardim": {
+      "pt-PT": "Local, ex. Jardim",
+      "es": "Lugar, p. ej. Jardín",
+      "en": "Location, e.g. Garden"
+    },
+    "Conjunto de dados": {
+      "pt-PT": "Conjunto de dados",
+      "es": "Conjunto de datos",
+      "en": "Dataset"
+    },
+    "Pendente": {
+      "pt-PT": "Pendente",
+      "es": "Pendiente",
+      "en": "Pending"
+    },
+    "Treino": {
+      "pt-PT": "Treino",
+      "es": "Entrenamiento",
+      "en": "Training"
+    },
+    "Validação": {
+      "pt-PT": "Validação",
+      "es": "Validación",
+      "en": "Validation"
+    },
+    "Teste": {
+      "pt-PT": "Teste",
+      "es": "Prueba",
+      "en": "Test"
+    },
+    "Notas da observação": {
+      "pt-PT": "Notas da observação",
+      "es": "Notas de observación",
+      "en": "Observation notes"
+    },
+    "Negativo, sem marcações": {
+      "pt-PT": "Negativo, sem marcações",
+      "es": "Negativo, sin marcas",
+      "en": "Negative, no labels"
+    },
+    "1 marcação": {
+      "pt-PT": "1 marcação",
+      "es": "1 marca",
+      "en": "1 label"
+    },
+    " marcações": {
+      "pt-PT": " marcações",
+      "es": " marcas",
+      "en": " labels"
+    },
+    "Cancelar": {
+      "pt-PT": "Cancelar",
+      "es": "Cancelar",
+      "en": "Cancel"
+    },
+    "Salvar registro": {
+      "pt-PT": "Guardar registo",
+      "es": "Guardar registro",
+      "en": "Save record"
+    },
+    "Salvando…": {
+      "pt-PT": "A guardar…",
+      "es": "Guardando…",
+      "en": "Saving…"
+    },
+    "Selecionado": {
+      "pt-PT": "Selecionado",
+      "es": "Seleccionado",
+      "en": "Selected"
+    },
+    "Esta página": {
+      "pt-PT": "Esta página",
+      "es": "Esta página",
+      "en": "This page"
+    },
+    "Selecionar todos os itens desta página": {
+      "pt-PT": "Selecionar todos os itens desta página",
+      "es": "Seleccionar todos los elementos de esta página",
+      "en": "Select all items on this page"
+    },
+    "Registros": {
+      "pt-PT": "Registos",
+      "es": "Registros",
+      "en": "Records"
+    },
+    "Todos (": {
+      "pt-PT": "Todos (",
+      "es": "Todos (",
+      "en": "All ("
+    },
+    "Todos": {
+      "pt-PT": "Todos",
+      "es": "Todos",
+      "en": "All"
+    },
+    "Selecionar todos os ": {
+      "pt-PT": "Selecionar todos os ",
+      "es": "Seleccionar los ",
+      "en": "Select all "
+    },
+    " itens do filtro": {
+      "pt-PT": " itens do filtro",
+      "es": " elementos filtrados",
+      "en": " matching items"
+    },
+    "Sem seleção": {
+      "pt-PT": "Sem seleção",
+      "es": "Sin selección",
+      "en": "No selection"
+    },
+    "1 selecionado": {
+      "pt-PT": "1 selecionado",
+      "es": "1 seleccionado",
+      "en": "1 selected"
+    },
+    " selecionados": {
+      "pt-PT": " selecionados",
+      "es": " seleccionados",
+      "en": " selected"
+    },
+    "Limpar seleção": {
+      "pt-PT": "Limpar seleção",
+      "es": "Borrar selección",
+      "en": "Clear selection"
+    },
+    "Mover": {
+      "pt-PT": "Mover",
+      "es": "Mover",
+      "en": "Move"
+    },
+    "Abrir vídeo": {
+      "pt-PT": "Abrir vídeo",
+      "es": "Abrir vídeo",
+      "en": "Open video"
+    },
+    "Restaurar": {
+      "pt-PT": "Restaurar",
+      "es": "Restaurar",
+      "en": "Restore"
+    },
+    "Lixeira": {
+      "pt-PT": "Reciclagem",
+      "es": "Papelera",
+      "en": "Trash"
+    },
+    "Excluir de vez": {
+      "pt-PT": "Eliminar de vez",
+      "es": "Eliminar para siempre",
+      "en": "Delete forever"
+    },
+    "Excluir definitivamente?": {
+      "pt-PT": "Eliminar definitivamente?",
+      "es": "¿Eliminar definitivamente?",
+      "en": "Delete permanently?"
+    },
+    "Restaurar seleção?": {
+      "pt-PT": "Restaurar seleção?",
+      "es": "¿Restaurar selección?",
+      "en": "Restore selection?"
+    },
+    "Mover para a lixeira?": {
+      "pt-PT": "Mover para a reciclagem?",
+      "es": "¿Mover a la papelera?",
+      "en": "Move to trash?"
+    },
+    "Mover para a lixeira": {
+      "pt-PT": "Mover para a reciclagem",
+      "es": "Mover a la papelera",
+      "en": "Move to trash"
+    },
+    "1 item selecionado. ": {
+      "pt-PT": "1 item selecionado. ",
+      "es": "1 elemento seleccionado. ",
+      "en": "1 item selected. "
+    },
+    " itens selecionados. ": {
+      "pt-PT": " itens selecionados. ",
+      "es": " elementos seleccionados. ",
+      "en": " items selected. "
+    },
+    "Esta ação não pode ser desfeita.": {
+      "pt-PT": "Esta ação não pode ser anulada.",
+      "es": "Esta acción no se puede deshacer.",
+      "en": "This action cannot be undone."
+    },
+    "Arquivos existentes serão preservados.": {
+      "pt-PT": "Os ficheiros existentes serão mantidos.",
+      "es": "Los archivos existentes se conservarán.",
+      "en": "Existing files will be preserved."
+    },
+    "Você poderá restaurar os itens na lixeira.": {
+      "pt-PT": "Pode restaurar os itens na reciclagem.",
+      "es": "Puede restaurar los elementos desde la papelera.",
+      "en": "You can restore items from the trash."
+    },
+    "Processando ": {
+      "pt-PT": "A processar ",
+      "es": "Procesando ",
+      "en": "Processing "
+    },
+    " de ": {
+      "pt-PT": " de ",
+      "es": " de ",
+      "en": " of "
+    },
+    "Progresso da operação": {
+      "pt-PT": "Progresso da operação",
+      "es": "Progreso de la operación",
+      "en": "Operation progress"
+    },
+    "Exclusão": {
+      "pt-PT": "Eliminação",
+      "es": "Eliminación",
+      "en": "Deletion"
+    },
+    "Restauração": {
+      "pt-PT": "Restauração",
+      "es": "Restauración",
+      "en": "Restoration"
+    },
+    "Movimentação": {
+      "pt-PT": "Movimentação",
+      "es": "Transferencia",
+      "en": "Move"
+    },
+    " concluída em ": {
+      "pt-PT": " concluída em ",
+      "es": " completada para ",
+      "en": " completed for "
+    },
+    " item.": {
+      "pt-PT": " item.",
+      "es": " elemento.",
+      "en": " item."
+    },
+    " itens.": {
+      "pt-PT": " itens.",
+      "es": " elementos.",
+      "en": " items."
+    },
+    " Confira permissões, disco e nomes.": {
+      "pt-PT": " Verifique as permissões, o disco e os nomes.",
+      "es": " Revise los permisos, el disco y los nombres.",
+      "en": " Check permissions, disk and names."
+    },
+    "Confira a conexão e a máscara de privacidade.": {
+      "pt-PT": "Verifique a ligação e a máscara de privacidade.",
+      "es": "Compruebe la conexión y la máscara de privacidad.",
+      "en": "Check the connection and privacy mask."
+    },
+    "Ocultar": {
+      "pt-PT": "Ocultar",
+      "es": "Ocultar",
+      "en": "Hide"
+    },
+    "Fonte": {
+      "pt-PT": "Fonte",
+      "es": "Fuente",
+      "en": "Source"
+    },
+    "Menu": {
+      "pt-PT": "Menu",
+      "es": "Menú",
+      "en": "Menu"
+    },
+    "Ajustes": {
+      "pt-PT": "Definições",
+      "es": "Ajustes",
+      "en": "Settings"
+    },
+    "IA ligada": {
+      "pt-PT": "IA ligada",
+      "es": "IA activa",
+      "en": "AI on"
+    },
+    "Imagem recebida  ·  ": {
+      "pt-PT": "Imagem recebida  ·  ",
+      "es": "Imagen recibida  ·  ",
+      "en": "Received image  ·  "
+    },
+    "Sem imagem": {
+      "pt-PT": "Sem imagem",
+      "es": "Sin imagen",
+      "en": "No image"
+    },
+    "Câmera USB": {
+      "pt-PT": "Câmara USB",
+      "es": "Cámara USB",
+      "en": "USB camera"
+    },
+    "Perfil ONVIF": {
+      "pt-PT": "Perfil ONVIF",
+      "es": "Perfil ONVIF",
+      "en": "ONVIF profile"
+    },
+    "Resolução da fonte": {
+      "pt-PT": "Resolução da fonte",
+      "es": "Resolución de la fuente",
+      "en": "Source resolution"
+    },
+    "Aguarde o canal ficar disponível para trocar a resolução.": {
+      "pt-PT": "Aguarde o canal ficar disponível para trocar a resolução.",
+      "es": "Espere a que el canal esté disponible para cambiar la resolución.",
+      "en": "Wait for the channel to be available before changing resolution."
+    },
+    "Prévia local": {
+      "pt-PT": "Pré-visualização local",
+      "es": "Vista previa local",
+      "en": "Local preview"
+    },
+    "Nativa": {
+      "pt-PT": "Nativa",
+      "es": "Nativa",
+      "en": "Native"
+    },
+    "Limite do lado maior da imagem exibida": {
+      "pt-PT": "Limite do lado maior da imagem exibida",
+      "es": "Límite del lado mayor de la imagen mostrada",
+      "en": "Maximum length of the displayed image's longest side"
+    },
+    "Preencher": {
+      "pt-PT": "Preencher",
+      "es": "Rellenar",
+      "en": "Fill"
+    },
+    "Verificando a nova imagem. A transmissão pode pausar por alguns segundos.": {
+      "pt-PT": "A verificar a nova imagem. A transmissão pode parar por instantes.",
+      "es": "Verificando la nueva imagen. La transmisión puede pausarse unos segundos.",
+      "en": "Checking the new image. The stream may pause briefly."
+    },
+    "A gravação mantém a fonte atual. A prévia pode ser alterada.": {
+      "pt-PT": "A gravação mantém a fonte atual. Pode alterar a pré-visualização.",
+      "es": "La grabación conserva la fuente actual. Puede cambiar la vista previa.",
+      "en": "Recording keeps the current source. You can change the preview."
+    },
+    "A fonte afeta a análise e a gravação. A prévia ajusta apenas a tela.": {
+      "pt-PT": "A fonte afeta a análise e a gravação. A pré-visualização altera apenas o ecrã.",
+      "es": "La fuente afecta al análisis y la grabación. La vista previa solo cambia la pantalla.",
+      "en": "Source affects analysis and recording. Preview only affects the display."
+    },
+    "A prévia altera apenas a tela. Esta fonte não oferece outros perfis compatíveis.": {
+      "pt-PT": "A pré-visualização altera apenas o ecrã. Esta fonte não oferece outros perfis compatíveis.",
+      "es": "La vista previa solo cambia la pantalla. Esta fuente no ofrece otros perfiles compatibles.",
+      "en": "Preview only affects the display. This source has no other compatible profiles."
+    },
+    "Foto": {
+      "pt-PT": "Foto",
+      "es": "Foto",
+      "en": "Photo"
+    },
+    "Capturas": {
+      "pt-PT": "Capturas",
+      "es": "Capturas",
+      "en": "Captures"
+    },
+    "Clipe": {
+      "pt-PT": "Clipe",
+      "es": "Clip",
+      "en": "Clip"
+    },
+    "Finalizar": {
+      "pt-PT": "Terminar",
+      "es": "Finalizar",
+      "en": "Finish"
+    },
+    "Gravar": {
+      "pt-PT": "Gravar",
+      "es": "Grabar",
+      "en": "Record"
+    },
+    "Parar": {
+      "pt-PT": "Parar",
+      "es": "Detener",
+      "en": "Stop"
+    },
+    "Gravações": {
+      "pt-PT": "Gravações",
+      "es": "Grabaciones",
+      "en": "Recordings"
+    },
+    "Gravação manual da original  ·  ": {
+      "pt-PT": "Gravação manual da original  ·  ",
+      "es": "Grabación manual del original  ·  ",
+      "en": "Manual recording of original  ·  "
+    },
+    "Escolha a pasta ao iniciar": {
+      "pt-PT": "Escolha a pasta ao iniciar",
+      "es": "Elija la carpeta al iniciar",
+      "en": "Choose a folder at startup"
+    },
+    "PTZ físico indisponível neste perfil": {
+      "pt-PT": "PTZ físico indisponível neste perfil",
+      "es": "PTZ físico no disponible en este perfil",
+      "en": "Physical PTZ unavailable for this profile"
+    },
+    "PTZ bloqueado pela máscara de privacidade": {
+      "pt-PT": "PTZ bloqueado pela máscara de privacidade",
+      "es": "PTZ bloqueado por la máscara de privacidad",
+      "en": "PTZ blocked by privacy mask"
+    },
+    "Aguardando a câmera…": {
+      "pt-PT": "A aguardar a câmara…",
+      "es": "Esperando la cámara…",
+      "en": "Waiting for camera…"
+    },
+    "PTZ físico  ·  ajuste por toque": {
+      "pt-PT": "PTZ físico  ·  ajuste por toque",
+      "es": "PTZ físico  ·  toque para ajustar",
+      "en": "Physical PTZ  ·  tap to adjust"
+    },
+    "Esquerda": {
+      "pt-PT": "Esquerda",
+      "es": "Izquierda",
+      "en": "Left"
+    },
+    "Anterior": {
+      "pt-PT": "Anterior",
+      "es": "Anterior",
+      "en": "Previous"
+    },
+    "Subir": {
+      "pt-PT": "Subir",
+      "es": "Subir",
+      "en": "Up"
+    },
+    "Descer": {
+      "pt-PT": "Descer",
+      "es": "Bajar",
+      "en": "Down"
+    },
+    "Direita": {
+      "pt-PT": "Direita",
+      "es": "Derecha",
+      "en": "Right"
+    },
+    "Próxima": {
+      "pt-PT": "Seguinte",
+      "es": "Siguiente",
+      "en": "Next"
+    },
+    "Zoom físico −": {
+      "pt-PT": "Zoom ótico −",
+      "es": "Zoom óptico −",
+      "en": "Optical zoom −"
+    },
+    "Zoom físico +": {
+      "pt-PT": "Zoom ótico +",
+      "es": "Zoom óptico +",
+      "en": "Optical zoom +"
+    },
+    "Central de câmeras": {
+      "pt-PT": "Central de câmaras",
+      "es": "Central de cámaras",
+      "en": "Camera center"
+    },
+    "Diagnóstico (*.json)": {
+      "pt-PT": "Diagnóstico (*.json)",
+      "es": "Diagnóstico (*.json)",
+      "en": "Diagnostics (*.json)"
+    },
+    "Diagnóstico salvo sem nomes ou endereços.": {
+      "pt-PT": "Diagnóstico guardado sem nomes ou endereços.",
+      "es": "Diagnóstico guardado sin nombres ni direcciones.",
+      "en": "Diagnostics saved without names or addresses."
+    },
+    "Falha ao salvar diagnóstico.": {
+      "pt-PT": "Falha ao guardar o diagnóstico.",
+      "es": "Error al guardar el diagnóstico.",
+      "en": "Could not save diagnostics."
+    },
+    "Remover somente o cadastro?": {
+      "pt-PT": "Remover apenas o registo?",
+      "es": "¿Quitar solo el registro?",
+      "en": "Remove only the saved entry?"
+    },
+    "Remover": {
+      "pt-PT": "Remover",
+      "es": "Quitar",
+      "en": "Remove"
+    },
+    "As gravações e capturas serão mantidas.": {
+      "pt-PT": "As gravações e capturas serão mantidas.",
+      "es": "Se conservarán las grabaciones y capturas.",
+      "en": "Recordings and captures will be kept."
+    },
+    "Cadastro removido.": {
+      "pt-PT": "Registo removido.",
+      "es": "Registro eliminado.",
+      "en": "Entry removed."
+    },
+    "Falha ao remover.": {
+      "pt-PT": "Falha ao remover.",
+      "es": "Error al eliminar.",
+      "en": "Could not remove entry."
+    },
+    " MiB     Pico  ": {
+      "pt-PT": " MiB     Pico  ",
+      "es": " MiB     Pico  ",
+      "en": " MiB     Peak  "
+    },
+    "Grupo de canais": {
+      "pt-PT": "Grupo de canais",
+      "es": "Grupo de canales",
+      "en": "Channel group"
+    },
+    "Diagnóstico": {
+      "pt-PT": "Diagnóstico",
+      "es": "Diagnóstico",
+      "en": "Diagnostics"
+    },
+    "Exportar": {
+      "pt-PT": "Exportar",
+      "es": "Exportar",
+      "en": "Export"
+    },
+    "Destino": {
+      "pt-PT": "Destino",
+      "es": "Destino",
+      "en": "Destination"
+    },
+    "Estado": {
+      "pt-PT": "Estado",
+      "es": "Estado",
+      "en": "Status"
+    },
+    "FPS entrada / tela": {
+      "pt-PT": "FPS entrada / ecrã",
+      "es": "FPS entrada / pantalla",
+      "en": "Input / display FPS"
+    },
+    "IA • quadros": {
+      "pt-PT": "IA • fotogramas",
+      "es": "IA • fotogramas",
+      "en": "AI • frames"
+    },
+    "Gravados": {
+      "pt-PT": "Gravados",
+      "es": "Grabados",
+      "en": "Recorded"
+    },
+    "Perdas tela / vídeo": {
+      "pt-PT": "Perdas ecrã / vídeo",
+      "es": "Pérdidas pantalla / vídeo",
+      "en": "Display / video loss"
+    },
+    "Monitor": {
+      "pt-PT": "Monitor",
+      "es": "Monitor",
+      "en": "Monitor"
+    },
+    "Máscara ativa": {
+      "pt-PT": "Máscara ativa",
+      "es": "Máscara activa",
+      "en": "Mask active"
+    },
+    "Sem máscara": {
+      "pt-PT": "Sem máscara",
+      "es": "Sin máscara",
+      "en": "No mask"
+    },
+    " reconexões    •    Fila de gravação ": {
+      "pt-PT": " restabelecimentos    •    Fila de gravação ",
+      "es": " reconexiones    •    Cola de grabación ",
+      "en": " reconnects    •    Recording queue "
+    },
+    "    •    Última IA ": {
+      "pt-PT": "    •    Última IA ",
+      "es": "    •    Última IA ",
+      "en": "    •    Last AI "
+    },
+    "Fonte de C": {
+      "pt-PT": "Fonte de C",
+      "es": "Fuente de C",
+      "en": "Source for C"
+    },
+    "Nome para salvar a fonte e seus ajustes": {
+      "pt-PT": "Nome para guardar a fonte e as definições",
+      "es": "Nombre para guardar la fuente y sus ajustes",
+      "en": "Name for this source and its settings"
+    },
+    "Abra uma fonte no mosaico e aguarde a imagem": {
+      "pt-PT": "Abra uma fonte no mosaico e aguarde a imagem",
+      "es": "Abra una fuente en el mosaico y espere la imagen",
+      "en": "Open a source in Mosaic and wait for the image"
+    },
+    "Atualizar cadastro": {
+      "pt-PT": "Atualizar registo",
+      "es": "Actualizar registro",
+      "en": "Update entry"
+    },
+    "Cadastrar": {
+      "pt-PT": "Registar",
+      "es": "Registrar",
+      "en": "Add"
+    },
+    "Fonte e perfil salvos.": {
+      "pt-PT": "Fonte e perfil guardados.",
+      "es": "Fuente y perfil guardados.",
+      "en": "Source and profile saved."
+    },
+    "Falha ao salvar. Verifique a identificação da fonte e o armazenamento.": {
+      "pt-PT": "Falha ao guardar. Verifique a identificação da fonte e o armazenamento.",
+      "es": "Error al guardar. Revise la identidad de la fuente y el almacenamiento.",
+      "en": "Save failed. Check source identity and storage."
+    },
+    "Fontes salvas (": {
+      "pt-PT": "Fontes guardadas (",
+      "es": "Fuentes guardadas (",
+      "en": "Saved sources ("
+    },
+    ")   ·   Para abrir, escolha um canal parado. IA e gravação começam desligadas.": {
+      "pt-PT": ")   ·   Escolha um canal parado. A IA e a gravação começam desligadas.",
+      "es": ")   ·   Elija un canal detenido. La IA y la grabación empiezan desactivadas.",
+      "en": ")   ·   Choose an idle channel to open. AI and recording start off."
+    },
+    "Nenhuma fonte cadastrada": {
+      "pt-PT": "Nenhuma fonte registada",
+      "es": "No hay fuentes guardadas",
+      "en": "No saved sources"
+    },
+    "  ·  Máscara": {
+      "pt-PT": "  ·  Máscara",
+      "es": "  ·  Máscara",
+      "en": "  ·  Mask"
+    },
+    "Abrir em C": {
+      "pt-PT": "Abrir em C",
+      "es": "Abrir en C",
+      "en": "Open in C"
+    },
+    "Não foi possível abrir o cadastro neste canal.": {
+      "pt-PT": "Não foi possível abrir o registo neste canal.",
+      "es": "No se pudo abrir la fuente en este canal.",
+      "en": "Could not open the saved source on this channel."
+    },
+    "Erro": {
+      "pt-PT": "Erro",
+      "es": "Error",
+      "en": "Error"
+    },
+    "Sucesso": {
+      "pt-PT": "Sucesso",
+      "es": "Éxito",
+      "en": "Success"
+    },
+    "Sobre": {
+      "pt-PT": "Sobre",
+      "es": "Acerca de",
+      "en": "About"
+    },
+    "P95 mede o tempo da entrada até a interface. Os dados de gravação são do último ciclo.": {
+      "pt-PT": "P95 mede o tempo da entrada até a interface. Os dados de gravação são do último ciclo.",
+      "es": "P95 mide el tiempo desde la entrada hasta la interfaz. Los datos de grabación son del último ciclo.",
+      "en": "P95 measures time from input to display. Recording data is from the last cycle."
+    },
+    "Selecionar trecho  ·  AVI sem áudio": {
+      "pt-PT": "Selecionar trecho  ·  AVI sem áudio",
+      "es": "Seleccionar fragmento  ·  AVI sin audio",
+      "en": "Select clip  ·  AVI without audio"
+    },
+    "Não foi possível ler o vídeo. Confira se o arquivo está disponível.": {
+      "pt-PT": "Não foi possível ler o vídeo. Verifique se o ficheiro está disponível.",
+      "es": "No se pudo leer el vídeo. Compruebe que el archivo esté disponible.",
+      "en": "Could not read the video. Check that the file is available."
+    },
+    "Prévia  ·  ": {
+      "pt-PT": "Pré-visualização  ·  ",
+      "es": "Vista previa  ·  ",
+      "en": "Preview  ·  "
+    },
+    "Duração do trecho  ·  ": {
+      "pt-PT": "Duração do excerto  ·  ",
+      "es": "Duración del fragmento  ·  ",
+      "en": "Clip duration  ·  "
+    },
+    "Início e fim do trecho": {
+      "pt-PT": "Início e fim do excerto",
+      "es": "Inicio y fin del fragmento",
+      "en": "Clip start and end"
+    },
+    "Exportar trecho": {
+      "pt-PT": "Exportar excerto",
+      "es": "Exportar fragmento",
+      "en": "Export clip"
+    },
+    "Exportação concluída": {
+      "pt-PT": "Exportação concluída",
+      "es": "Exportación finalizada",
+      "en": "Export completed"
+    },
+    "Falha ao exportar. Confira o formato e o destino.": {
+      "pt-PT": "Falha ao exportar. Verifique o formato e o destino.",
+      "es": "Error al exportar. Revise el formato y el destino.",
+      "en": "Export failed. Check format and destination."
+    },
+    "Exportar registros com imagens e marcações": {
+      "pt-PT": "Exportar registos com imagens e marcações",
+      "es": "Exportar registros con imágenes y marcas",
+      "en": "Export records with images and labels"
+    },
+    "Salvar relatório sem imagens": {
+      "pt-PT": "Guardar relatório sem imagens",
+      "es": "Guardar informe sin imágenes",
+      "en": "Save report without images"
+    },
+    "Dataset com imagens (*.jsonl)": {
+      "pt-PT": "Dataset com imagens (*.jsonl)",
+      "es": "Datos con imágenes (*.jsonl)",
+      "en": "Dataset with images (*.jsonl)"
+    },
+    "Relatório (*.csv)": {
+      "pt-PT": "Relatório (*.csv)",
+      "es": "Informe (*.csv)",
+      "en": "Report (*.csv)"
+    },
+    "Mover registro e imagem para a lixeira?": {
+      "pt-PT": "Mover o registo e a imagem para a reciclagem?",
+      "es": "¿Mover el registro y la imagen a la papelera?",
+      "en": "Move record and image to trash?"
+    },
+    "Registro movido para a lixeira.": {
+      "pt-PT": "Registo movido para a reciclagem.",
+      "es": "Registro movido a la papelera.",
+      "en": "Record moved to trash."
+    },
+    "Não foi possível mover o registro para a lixeira.": {
+      "pt-PT": "Não foi possível mover o registo para a reciclagem.",
+      "es": "No se pudo mover el registro a la papelera.",
+      "en": "Could not move record to trash."
+    },
+    "Relatório CSV": {
+      "pt-PT": "Relatório CSV",
+      "es": "Informe CSV",
+      "en": "CSV report"
+    },
+    "Exportar com imagens": {
+      "pt-PT": "Exportar com imagens",
+      "es": "Exportar con imágenes",
+      "en": "Export with images"
+    },
+    "Buscar registros": {
+      "pt-PT": "Pesquisar registos",
+      "es": "Buscar registros",
+      "en": "Search records"
+    },
+    "Data, hora, local, categoria ou nota": {
+      "pt-PT": "Data, hora, local, categoria ou nota",
+      "es": "Fecha, hora, lugar, categoría o nota",
+      "en": "Date, time, location, category or note"
+    },
+    "Filtrar por categoria": {
+      "pt-PT": "Filtrar por categoria",
+      "es": "Filtrar por categoría",
+      "en": "Filter by category"
+    },
+    "Todas as categorias": {
+      "pt-PT": "Todas as categorias",
+      "es": "Todas las categorías",
+      "en": "All categories"
+    },
+    "Negativo": {
+      "pt-PT": "Negativo",
+      "es": "Negativo",
+      "en": "Negative"
+    },
+    "Filtrar por conjunto": {
+      "pt-PT": "Filtrar por conjunto",
+      "es": "Filtrar por conjunto",
+      "en": "Filter by dataset"
+    },
+    "Todos os conjuntos": {
+      "pt-PT": "Todos os conjuntos",
+      "es": "Todos los conjuntos",
+      "en": "All datasets"
+    },
+    "Limpar": {
+      "pt-PT": "Limpar",
+      "es": "Limpiar",
+      "en": "Clear"
+    },
+    " registro": {
+      "pt-PT": " registo",
+      "es": " registro",
+      "en": " record"
+    },
+    " registros": {
+      "pt-PT": " registos",
+      "es": " registros",
+      "en": " records"
+    },
+    " marcação": {
+      "pt-PT": " marcação",
+      "es": " marca",
+      "en": " label"
+    },
+    " negativo": {
+      "pt-PT": " negativo",
+      "es": " negativo",
+      "en": " negative"
+    },
+    " negativos": {
+      "pt-PT": " negativos",
+      "es": " negativos",
+      "en": " negatives"
+    },
+    "   ·   Exportação segue os filtros": {
+      "pt-PT": "   ·   Exportação segue os filtros",
+      "es": "   ·   La exportación respeta los filtros",
+      "en": "   ·   Export follows filters"
+    },
+    "   ·   Quadro ": {
+      "pt-PT": "   ·   Fotograma ",
+      "es": "   ·   Fotograma ",
+      "en": "   ·   Frame "
+    },
+    "Sem local": {
+      "pt-PT": "Sem local",
+      "es": "Sin ubicación",
+      "en": "No location"
+    },
+    "Revisar": {
+      "pt-PT": "Rever",
+      "es": "Revisar",
+      "en": "Review"
+    },
+    "Mover registro ": {
+      "pt-PT": "Mover registo ",
+      "es": "Mover registro ",
+      "en": "Move record "
+    },
+    " para a lixeira": {
+      "pt-PT": " para a reciclagem",
+      "es": " a la papelera",
+      "en": " to trash"
+    },
+    "Nenhum resultado": {
+      "pt-PT": "Nenhum resultado",
+      "es": "Sin resultados",
+      "en": "No results"
+    },
+    "Nenhum registro": {
+      "pt-PT": "Sem registos",
+      "es": "Sin registros",
+      "en": "No records"
+    },
+    "Altere os filtros ou limpe a pesquisa.": {
+      "pt-PT": "Altere os filtros ou limpe a pesquisa.",
+      "es": "Cambie los filtros o borre la búsqueda.",
+      "en": "Change the filters or clear the search."
+    },
+    "Use Marcar no Monitor ou em um evento com miniatura para registrar uma observação.": {
+      "pt-PT": "Use Marcar no Monitor ou num evento com miniatura para registar uma observação.",
+      "es": "Use Marcar en Monitor o en un evento con miniatura para registrar una observación.",
+      "en": "Use Mark in Monitor or on an event thumbnail to record an observation."
+    },
+    "Restaurar enquadramento": {
+      "pt-PT": "Restaurar enquadramento",
+      "es": "Restablecer encuadre",
+      "en": "Reset framing"
+    },
+    "Automática": {
+      "pt-PT": "Automática",
+      "es": "Automática",
+      "en": "Automatic"
+    },
+    "Canal ": {
+      "pt-PT": "Canal ",
+      "es": "Canal ",
+      "en": "Channel "
+    },
+    "Aguardando fonte": {
+      "pt-PT": "A aguardar fonte",
+      "es": "Esperando fuente",
+      "en": "Waiting for source"
+    },
+    "Observação salva em Registros": {
+      "pt-PT": "Observação guardada em Registos",
+      "es": "Observación guardada en Registros",
+      "en": "Observation saved in Records"
+    },
+    "Perfis (*.json)": {
+      "pt-PT": "Perfis (*.json)",
+      "es": "Perfiles (*.json)",
+      "en": "Profiles (*.json)"
+    },
+    "Original": {
+      "pt-PT": "Original",
+      "es": "Original",
+      "en": "Original"
+    },
+    "Processada": {
+      "pt-PT": "Processada",
+      "es": "Procesada",
+      "en": "Processed"
+    },
+    "IA local": {
+      "pt-PT": "IA local",
+      "es": "IA local",
+      "en": "Local AI"
+    },
+    "IA  ·  ": {
+      "pt-PT": "IA  ·  ",
+      "es": "IA  ·  ",
+      "en": "AI  ·  "
+    },
+    "Filtro visual da imagem processada": {
+      "pt-PT": "Filtro visual da imagem processada",
+      "es": "Filtro de imagen procesada",
+      "en": "Processed image filter"
+    },
+    "Comparar": {
+      "pt-PT": "Comparar",
+      "es": "Comparar",
+      "en": "Compare"
+    },
+    "Ampliar": {
+      "pt-PT": "Ampliar",
+      "es": "Ampliar",
+      "en": "Enlarge"
+    },
+    "Sem vídeo": {
+      "pt-PT": "Sem vídeo",
+      "es": "Sin vídeo",
+      "en": "No video"
+    },
+    "Aguardando imagem": {
+      "pt-PT": "A aguardar imagem",
+      "es": "Esperando imagen",
+      "en": "Waiting for image"
+    },
+    "Inicie a câmera ou abra um arquivo.": {
+      "pt-PT": "Inicie a câmara ou abra um ficheiro.",
+      "es": "Inicie la cámara o abra un archivo.",
+      "en": "Start the camera or open a file."
+    },
+    "O resultado aparecerá aqui.": {
+      "pt-PT": "O resultado aparecerá aqui.",
+      "es": "El resultado aparecerá aquí.",
+      "en": "The result will appear here."
+    },
+    "Analisando imagem…": {
+      "pt-PT": "A analisar a imagem…",
+      "es": "Analizando imagen…",
+      "en": "Analyzing image…"
+    },
+    "Câmeras na rede local": {
+      "pt-PT": "Câmaras na rede local",
+      "es": "Cámaras de la red local",
+      "en": "Local network cameras"
+    },
+    "Obtendo transmissão…": {
+      "pt-PT": "A obter transmissão…",
+      "es": "Obteniendo transmisión…",
+      "en": "Getting stream…"
+    },
+    "Procurando câmeras ONVIF…": {
+      "pt-PT": "A procurar câmaras ONVIF…",
+      "es": "Buscando cámaras ONVIF…",
+      "en": "Looking for ONVIF cameras…"
+    },
+    "Escolha um perfil autorizado. A resolução anunciada pode variar.": {
+      "pt-PT": "Escolha um perfil autorizado. A resolução anunciada pode variar.",
+      "es": "Elija un perfil autorizado. La resolución puede variar.",
+      "en": "Choose an authorized profile. Actual resolution may vary."
+    },
+    "Nenhum perfil acessível. Confira a rede e o suporte a ONVIF.": {
+      "pt-PT": "Sem perfil acessível. Verifique a rede e o suporte a ONVIF.",
+      "es": "Sin perfiles accesibles. Revise la red y la compatibilidad ONVIF.",
+      "en": "No accessible profiles. Check the network and ONVIF support."
+    },
+    "Buscar": {
+      "pt-PT": "Pesquisar",
+      "es": "Buscar",
+      "en": "Search"
+    },
+    "Conectar": {
+      "pt-PT": "Ligar",
+      "es": "Conectar",
+      "en": "Connect"
+    },
+    "IA indisponível. Confira o modelo e o ONNX Runtime.": {
+      "pt-PT": "IA indisponível. Verifique o modelo e o ONNX Runtime.",
+      "es": "IA no disponible. Revise el modelo y ONNX Runtime.",
+      "en": "AI unavailable. Check the model and ONNX Runtime."
+    },
+    "Abrir vídeo local": {
+      "pt-PT": "Abrir vídeo local",
+      "es": "Abrir vídeo local",
+      "en": "Open local video"
+    },
+    "Vídeos (*.avi *.mp4 *.mov *.mkv *.webm *.m4v)": {
+      "pt-PT": "Vídeos (*.avi *.mp4 *.mov *.mkv *.webm *.m4v)",
+      "es": "Vídeos (*.avi *.mp4 *.mov *.mkv *.webm *.m4v)",
+      "en": "Videos (*.avi *.mp4 *.mov *.mkv *.webm *.m4v)"
+    },
+    "Salvar original e processada em PNG": {
+      "pt-PT": "Guardar original e processada em PNG",
+      "es": "Guardar original y procesada en PNG",
+      "en": "Save original and processed images as PNG"
+    },
+    "Mosaico": {
+      "pt-PT": "Mosaico",
+      "es": "Mosaico",
+      "en": "Mosaic"
+    },
+    "Eventos": {
+      "pt-PT": "Eventos",
+      "es": "Eventos",
+      "en": "Events"
+    },
+    "Histórico": {
+      "pt-PT": "Histórico",
+      "es": "Historial",
+      "en": "History"
+    },
+    "Claro": {
+      "pt-PT": "Claro",
+      "es": "Claro",
+      "en": "Light"
+    },
+    "Escuro": {
+      "pt-PT": "Escuro",
+      "es": "Oscuro",
+      "en": "Dark"
+    },
+    "Usar tema claro": {
+      "pt-PT": "Usar tema claro",
+      "es": "Usar tema claro",
+      "en": "Use light theme"
+    },
+    "Usar tema escuro": {
+      "pt-PT": "Usar tema escuro",
+      "es": "Usar tema oscuro",
+      "en": "Use dark theme"
+    },
+    "Tela cheia": {
+      "pt-PT": "Ecrã inteiro",
+      "es": "Pantalla completa",
+      "en": "Full screen"
+    },
+    "Capturar agora": {
+      "pt-PT": "Capturar agora",
+      "es": "Capturar ahora",
+      "en": "Capture now"
+    },
+    "Configurações": {
+      "pt-PT": "Definições",
+      "es": "Configuración",
+      "en": "Settings"
+    },
+    "Marcar": {
+      "pt-PT": "Marcar",
+      "es": "Marcar",
+      "en": "Mark"
+    },
+    "Falha ao registrar": {
+      "pt-PT": "Falha ao registar",
+      "es": "Error de registro",
+      "en": "Log failed"
+    },
+    "● Movimento": {
+      "pt-PT": "● Movimento",
+      "es": "● Movimiento",
+      "en": "● Motion"
+    },
+    "Aviso": {
+      "pt-PT": "Aviso",
+      "es": "Aviso",
+      "en": "Warning"
+    },
+    "Arquivo": {
+      "pt-PT": "Ficheiro",
+      "es": "Archivo",
+      "en": "File"
+    },
+    "Arquivo local": {
+      "pt-PT": "Ficheiro local",
+      "es": "Archivo local",
+      "en": "Local file"
+    },
+    "Sem câmera": {
+      "pt-PT": "Sem câmara",
+      "es": "Sin cámara",
+      "en": "No camera"
+    },
+    "Atualizar": {
+      "pt-PT": "Atualizar",
+      "es": "Actualizar",
+      "en": "Refresh"
+    },
+    "Atualizar câmeras": {
+      "pt-PT": "Atualizar câmaras",
+      "es": "Actualizar cámaras",
+      "en": "Refresh cameras"
+    },
+    "Resolução USB solicitada": {
+      "pt-PT": "Resolução USB solicitada",
+      "es": "Resolución USB solicitada",
+      "en": "Requested USB resolution"
+    },
+    "Iniciar": {
+      "pt-PT": "Iniciar",
+      "es": "Iniciar",
+      "en": "Start"
+    },
+    "Salvar par": {
+      "pt-PT": "Guardar par",
+      "es": "Guardar par",
+      "en": "Save pair"
+    },
+    "Perfil de movimento": {
+      "pt-PT": "Perfil de movimento",
+      "es": "Perfil de movimiento",
+      "en": "Motion profile"
+    },
+    "Geral": {
+      "pt-PT": "Geral",
+      "es": "General",
+      "en": "General"
+    },
+    "Voo rápido": {
+      "pt-PT": "Voo rápido",
+      "es": "Vuelo rápido",
+      "en": "Fast flight"
+    },
+    "Movimento lento": {
+      "pt-PT": "Movimento lento",
+      "es": "Movimiento lento",
+      "en": "Slow motion"
+    },
+    "Sensibilidade": {
+      "pt-PT": "Sensibilidade",
+      "es": "Sensibilidad",
+      "en": "Sensitivity"
+    },
+    "Sensibilidade ao movimento": {
+      "pt-PT": "Sensibilidade ao movimento",
+      "es": "Sensibilidad al movimiento",
+      "en": "Motion sensitivity"
+    },
+    "Destacar áreas": {
+      "pt-PT": "Realçar áreas",
+      "es": "Resaltar áreas",
+      "en": "Highlight areas"
+    },
+    "Miniaturas": {
+      "pt-PT": "Miniaturas",
+      "es": "Miniaturas",
+      "en": "Thumbnails"
+    },
+    "Brilho": {
+      "pt-PT": "Brilho",
+      "es": "Brillo",
+      "en": "Brightness"
+    },
+    "Contraste %": {
+      "pt-PT": "Contraste %",
+      "es": "Contraste %",
+      "en": "Contrast %"
+    },
+    "Contraste em porcentagem": {
+      "pt-PT": "Contraste em percentagem",
+      "es": "Contraste en porcentaje",
+      "en": "Contrast percentage"
+    },
+    "Limiar": {
+      "pt-PT": "Limiar",
+      "es": "Umbral",
+      "en": "Threshold"
+    },
+    "Importar": {
+      "pt-PT": "Importar",
+      "es": "Importar",
+      "en": "Import"
+    },
+    "Sem sugestões acima do limiar": {
+      "pt-PT": "Sem sugestões acima do limiar",
+      "es": "Sin sugerencias por encima del umbral",
+      "en": "No suggestions above threshold"
+    },
+    "Inferência local   ·   As sugestões precisam de revisão": {
+      "pt-PT": "Inferência local   ·   As sugestões precisam de revisão",
+      "es": "Inferencia local   ·   Revise las sugerencias",
+      "en": "Local inference   ·   Review all suggestions"
+    },
+    "Resolução": {
+      "pt-PT": "Resolução",
+      "es": "Resolución",
+      "en": "Resolution"
+    },
+    "FPS medido": {
+      "pt-PT": "FPS medido",
+      "es": "FPS medidos",
+      "en": "Measured FPS"
+    },
+    "Quadros lidos": {
+      "pt-PT": "Fotogramas lidos",
+      "es": "Fotogramas leídos",
+      "en": "Frames read"
+    },
+    "Prévia pulada": {
+      "pt-PT": "Prévias ignoradas",
+      "es": "Vistas omitidas",
+      "en": "Skipped previews"
+    },
+    "Conversão": {
+      "pt-PT": "Conversão",
+      "es": "Conversión",
+      "en": "Conversion"
+    },
+    "Fluxo": {
+      "pt-PT": "Fluxo",
+      "es": "Flujo",
+      "en": "Stream"
+    },
+    "Quadros": {
+      "pt-PT": "Fotogramas",
+      "es": "Fotogramas",
+      "en": "Frames"
+    },
+    "Pular": {
+      "pt-PT": "Saltar",
+      "es": "Omitir",
+      "en": "Skip"
+    },
+    "Tempo": {
+      "pt-PT": "Tempo",
+      "es": "Tiempo",
+      "en": "Time"
+    },
+    "Eventos de movimento": {
+      "pt-PT": "Eventos de movimento",
+      "es": "Eventos de movimiento",
+      "en": "Motion events"
+    },
+    "Até 200 eventos ativos. Os mais antigos vão para a lixeira.": {
+      "pt-PT": "Até 200 eventos ativos. Os mais antigos vão para a reciclagem.",
+      "es": "Hasta 200 eventos activos. Los más antiguos van a la papelera.",
+      "en": "Up to 200 active events. Older ones move to trash."
+    },
+    "Baixa": {
+      "pt-PT": "Baixa",
+      "es": "Baja",
+      "en": "Low"
+    },
+    "Média": {
+      "pt-PT": "Média",
+      "es": "Media",
+      "en": "Medium"
+    },
+    "Alta": {
+      "pt-PT": "Alta",
+      "es": "Alta",
+      "en": "High"
+    },
+    "Guardar miniaturas locais dos próximos eventos": {
+      "pt-PT": "Guardar miniaturas locais dos próximos eventos",
+      "es": "Guardar miniaturas locales de los próximos eventos",
+      "en": "Store local thumbnails for new events"
+    },
+    "Ampliar miniatura do evento ": {
+      "pt-PT": "Ampliar miniatura do evento ",
+      "es": "Ampliar miniatura del evento ",
+      "en": "Enlarge event thumbnail "
+    },
+    "Sem miniatura": {
+      "pt-PT": "Sem miniatura",
+      "es": "Sin miniatura",
+      "en": "No thumbnail"
+    },
+    "Quadro ": {
+      "pt-PT": "Fotograma ",
+      "es": "Fotograma ",
+      "en": "Frame "
+    },
+    "% da imagem alterada": {
+      "pt-PT": "% da imagem alterada",
+      "es": "% de la imagen modificada",
+      "en": "% of image changed"
+    },
+    "Ave": {
+      "pt-PT": "Ave",
+      "es": "Ave",
+      "en": "Bird"
+    },
+    "Inseto": {
+      "pt-PT": "Inseto",
+      "es": "Insecto",
+      "en": "Insect"
+    },
+    "Outro movimento": {
+      "pt-PT": "Outro movimento",
+      "es": "Otro movimiento",
+      "en": "Other motion"
+    },
+    "Falso alarme": {
+      "pt-PT": "Falso alarme",
+      "es": "Falsa alarma",
+      "en": "False alarm"
+    },
+    "Inconclusivo": {
+      "pt-PT": "Inconclusivo",
+      "es": "No concluyente",
+      "en": "Inconclusive"
+    },
+    "Inseto voador": {
+      "pt-PT": "Inseto voador",
+      "es": "Insecto volador",
+      "en": "Flying insect"
+    },
+    "Inseto rastejante": {
+      "pt-PT": "Inseto rastejante",
+      "es": "Insecto rastrero",
+      "en": "Crawling insect"
+    },
+    "Falha ao salvar revisão": {
+      "pt-PT": "Falha ao guardar revisão",
+      "es": "Error al guardar la revisión",
+      "en": "Could not save review"
+    },
+    "Mover evento para a lixeira": {
+      "pt-PT": "Mover evento para a reciclagem",
+      "es": "Mover evento a la papelera",
+      "en": "Move event to trash"
+    },
+    "Não foi possível mover o evento para a lixeira.": {
+      "pt-PT": "Não foi possível mover o evento para a reciclagem.",
+      "es": "No se pudo mover el evento a la papelera.",
+      "en": "Could not move event to trash."
+    },
+    "Nenhum evento registrado": {
+      "pt-PT": "Sem eventos registados",
+      "es": "Sin eventos registrados",
+      "en": "No events recorded"
+    },
+    "Inicie uma fonte com a detecção de movimento ligada. Os episódios aparecerão aqui.": {
+      "pt-PT": "Inicie uma fonte com a deteção de movimento ativa. Os eventos aparecerão aqui.",
+      "es": "Inicie una fuente con detección de movimiento activa. Los eventos aparecerán aquí.",
+      "en": "Start a source with motion detection enabled. Events will appear here."
+    },
+    "Histórico de sessões": {
+      "pt-PT": "Histórico de sessões",
+      "es": "Historial de sesiones",
+      "en": "Session history"
+    },
+    "Nenhuma sessão concluída": {
+      "pt-PT": "Nenhuma sessão concluída",
+      "es": "Sin sesiones finalizadas",
+      "en": "No completed sessions"
+    },
+    "Ao encerrar uma fonte, você poderá consultar aqui o desempenho da sessão.": {
+      "pt-PT": "Ao parar uma fonte, pode consultar aqui o desempenho da sessão.",
+      "es": "Al detener una fuente podrá ver aquí el rendimiento de la sesión.",
+      "en": "When you stop a source, you can review session performance here."
+    },
+    "Atalhos de visualização": {
+      "pt-PT": "Atalhos de visualização",
+      "es": "Atajos de visualización",
+      "en": "Viewing shortcuts"
+    },
+    "Duplo clique": {
+      "pt-PT": "Duplo clique",
+      "es": "Doble clic",
+      "en": "Double-click"
+    },
+    "Amplia a câmera. Repita para ocupar a tela inteira.": {
+      "pt-PT": "Amplia a câmara. Repita para ocupar o ecrã inteiro.",
+      "es": "Amplía la cámara. Repita para ver a pantalla completa.",
+      "en": "Enlarges the camera. Repeat for full screen."
+    },
+    "Volta uma etapa sem interromper as fontes.": {
+      "pt-PT": "Volta uma etapa sem interromper as fontes.",
+      "es": "Vuelve un paso sin detener las fuentes.",
+      "en": "Go back one step without stopping sources."
+    },
+    "Alterna a tela cheia. No Mosaico, projeta a grade atual.": {
+      "pt-PT": "Alterna o ecrã inteiro. No Mosaico, projeta a grelha atual.",
+      "es": "Alterna la pantalla completa. En Mosaico, proyecta la cuadrícula actual.",
+      "en": "Toggle full screen. In Mosaic, display the current grid."
+    },
+    "Roda e arraste": {
+      "pt-PT": "Roda e arrastar",
+      "es": "Rueda y arrastre",
+      "en": "Scroll and drag"
+    },
+    "Ajusta o zoom e a posição da imagem no Mosaico.": {
+      "pt-PT": "Ajusta o zoom e a posição da imagem no Mosaico.",
+      "es": "Ajusta el zoom y la posición de la imagen en Mosaico.",
+      "en": "Adjust zoom and image position in Mosaic."
+    },
+    "Análise local": {
+      "pt-PT": "Análise local",
+      "es": "Análisis local",
+      "en": "Local analysis"
+    },
+    "YOLOv8s Open Images V7, YOLO26s e YOLOX-S COCO   ·   ONNX Runtime   ·   DirectML / CPU": {
+      "pt-PT": "YOLOv8s Open Images V7, YOLO26s e YOLOX-S COCO   ·   ONNX Runtime   ·   DirectML / CPU",
+      "es": "YOLOv8s Open Images V7, YOLO26s y YOLOX-S COCO   ·   ONNX Runtime   ·   DirectML / CPU",
+      "en": "YOLOv8s Open Images V7, YOLO26s and YOLOX-S COCO   ·   ONNX Runtime   ·   DirectML / CPU"
+    },
+    "As áreas amarelas indicam movimento. Revise as sugestões da IA. A pontuação de uma sugestão não mede a precisão no seu ambiente. Falso colorido não mede temperatura.": {
+      "pt-PT": "As áreas amarelas indicam movimento. Reveja as sugestões da IA. A pontuação não mede a precisão no seu ambiente. A falsa cor não mede a temperatura.",
+      "es": "Las zonas amarillas indican movimiento. Revise las sugerencias de IA. La puntuación no mide la precisión en su entorno. El falso color no mide la temperatura.",
+      "en": "Yellow areas indicate motion. Review AI suggestions. Scores do not measure accuracy in your environment. False color does not measure temperature."
+    },
+    "Modelo": {
+      "pt-PT": "Modelo",
+      "es": "Modelo",
+      "en": "Model"
+    },
+    "Sair da tela cheia  ·  Esc": {
+      "pt-PT": "Sair do ecrã inteiro  ·  Esc",
+      "es": "Salir de pantalla completa  ·  Esc",
+      "en": "Exit full screen  ·  Esc"
+    },
+    "Último quadro": {
+      "pt-PT": "Último fotograma",
+      "es": "Último fotograma",
+      "en": "Last frame"
+    },
+    "Atenção": {
+      "pt-PT": "Atenção",
+      "es": "Atención",
+      "en": "Warning"
+    },
+    "Concluído": {
+      "pt-PT": "Concluído",
+      "es": "Completado",
+      "en": "Done"
+    },
+    "Informação": {
+      "pt-PT": "Informação",
+      "es": "Información",
+      "en": "Information"
+    },
+    "Fechar aviso": {
+      "pt-PT": "Fechar aviso",
+      "es": "Cerrar aviso",
+      "en": "Dismiss notification"
+    },
+    "2  ·  Lado a lado": {
+      "pt-PT": "2  ·  Lado a lado",
+      "es": "2  ·  En paralelo",
+      "en": "2  ·  Side by side"
+    },
+    "4  ·  Destaque 1 + 3": {
+      "pt-PT": "4  ·  Destaque 1 + 3",
+      "es": "4  ·  Destacada 1 + 3",
+      "en": "4  ·  Focus 1 + 3"
+    },
+    "1  ·  Individual": {
+      "pt-PT": "1  ·  Individual",
+      "es": "1  ·  Individual",
+      "en": "1  ·  Single"
+    },
+    "Disposição das câmeras": {
+      "pt-PT": "Disposição das câmaras",
+      "es": "Distribución de cámaras",
+      "en": "Camera layout"
+    },
+    "Primeiro canal da grade": {
+      "pt-PT": "Primeiro canal da grelha",
+      "es": "Primer canal de la cuadrícula",
+      "en": "First grid channel"
+    },
+    "Segundo canal": {
+      "pt-PT": "Segundo canal",
+      "es": "Segundo canal",
+      "en": "Second channel"
+    },
+    "Voltar ao mosaico": {
+      "pt-PT": "Voltar ao mosaico",
+      "es": "Volver al mosaico",
+      "en": "Back to mosaic"
+    },
+    "Capturar visíveis": {
+      "pt-PT": "Capturar visíveis",
+      "es": "Capturar visibles",
+      "en": "Capture visible"
+    },
+    "Sem fonte": {
+      "pt-PT": "Sem fonte",
+      "es": "Sin fuente",
+      "en": "No source"
+    },
+    "IA indisponível no canal ": {
+      "pt-PT": "IA indisponível no canal ",
+      "es": "IA no disponible en el canal ",
+      "en": "AI unavailable on channel "
+    },
+    "Controles": {
+      "pt-PT": "Controlos",
+      "es": "Controles",
+      "en": "Controls"
+    },
+    "Finalizar gravação": {
+      "pt-PT": "Terminar gravação",
+      "es": "Finalizar grabación",
+      "en": "Stop recording"
+    },
+    " · Sem fonte": {
+      "pt-PT": " · Sem fonte",
+      "es": " · Sin fuente",
+      "en": " · No source"
+    },
+    "Escolher fonte": {
+      "pt-PT": "Escolher fonte",
+      "es": "Elegir fuente",
+      "en": "Choose source"
+    },
+    "Sem novos quadros": {
+      "pt-PT": "Sem novos fotogramas",
+      "es": "Sin fotogramas nuevos",
+      "en": "No new frames"
+    },
+    "  ·  IA ": {
+      "pt-PT": "  ·  IA ",
+      "es": "  ·  IA  ",
+      "en": "  ·  AI  "
+    },
+    "Fonte  ·  C": {
+      "pt-PT": "Fonte  ·  C",
+      "es": "Fuente  ·  C",
+      "en": "Source  ·  C"
+    },
+    "Nome do canal": {
+      "pt-PT": "Nome do canal",
+      "es": "Nombre del canal",
+      "en": "Channel name"
+    },
+    "Renomear": {
+      "pt-PT": "Mudar nome",
+      "es": "Renombrar",
+      "en": "Rename"
+    },
+    "FPS auto": {
+      "pt-PT": "FPS auto",
+      "es": "FPS auto",
+      "en": "Auto FPS"
+    },
+    "Buscar ONVIF": {
+      "pt-PT": "Procurar ONVIF",
+      "es": "Buscar ONVIF",
+      "en": "Find ONVIF"
+    },
+    "Buscando…": {
+      "pt-PT": "A procurar…",
+      "es": "Buscando…",
+      "en": "Searching…"
+    },
+    "Sem perfil": {
+      "pt-PT": "Sem perfil",
+      "es": "Sin perfil",
+      "en": "No profile"
+    },
+    "RTSP, HTTP ou HTTPS · IP privado sem credenciais": {
+      "pt-PT": "RTSP, HTTP ou HTTPS · IP privado sem credenciais",
+      "es": "RTSP, HTTP o HTTPS · IP privada sin credenciales",
+      "en": "RTSP, HTTP or HTTPS · private IP without credentials"
+    },
+    "Abrir URL": {
+      "pt-PT": "Abrir URL",
+      "es": "Abrir URL",
+      "en": "Open URL"
+    },
+    "Filtro visual": {
+      "pt-PT": "Filtro visual",
+      "es": "Filtro visual",
+      "en": "Visual filter"
+    },
+    "Ajuste o filtro visual do canal 1 no Monitor.": {
+      "pt-PT": "Ajuste o filtro visual do canal 1 no Monitor.",
+      "es": "Ajuste el filtro visual del canal 1 en Monitor.",
+      "en": "Adjust channel 1's visual filter in Monitor."
+    },
+    "Parar fonte": {
+      "pt-PT": "Parar fonte",
+      "es": "Detener fuente",
+      "en": "Stop source"
+    },
+    "Voltar à grade  ·  Esc": {
+      "pt-PT": "Voltar à grelha  ·  Esc",
+      "es": "Volver a cuadrícula  ·  Esc",
+      "en": "Back to grid  ·  Esc"
+    },
+    "Duplo clique para ampliar   ·   Repita para tela cheia": {
+      "pt-PT": "Duplo clique para ampliar   ·   Repita para ecrã inteiro",
+      "es": "Doble clic para ampliar   ·   Repita para pantalla completa",
+      "en": "Double-click to enlarge   ·   Repeat for full screen"
+    },
+    "Duplo clique para tela cheia": {
+      "pt-PT": "Duplo clique para ecrã inteiro",
+      "es": "Doble clic para pantalla completa",
+      "en": "Double-click for full screen"
+    },
+    "   ·   Esc para voltar   ·   Roda para zoom   ·   Arraste para mover": {
+      "pt-PT": "   ·   Esc para voltar   ·   Roda para zoom   ·   Arraste para mover",
+      "es": "   ·   Esc para volver   ·   Rueda para zoom   ·   Arrastre para mover",
+      "en": "   ·   Esc to go back   ·   Scroll to zoom   ·   Drag to move"
+    },
+    " itens": {
+      "pt-PT": " itens",
+      "es": " elementos",
+      "en": " items"
+    },
+    "Por página": {
+      "pt-PT": "Por página",
+      "es": "Por página",
+      "en": "Per page"
+    },
+    "Itens por página": {
+      "pt-PT": "Itens por página",
+      "es": "Elementos por página",
+      "en": "Items per page"
+    },
+    "Página anterior": {
+      "pt-PT": "Página anterior",
+      "es": "Página anterior",
+      "en": "Previous page"
+    },
+    "Página ": {
+      "pt-PT": "Página ",
+      "es": "Página ",
+      "en": "Page "
+    },
+    "Próxima página": {
+      "pt-PT": "Página seguinte",
+      "es": "Página siguiente",
+      "en": "Next page"
+    },
+    "Nenhuma captura foi iniciada.": {
+      "pt-PT": "Nenhuma captura foi iniciada.",
+      "es": "No se inició ninguna captura.",
+      "en": "No capture started."
+    },
+    "Nenhum canal visível com vídeo ativo e atualizado.": {
+      "pt-PT": "Nenhum canal visível com vídeo ativo e atualizado.",
+      "es": "Ningún canal visible con vídeo activo y actualizado.",
+      "en": "No visible channel with an active, up-to-date video feed."
+    },
+    "Pessoas": {
+      "pt-PT": "Pessoas",
+      "es": "Personas",
+      "en": "People"
+    },
+    "Veículos": {
+      "pt-PT": "Veículos",
+      "es": "Vehículos",
+      "en": "Vehicles"
+    },
+    "Animais": {
+      "pt-PT": "Animais",
+      "es": "Animales",
+      "en": "Animals"
+    },
+    "Insetos": {
+      "pt-PT": "Insetos",
+      "es": "Insectos",
+      "en": "Insects"
+    },
+    "Confira se há imagem no canal e se os filtros estão ativos.": {
+      "pt-PT": "Verifique a imagem do canal e os filtros ativos.",
+      "es": "Compruebe la imagen del canal y los filtros activos.",
+      "en": "Check the channel image and active filters."
+    },
+    "Álbum Mosaico  ·  ": {
+      "pt-PT": "Álbum Mosaico  ·  ",
+      "es": "Álbum Mosaico  ·  ",
+      "en": "Mosaic album  ·  "
+    },
+    " capturas salvas": {
+      "pt-PT": " capturas guardadas",
+      "es": " capturas guardadas",
+      "en": " captures saved"
+    },
+    "Imagem salva em Capturas": {
+      "pt-PT": "Imagem guardada em Capturas",
+      "es": "Imagen guardada en Capturas",
+      "en": "Image saved in Captures"
+    },
+    "Falha ao salvar a captura": {
+      "pt-PT": "Falha ao guardar a captura",
+      "es": "Error al guardar la captura",
+      "en": "Could not save capture"
+    },
+    "Canal da captura": {
+      "pt-PT": "Canal da captura",
+      "es": "Canal de captura",
+      "en": "Capture channel"
+    },
+    "Tipo de imagem": {
+      "pt-PT": "Tipo de imagem",
+      "es": "Tipo de imagen",
+      "en": "Image type"
+    },
+    "Capturar": {
+      "pt-PT": "Capturar",
+      "es": "Capturar",
+      "en": "Capture"
+    },
+    "Filtrar por álbum": {
+      "pt-PT": "Filtrar por álbum",
+      "es": "Filtrar por álbum",
+      "en": "Filter by album"
+    },
+    "Todos os álbuns": {
+      "pt-PT": "Todos os álbuns",
+      "es": "Todos los álbumes",
+      "en": "All albums"
+    },
+    "Pesquisar capturas": {
+      "pt-PT": "Pesquisar capturas",
+      "es": "Buscar capturas",
+      "en": "Search captures"
+    },
+    "Buscar nome, dia, data, horário ou canal": {
+      "pt-PT": "Pesquisar por nome, dia, data, hora ou canal",
+      "es": "Buscar por nombre, día, fecha, hora o canal",
+      "en": "Search by name, day, date, time or channel"
+    },
+    "Nenhuma captura": {
+      "pt-PT": "Nenhuma captura",
+      "es": "Sin capturas",
+      "en": "No captures"
+    },
+    "Experimente outro álbum ou limpe a busca.": {
+      "pt-PT": "Experimente outro álbum ou limpe a pesquisa.",
+      "es": "Pruebe otro álbum o borre la búsqueda.",
+      "en": "Try another album or clear the search."
+    },
+    "Abra uma câmera no Mosaico e clique em Capturar para guardar uma imagem.": {
+      "pt-PT": "Abra uma câmara no Mosaico e clique em Capturar para guardar uma imagem.",
+      "es": "Abra una cámara en Mosaico y pulse Capturar para guardar una imagen.",
+      "en": "Open a camera in Mosaic and click Capture to save an image."
+    },
+    "Ampliar captura ": {
+      "pt-PT": "Ampliar captura ",
+      "es": "Ampliar captura ",
+      "en": "Enlarge capture "
+    },
+    "Renomear ou mover": {
+      "pt-PT": "Mudar nome ou mover",
+      "es": "Renombrar o mover",
+      "en": "Rename or move"
+    },
+    "Captura movida para a lixeira.": {
+      "pt-PT": "Captura movida para a reciclagem.",
+      "es": "Captura movida a la papelera.",
+      "en": "Capture moved to trash."
+    },
+    "Falha ao mover a captura.": {
+      "pt-PT": "Falha ao mover a captura.",
+      "es": "Error al mover la captura.",
+      "en": "Could not move capture."
+    },
+    "PNG salvo": {
+      "pt-PT": "PNG guardado",
+      "es": "PNG guardado",
+      "en": "PNG saved"
+    },
+    "Confira se o arquivo já existe ou se a pasta permite escrita.": {
+      "pt-PT": "Verifique se o ficheiro já existe ou se a pasta permite escrita.",
+      "es": "Compruebe si el archivo ya existe o si tiene permiso de escritura.",
+      "en": "Check if the file already exists or the folder is writable."
+    },
+    "Editar captura": {
+      "pt-PT": "Editar captura",
+      "es": "Editar captura",
+      "en": "Edit capture"
+    },
+    "Mover ": {
+      "pt-PT": "Mover ",
+      "es": "Mover ",
+      "en": "Move "
+    },
+    " capturas": {
+      "pt-PT": " capturas",
+      "es": " capturas",
+      "en": " captures"
+    },
+    "Nome": {
+      "pt-PT": "Nome",
+      "es": "Nombre",
+      "en": "Name"
+    },
+    "Nome da captura": {
+      "pt-PT": "Nome da captura",
+      "es": "Nombre de la captura",
+      "en": "Capture name"
+    },
+    "Álbum · escolha ou digite um novo nome": {
+      "pt-PT": "Álbum · escolha ou escreva um novo nome",
+      "es": "Álbum · elija o escriba un nombre",
+      "en": "Album · select or type a new name"
+    },
+    "Álbum de destino": {
+      "pt-PT": "Álbum de destino",
+      "es": "Álbum de destino",
+      "en": "Destination album"
+    },
+    "Salvar": {
+      "pt-PT": "Guardar",
+      "es": "Guardar",
+      "en": "Save"
+    },
+    "Verifique os nomes e evite caracteres especiais.": {
+      "pt-PT": "Verifique os nomes e evite caracteres especiais.",
+      "es": "Revise los nombres y evite caracteres especiales.",
+      "en": "Check names and avoid special characters."
+    },
+    "Alterações salvas.": {
+      "pt-PT": "Alterações guardadas.",
+      "es": "Cambios guardados.",
+      "en": "Changes saved."
+    },
+    "Todas as datas": {
+      "pt-PT": "Todas as datas",
+      "es": "Todas las fechas",
+      "en": "All dates"
+    },
+    "Aguarde uma imagem da fonte.": {
+      "pt-PT": "Aguarde uma imagem da fonte.",
+      "es": "Espere una imagen de la fuente.",
+      "en": "Wait for an image from the source."
+    },
+    "Escolha a pasta para iniciar a gravação": {
+      "pt-PT": "Escolha a pasta para iniciar a gravação",
+      "es": "Elija una carpeta para iniciar la grabación",
+      "en": "Choose a folder to start recording"
+    },
+    "A fonte mudou. Confira o canal antes de gravar.": {
+      "pt-PT": "A fonte mudou. Verifique o canal antes de gravar.",
+      "es": "La fuente cambió. Revise el canal antes de grabar.",
+      "en": "Source changed. Check the channel before recording."
+    },
+    "Escolha uma pasta local.": {
+      "pt-PT": "Escolha uma pasta local.",
+      "es": "Elija una carpeta local.",
+      "en": "Choose a local folder."
+    },
+    "Escolha uma unidade local ou mapeada": {
+      "pt-PT": "Escolha uma unidade local ou mapeada",
+      "es": "Elija una unidad local o asignada",
+      "en": "Choose a local or mapped drive"
+    },
+    "Escolha a pasta de trabalho": {
+      "pt-PT": "Escolha a pasta de trabalho",
+      "es": "Elija la carpeta de trabajo",
+      "en": "Choose a working folder"
+    },
+    "Pasta": {
+      "pt-PT": "Pasta",
+      "es": "Carpeta",
+      "en": "Folder"
+    },
+    "Localizar": {
+      "pt-PT": "Localizar",
+      "es": "Localizar",
+      "en": "Locate"
+    },
+    "AVI  ·  MJPEG sem áudio": {
+      "pt-PT": "AVI  ·  MJPEG sem áudio",
+      "es": "AVI  ·  MJPEG sin audio",
+      "en": "AVI  ·  MJPEG without audio"
+    },
+    "Pronto": {
+      "pt-PT": "Pronto",
+      "es": "Listo",
+      "en": "Ready"
+    },
+    "Confira a fonte, a pasta e os módulos selecionados": {
+      "pt-PT": "Verifique a fonte, a pasta e os módulos selecionados",
+      "es": "Revise la fuente, la carpeta y los módulos seleccionados",
+      "en": "Check source, folder and selected modules"
+    },
+    "Abrindo…": {
+      "pt-PT": "A abrir…",
+      "es": "Abriendo…",
+      "en": "Opening…"
+    },
+    "Perfil de gravação carregado": {
+      "pt-PT": "Perfil de gravação carregado",
+      "es": "Perfil de grabación cargado",
+      "en": "Recording profile loaded"
+    },
+    "Encerrada": {
+      "pt-PT": "Encerrada",
+      "es": "Finalizada",
+      "en": "Finished"
+    },
+    "Modo de gravação": {
+      "pt-PT": "Modo de gravação",
+      "es": "Modo de grabación",
+      "en": "Recording mode"
+    },
+    "Contínua": {
+      "pt-PT": "Contínua",
+      "es": "Continua",
+      "en": "Continuous"
+    },
+    "Detecção IA": {
+      "pt-PT": "Deteção IA",
+      "es": "Detección IA",
+      "en": "AI detection"
+    },
+    "Diária": {
+      "pt-PT": "Diária",
+      "es": "Diaria",
+      "en": "Daily"
+    },
+    "Imagem a gravar": {
+      "pt-PT": "Imagem a gravar",
+      "es": "Imagen a grabar",
+      "en": "Image to record"
+    },
+    "Taxa de quadros de gravação": {
+      "pt-PT": "Taxa de fotogramas",
+      "es": "Fotogramas por segundo",
+      "en": "Recording frame rate"
+    },
+    "Resolução da gravação": {
+      "pt-PT": "Resolução da gravação",
+      "es": "Resolución de grabación",
+      "en": "Recording resolution"
+    },
+    "Até 1280 px": {
+      "pt-PT": "Até 1280 px",
+      "es": "Hasta 1280 px",
+      "en": "Up to 1280 px"
+    },
+    "Até 640 px": {
+      "pt-PT": "Até 640 px",
+      "es": "Hasta 640 px",
+      "en": "Up to 640 px"
+    },
+    "Duração por arquivo": {
+      "pt-PT": "Duração por ficheiro",
+      "es": "Duración por archivo",
+      "en": "File duration"
+    },
+    "Pré-evento (s)": {
+      "pt-PT": "Pré-evento (s)",
+      "es": "Antes (s)",
+      "en": "Pre-event (s)"
+    },
+    "Pós-evento (s)": {
+      "pt-PT": "Pós-evento (s)",
+      "es": "Después (s)",
+      "en": "Post-event (s)"
+    },
+    "Prévia de até 64 MiB": {
+      "pt-PT": "Pré-visualização até 64 MiB",
+      "es": "Vista previa hasta 64 MiB",
+      "en": "Preview up to 64 MiB"
+    },
+    "Início": {
+      "pt-PT": "Início",
+      "es": "Inicio",
+      "en": "Start"
+    },
+    "Fim": {
+      "pt-PT": "Fim",
+      "es": "Fin",
+      "en": "End"
+    },
+    "Hora local": {
+      "pt-PT": "Hora local",
+      "es": "Hora local",
+      "en": "Local time"
+    },
+    "Pausada": {
+      "pt-PT": "Em pausa",
+      "es": "En pausa",
+      "en": "Paused"
+    },
+    "Salvar perfil": {
+      "pt-PT": "Guardar perfil",
+      "es": "Guardar perfil",
+      "en": "Save profile"
+    },
+    "Perfil salvo para ": {
+      "pt-PT": "Perfil guardado para ",
+      "es": "Perfil guardado para ",
+      "en": "Profile saved for "
+    },
+    "Falha ao salvar perfil": {
+      "pt-PT": "Falha ao guardar perfil",
+      "es": "Error al guardar el perfil",
+      "en": "Failed to save profile"
+    },
+    "Iniciar gravação": {
+      "pt-PT": "Iniciar gravação",
+      "es": "Iniciar grabación",
+      "en": "Start recording"
+    },
+    "Retomar": {
+      "pt-PT": "Retomar",
+      "es": "Reanudar",
+      "en": "Resume"
+    },
+    "Pausar": {
+      "pt-PT": "Pausar",
+      "es": "Pausar",
+      "en": "Pause"
+    },
+    "Pesquisar por data (AAAA-MM-DD), hora (HH-mm) ou nome": {
+      "pt-PT": "Pesquisar por data (AAAA-MM-DD), hora (HH-mm) ou nome",
+      "es": "Buscar por fecha (AAAA-MM-DD), hora (HH-mm) o nombre",
+      "en": "Search by date (YYYY-MM-DD), time (HH-mm) or name"
+    },
+    "Calendário": {
+      "pt-PT": "Calendário",
+      "es": "Calendario",
+      "en": "Calendar"
+    },
+    "Filtrar por canal": {
+      "pt-PT": "Filtrar por canal",
+      "es": "Filtrar por canal",
+      "en": "Filter by channel"
+    },
+    "Buscando gravações": {
+      "pt-PT": "A procurar gravações",
+      "es": "Buscando grabaciones",
+      "en": "Searching recordings"
+    },
+    "Nenhum vídeo encontrado": {
+      "pt-PT": "Nenhum vídeo encontrado",
+      "es": "No se encontraron vídeos",
+      "en": "No videos found"
+    },
+    "Escolha uma pasta": {
+      "pt-PT": "Escolha uma pasta",
+      "es": "Elija una carpeta",
+      "en": "Choose a folder"
+    },
+    "Confira os filtros e se a gravação já foi finalizada.": {
+      "pt-PT": "Verifique os filtros e se a gravação terminou.",
+      "es": "Revise los filtros y compruebe si la grabación ha terminado.",
+      "en": "Check filters and whether recording has finished."
+    },
+    "Use o botão Pasta para acessar vídeos ou definir onde as gravações serão salvas.": {
+      "pt-PT": "Use Pasta para aceder aos vídeos ou escolher onde guardar as gravações.",
+      "es": "Use Carpeta para acceder a vídeos o elegir dónde guardar las grabaciones.",
+      "en": "Use Folder to access videos or choose where recordings are saved."
+    },
+    "Reproduzir no monitor": {
+      "pt-PT": "Reproduzir no monitor",
+      "es": "Reproducir en Monitor",
+      "en": "Play in Monitor"
+    },
+    "Selecionar trecho": {
+      "pt-PT": "Selecionar excerto",
+      "es": "Seleccionar fragmento",
+      "en": "Select clip"
+    },
+    "Trecho": {
+      "pt-PT": "Excerto",
+      "es": "Fragmento",
+      "en": "Clip"
+    },
+    "Confira as permissões e se a pasta fica na unidade da lixeira": {
+      "pt-PT": "Verifique as permissões e se a pasta está na unidade da reciclagem",
+      "es": "Revise los permisos y si la carpeta está en la unidad de la papelera",
+      "en": "Check permissions and whether the folder is on the trash drive"
+    },
+    "Selecionar ": {
+      "pt-PT": "Selecionar ",
+      "es": "Seleccionar ",
+      "en": "Select "
+    },
+    "Falha ao excluir o item.": {
+      "pt-PT": "Falha ao eliminar o item.",
+      "es": "Error al eliminar el elemento.",
+      "en": "Failed to delete item."
+    },
+    "Falha ao restaurar. Confira a pasta e se o nome já existe.": {
+      "pt-PT": "Falha ao restaurar. Verifique a pasta e se o nome já existe.",
+      "es": "Error al restaurar. Revise la carpeta y si el nombre ya existe.",
+      "en": "Could not restore. Check folder and existing names."
+    },
+    "Item excluído definitivamente.": {
+      "pt-PT": "Item eliminado definitivamente.",
+      "es": "Elemento eliminado definitivamente.",
+      "en": "Item permanently deleted."
+    },
+    "Item restaurado.": {
+      "pt-PT": "Item restaurado.",
+      "es": "Elemento restaurado.",
+      "en": "Item restored."
+    },
+    "Mover arquivo local": {
+      "pt-PT": "Mover ficheiro local",
+      "es": "Mover archivo local",
+      "en": "Move local file"
+    },
+    "A exclusão definitiva é irreversível.": {
+      "pt-PT": "A eliminação definitiva é irreversível.",
+      "es": "La eliminación definitiva es irreversible.",
+      "en": "Permanent deletion cannot be undone."
+    },
+    " Pare a captura para mover arquivos locais.": {
+      "pt-PT": " Pare a captura para mover ficheiros locais.",
+      "es": " Detenga la captura para mover archivos locales.",
+      "en": " Stop capture to move local files."
+    },
+    " Restaure os itens que deseja manter.": {
+      "pt-PT": " Restaure os itens que deseja manter.",
+      "es": " Restaure los elementos que desee conservar.",
+      "en": " Restore items you want to keep."
+    },
+    "Captura": {
+      "pt-PT": "Captura",
+      "es": "Captura",
+      "en": "Capture"
+    },
+    "Evento": {
+      "pt-PT": "Evento",
+      "es": "Evento",
+      "en": "Event"
+    },
+    "Registro": {
+      "pt-PT": "Registo",
+      "es": "Registro",
+      "en": "Record"
+    },
+    "Sessão": {
+      "pt-PT": "Sessão",
+      "es": "Sesión",
+      "en": "Session"
+    },
+    "Restaurar ": {
+      "pt-PT": "Restaurar ",
+      "es": "Restaurar ",
+      "en": "Restore "
+    },
+    "Excluir definitivamente ": {
+      "pt-PT": "Eliminar definitivamente ",
+      "es": "Eliminar definitivamente ",
+      "en": "Permanently delete "
+    },
+    "Lixeira vazia": {
+      "pt-PT": "Reciclagem vazia",
+      "es": "Papelera vacía",
+      "en": "Trash is empty"
+    },
+    "Itens removidos aparecerão aqui para restauração ou exclusão definitiva.": {
+      "pt-PT": "Os itens removidos aparecerão aqui para restauro ou eliminação definitiva.",
+      "es": "Los elementos eliminados aparecerán aquí para restaurarlos o eliminarlos definitivamente.",
+      "en": "Removed items appear here for recovery or permanent deletion."
+    },
+    "Escolher arquivo para mover à lixeira": {
+      "pt-PT": "Escolher ficheiro para mover para a reciclagem",
+      "es": "Elegir archivo para mover a la papelera",
+      "en": "Choose file to move to trash"
+    },
+    "Mídia ou relatório (*.png *.jpg *.jpeg *.bmp *.webp *.mp4 *.avi *.webm *.mkv *.mov *.m4v *.csv *.jsonl)": {
+      "pt-PT": "Multimédia ou relatório (*.png *.jpg *.jpeg *.bmp *.webp *.mp4 *.avi *.webm *.mkv *.mov *.m4v *.csv *.jsonl)",
+      "es": "Medio o informe (*.png *.jpg *.jpeg *.bmp *.webp *.mp4 *.avi *.webm *.mkv *.mov *.m4v *.csv *.jsonl)",
+      "en": "Media or report (*.png *.jpg *.jpeg *.bmp *.webp *.mp4 *.avi *.webm *.mkv *.mov *.m4v *.csv *.jsonl)"
+    },
+    "Mover arquivo para a lixeira?": {
+      "pt-PT": "Mover ficheiro para a reciclagem?",
+      "es": "¿Mover archivo a la papelera?",
+      "en": "Move file to trash?"
+    },
+    "Arquivo movido para a lixeira.": {
+      "pt-PT": "Ficheiro movido para a reciclagem.",
+      "es": "Archivo movido a la papelera.",
+      "en": "File moved to trash."
+    },
+    "Não foi possível mover o arquivo. Verifique disco, permissões e uso.": {
+      "pt-PT": "Não foi possível mover o ficheiro. Verifique o disco, as permissões e a utilização.",
+      "es": "No se pudo mover el archivo. Revise el disco, los permisos y el uso.",
+      "en": "Could not move file. Check disk, permissions and file usage."
+    },
+    "Idioma": {
+      "pt-PT": "Idioma",
+      "es": "Idioma",
+      "en": "Language"
+    },
+    "Escala de cinza": {
+      "pt-PT": "Escala de cinzentos",
+      "es": "Escala de grises",
+      "en": "Grayscale"
+    },
+    "HSV · matiz": {
+      "pt-PT": "HSV · matiz",
+      "es": "HSV · matiz",
+      "en": "HSV · hue"
+    },
+    "Lab · luminosidade": {
+      "pt-PT": "Lab · luminosidade",
+      "es": "Lab · luminosidad",
+      "en": "Lab · lightness"
+    },
+    "Equalização": {
+      "pt-PT": "Equalização",
+      "es": "Ecualización",
+      "en": "Equalization"
+    },
+    "Máscara": {
+      "pt-PT": "Máscara",
+      "es": "Máscara",
+      "en": "Mask"
+    },
+    "Contornos": {
+      "pt-PT": "Contornos",
+      "es": "Contornos",
+      "en": "Edges"
+    },
+    "Mediana": {
+      "pt-PT": "Mediana",
+      "es": "Mediana",
+      "en": "Median"
+    },
+    "Diferença": {
+      "pt-PT": "Diferença",
+      "es": "Diferencia",
+      "en": "Difference"
+    },
+    "Falso colorido": {
+      "pt-PT": "Falsa cor",
+      "es": "Falso color",
+      "en": "False color"
+    },
+    "Erro no disco": {
+      "pt-PT": "Erro no disco",
+      "es": "Error de disco",
+      "en": "Disk error"
+    },
+    "Sem quadros": {
+      "pt-PT": "Sem fotogramas",
+      "es": "Sin fotogramas",
+      "en": "No frames"
+    },
+    "Ativo": {
+      "pt-PT": "Ativo",
+      "es": "Activo",
+      "en": "Active"
+    },
+    "Abrindo": {
+      "pt-PT": "A abrir",
+      "es": "Abriendo",
+      "en": "Opening"
+    },
+    "Parado": {
+      "pt-PT": "Parado",
+      "es": "Detenido",
+      "en": "Stopped"
+    },
+    "Abrindo fonte…": {
+      "pt-PT": "A abrir fonte…",
+      "es": "Abriendo fuente…",
+      "en": "Opening source…"
+    },
+    "Câmera de rede": {
+      "pt-PT": "Câmara de rede",
+      "es": "Cámara de red",
+      "en": "Network camera"
+    },
+    "Câmera ativa": {
+      "pt-PT": "Câmara ativa",
+      "es": "Cámara activa",
+      "en": "Camera active"
+    },
+    "Reproduzindo vídeo": {
+      "pt-PT": "A reproduzir vídeo",
+      "es": "Reproduciendo vídeo",
+      "en": "Playing video"
+    },
+    "Falha ao consultar as marcações": {
+      "pt-PT": "Falha ao consultar as marcações",
+      "es": "Error al consultar las marcas",
+      "en": "Failed to load labels"
+    },
+    "Confira o trecho ou aguarde a exportação": {
+      "pt-PT": "Verifique o excerto ou aguarde a exportação",
+      "es": "Revise el fragmento o espere la exportación",
+      "en": "Check the clip or wait for export"
+    },
+    "Trecho exportado": {
+      "pt-PT": "Excerto exportado",
+      "es": "Fragmento exportado",
+      "en": "Clip exported"
+    },
+    "Falha na exportação. Confira o espaço e o arquivo de origem": {
+      "pt-PT": "Erro ao exportar. Verifique o espaço e o ficheiro de origem",
+      "es": "Error al exportar. Revise el espacio y el archivo de origen",
+      "en": "Export failed. Check disk space and source file"
+    },
+    "Use um IP privado e uma URL sem credenciais ou parâmetros": {
+      "pt-PT": "Use um IP privado e uma URL sem credenciais ou parâmetros",
+      "es": "Use una IP privada y una URL sin credenciales ni parámetros",
+      "en": "Use a private IP and a URL without credentials or parameters"
+    },
+    "Pasta de gravações indisponível": {
+      "pt-PT": "Pasta de gravações indisponível",
+      "es": "Carpeta de grabaciones no disponible",
+      "en": "Recording folder unavailable"
+    },
+    "Confira o destino ou aguarde a cópia": {
+      "pt-PT": "Verifique o destino ou aguarde a cópia",
+      "es": "Revise el destino o espere la copia",
+      "en": "Check destination or wait for copy"
+    },
+    "Cópia verificada por SHA-256": {
+      "pt-PT": "Cópia verificada por SHA-256",
+      "es": "Copia verificada mediante SHA-256",
+      "en": "Copy verified with SHA-256"
+    },
+    "Falha na cópia ou destino já existente": {
+      "pt-PT": "Falha na cópia ou destino já existente",
+      "es": "Error al copiar o destino ya existente",
+      "en": "Copy failed or destination already exists"
+    },
+    "Erro ao consultar as capturas": {
+      "pt-PT": "Erro ao consultar as capturas",
+      "es": "Error al consultar las capturas",
+      "en": "Could not load captures"
+    },
+    "Não foi possível ler os eventos": {
+      "pt-PT": "Não foi possível ler os eventos",
+      "es": "No se pudieron leer los eventos",
+      "en": "Could not read events"
+    },
+    "Atualize a lista de câmeras": {
+      "pt-PT": "Atualize a lista de câmaras",
+      "es": "Actualice la lista de cámaras",
+      "en": "Refresh the camera list"
+    },
+    "Selecione um vídeo local compatível": {
+      "pt-PT": "Selecione um vídeo local compatível",
+      "es": "Seleccione un vídeo local compatible",
+      "en": "Select a compatible local video"
+    },
+    "Salvamento em andamento": {
+      "pt-PT": "A guardar",
+      "es": "Guardando",
+      "en": "Saving in progress"
+    },
+    "Duas imagens PNG salvas": {
+      "pt-PT": "Duas imagens PNG guardadas",
+      "es": "Dos imágenes PNG guardadas",
+      "en": "Two PNG images saved"
+    },
+    "Falha ao salvar o par de imagens": {
+      "pt-PT": "Falha ao guardar o par de imagens",
+      "es": "Error al guardar el par de imágenes",
+      "en": "Could not save image pair"
+    },
+    "Perfil salvo": {
+      "pt-PT": "Perfil guardado",
+      "es": "Perfil guardado",
+      "en": "Profile saved"
+    },
+    "Perfil inválido": {
+      "pt-PT": "Perfil inválido",
+      "es": "Perfil no válido",
+      "en": "Invalid profile"
+    },
+    "Transmissão indisponível ou protegida": {
+      "pt-PT": "Transmissão indisponível ou protegida",
+      "es": "Transmisión no disponible o protegida",
+      "en": "Stream unavailable or protected"
+    },
+    "A câmera não confirmou o comando PTZ.": {
+      "pt-PT": "A câmara não confirmou o comando PTZ.",
+      "es": "La cámara no confirmó el comando PTZ.",
+      "en": "The camera did not confirm the PTZ command."
+    },
+    "Perfil aplicado. Confira a resolução recebida.": {
+      "pt-PT": "Perfil aplicado. Verifique a resolução recebida.",
+      "es": "Perfil aplicado. Revise la resolución recibida.",
+      "en": "Profile applied. Check received resolution."
+    },
+    "Não foi possível consultar a lixeira.": {
+      "pt-PT": "Não foi possível consultar a reciclagem.",
+      "es": "No se pudo consultar la papelera.",
+      "en": "Could not load trash."
+    },
+    "Mosca": {
+      "pt-PT": "Mosca",
+      "es": "Mosca",
+      "en": "Fly"
+    },
+    "Mosquito": {
+      "pt-PT": "Mosquito",
+      "es": "Mosquito",
+      "en": "Mosquito"
+    },
+    "Outro inseto": {
+      "pt-PT": "Outro inseto",
+      "es": "Otro insecto",
+      "en": "Other insect"
+    },
+    "Desconhecido": {
+      "pt-PT": "Desconhecido",
+      "es": "Desconocido",
+      "en": "Unknown"
+    },
+    "Outro animal": {
+      "pt-PT": "Outro animal",
+      "es": "Otro animal",
+      "en": "Other animal"
+    },
+    "4  ·  Grade 2 × 2": {
+      "pt-PT": "4  ·  Grelha 2 × 2",
+      "es": "4  ·  Cuadrícula 2 × 2",
+      "en": "4  ·  Grid 2 × 2"
+    },
+    "6  ·  Grade 3 × 2": {
+      "pt-PT": "6  ·  Grelha 3 × 2",
+      "es": "6  ·  Cuadrícula 3 × 2",
+      "en": "6  ·  Grid 3 × 2"
+    },
+    "8  ·  Grade 4 × 2": {
+      "pt-PT": "8  ·  Grelha 4 × 2",
+      "es": "8  ·  Cuadrícula 4 × 2",
+      "en": "8  ·  Grid 4 × 2"
+    },
+    "10  ·  Grade 5 × 2": {
+      "pt-PT": "10  ·  Grelha 5 × 2",
+      "es": "10  ·  Cuadrícula 5 × 2",
+      "en": "10  ·  Grid 5 × 2"
+    },
+    "12  ·  Grade 4 × 3": {
+      "pt-PT": "12  ·  Grelha 4 × 3",
+      "es": "12  ·  Cuadrícula 4 × 3",
+      "en": "12  ·  Grid 4 × 3"
+    },
+    "15  ·  Grade 5 × 3": {
+      "pt-PT": "15  ·  Grelha 5 × 3",
+      "es": "15  ·  Cuadrícula 5 × 3",
+      "en": "15  ·  Grid 5 × 3"
+    },
+    "16  ·  Grade 4 × 4": {
+      "pt-PT": "16  ·  Grelha 4 × 4",
+      "es": "16  ·  Cuadrícula 4 × 4",
+      "en": "16  ·  Grid 4 × 4"
+    },
+    "Canal 1": {
+      "pt-PT": "Canal 1",
+      "es": "Canal 1",
+      "en": "Channel 1"
+    },
+    "Canal 2": {
+      "pt-PT": "Canal 2",
+      "es": "Canal 2",
+      "en": "Channel 2"
+    },
+    "Canal 3": {
+      "pt-PT": "Canal 3",
+      "es": "Canal 3",
+      "en": "Channel 3"
+    },
+    "Canal 4": {
+      "pt-PT": "Canal 4",
+      "es": "Canal 4",
+      "en": "Channel 4"
+    },
+    "Canal 5": {
+      "pt-PT": "Canal 5",
+      "es": "Canal 5",
+      "en": "Channel 5"
+    },
+    "Canal 6": {
+      "pt-PT": "Canal 6",
+      "es": "Canal 6",
+      "en": "Channel 6"
+    },
+    "Canal 7": {
+      "pt-PT": "Canal 7",
+      "es": "Canal 7",
+      "en": "Channel 7"
+    },
+    "Canal 8": {
+      "pt-PT": "Canal 8",
+      "es": "Canal 8",
+      "en": "Channel 8"
+    },
+    "Canal 9": {
+      "pt-PT": "Canal 9",
+      "es": "Canal 9",
+      "en": "Channel 9"
+    },
+    "Canal 10": {
+      "pt-PT": "Canal 10",
+      "es": "Canal 10",
+      "en": "Channel 10"
+    },
+    "Canal 11": {
+      "pt-PT": "Canal 11",
+      "es": "Canal 11",
+      "en": "Channel 11"
+    },
+    "Canal 12": {
+      "pt-PT": "Canal 12",
+      "es": "Canal 12",
+      "en": "Channel 12"
+    },
+    "Canal 13": {
+      "pt-PT": "Canal 13",
+      "es": "Canal 13",
+      "en": "Channel 13"
+    },
+    "Canal 14": {
+      "pt-PT": "Canal 14",
+      "es": "Canal 14",
+      "en": "Channel 14"
+    },
+    "Canal 15": {
+      "pt-PT": "Canal 15",
+      "es": "Canal 15",
+      "en": "Channel 15"
+    },
+    "Canal 16": {
+      "pt-PT": "Canal 16",
+      "es": "Canal 16",
+      "en": "Channel 16"
+    },
+    "Reconectando · %1/3": {
+      "pt-PT": "A restabelecer ligação · %1/3",
+      "es": "Reconectando · %1/3",
+      "en": "Reconnecting · %1/3"
+    },
+    "Rede local": {
+      "pt-PT": "Rede local",
+      "es": "Red local",
+      "en": "Local network"
+    }
+  }
+}

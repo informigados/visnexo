@@ -1,0 +1,6 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='306' height='80' viewBox='0 0 306 80'><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description><dc:creator>INformigados</dc:creator><dc:publisher rdf:resource="https://informigados.com.br/"/></rdf:Description></rdf:RDF></metadata><path fill='#102236' d='M5 30Q40 -5 75 30L69 38Q40 8 11 38Z'/>
+        <path fill='#00785F' d='M6 42L15 35L40 58L65 35L74 42L46 69Q40 75 34 69Z'/>
+        <circle cx='40' cy='37' r='12' fill='#00785F'/><circle cx='45' cy='32' r='3.5' fill='#102236'/><g fill='none' stroke='#102236' stroke-linecap='round' stroke-linejoin='round' stroke-width='7'>
+        <path d='M94 21L109 59L124 21 M135 33V59 M164 35C146 26 141 44 155 45C174 47 167 66 148 57 M179 33V59 M179 44C179 29 201 27 201 43V59'/>
+        <path d='M235 55C226 65 210 59 211 46C211 29 236 26 236 45H212 M246 33L266 59 M266 33L246 59'/>
+        <circle cx='287' cy='46' r='13'/></g><circle cx='135' cy='21' r='4.2' fill='#00785F'/></svg>

@@ -1,0 +1,266 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Dialogs
+
+ColumnLayout {
+    id:library
+    required property var host
+    Clip { id:clip; parent:Overlay.overlay; host:library.host; objectName:"clipDialog" }
+    Dialog {
+        id:calendar
+        parent:Overlay.overlay
+        property date month:new Date()
+        modal:true; anchors.centerIn:parent; width:410; height:390
+        contentItem:ColumnLayout {
+            RowLayout {
+                Btn { text:"Anterior"; compact:true; onClicked:calendar.month=new Date(calendar.month.getFullYear(),calendar.month.getMonth()-1,1) }
+                Label { text:calendar.month.toLocaleDateString(Qt.locale(languages.code.replace("-","_")),"MMMM yyyy"); Layout.fillWidth:true; horizontalAlignment:Text.AlignHCenter }
+                Btn { text:"Próxima"; compact:true; onClicked:calendar.month=new Date(calendar.month.getFullYear(),calendar.month.getMonth()+1,1) }
+            }
+            DayOfWeekRow { locale:Qt.locale(languages.code.replace("-","_")); Layout.fillWidth:true }
+            MonthGrid {
+                locale:Qt.locale(languages.code.replace("-","_"))
+                Layout.fillHeight:true; Layout.fillWidth:true
+                month:calendar.month.getMonth(); year:calendar.month.getFullYear()
+                onClicked:date=>{ search.text=Qt.formatDate(date,"yyyy-MM-dd");calendar.close() }
+            }
+            Btn { text:"Todas as datas"; glyph:"Restaurar"; onClicked:{search.clear();calendar.close()} }
+        }
+    }
+    property var files:[]
+    property url currentFile
+    property url folder
+    property bool busy:false
+    property int pendingChannel:-1
+    property string pendingSession:""
+    property bool pendingShort:false
+    function quick(index,shortClip){
+        const control=recorders.itemAt(index)
+        if(!control || pendingChannel>=0)return
+        if(control.active){control.finish();return}
+        if(!control.live || !control.session){host.alert("Aguarde uma imagem da fonte.");return}
+        if(folder.toString()){control.start(true,shortClip);return}
+        pendingChannel=index;pendingShort=shortClip;pendingSession=control.session
+        quickFolder.open()
+    }
+    FolderDialog {
+        id:quickFolder
+        title:qsTr("Escolha a pasta para iniciar a gravação")
+        onRejected:library.pendingChannel=-1
+        onAccepted:{
+            const control=recorders.itemAt(library.pendingChannel)
+            library.pendingChannel=-1
+            if(!control || !control.live || control.session!==library.pendingSession || control.active){
+                library.host.alert("A fonte mudou. Confira o canal antes de gravar.")
+                return
+            }
+            if(!selectedFolder.toString().startsWith("file:///")){library.host.alert("Escolha uma pasta local.");return}
+            library.folder=selectedFolder;library.files=[]
+            control.start(true,library.pendingShort)
+        }
+    }
+    property bool again:false
+    function reload(){
+        if(!folder.toString()) return
+        if(busy){again=true;return}
+        busy=true
+        studio.scan(folder)
+    }
+    component Btn:AppButton { theme:library.host }
+    Connections {
+        target:studio
+        function onTrimmed(file){if(file.toString()) library.reload()}
+        function onListing(items){
+            library.busy=false
+            if(library.again){library.again=false;library.reload()}
+            else library.files=items
+        }
+    }
+    FolderDialog {
+        id:destination
+        onAccepted:{
+            if(!selectedFolder.toString().startsWith("file:///")) {library.host.alert("Escolha uma unidade local ou mapeada");return}
+            library.folder=selectedFolder; library.files=[]; library.reload()
+        }
+    }
+    FolderDialog { id:copyTo; onAccepted:studio.exportRecording(library.currentFile,selectedFolder) }
+    RowLayout {
+        Label { text:qsTr("Gravações"); font.pixelSize:24; font.bold:true }
+        Label { text:library.folder.toString() || qsTr("Escolha a pasta de trabalho"); elide:Text.ElideMiddle; Layout.fillWidth:true; color:library.host.muted }
+        Btn { text:"Pasta"; glyph:"Pasta"; onClicked:destination.open() }
+        Btn { text:"Localizar"; glyph:"Link"; enabled:!!library.folder.toString(); onClicked:Qt.openUrlExternally(library.folder) }
+    }
+    Rectangle {
+        color:library.host.surface; radius:12; border.color:library.host.line; Layout.fillWidth:true
+        implicitHeight:controls.implicitHeight+20
+        ColumnLayout {
+            id:controls
+            anchors.fill:parent; anchors.margins:10
+            RowLayout {
+                Choice { id:channelBox; model:library.host.channelNames; implicitWidth:125 }
+                Label { text:qsTr("AVI  ·  MJPEG sem áudio"); color:library.host.muted }
+                Item {Layout.fillWidth:true}
+                Btn { text:"Mosaico"; onClicked:library.host.page=5 }
+            }
+            StackLayout {
+                currentIndex:channelBox.currentIndex
+                Repeater {
+                    id:recorders
+                    model:channels.length
+                    ColumnLayout {
+                        id:control
+                        objectName:"recControl"+index
+                        required property int index
+                        readonly property var channel:channels[index]
+                        property bool active:false
+                        property bool paused:false
+                        property bool live:false
+                        property string message:"Pronto"
+                        property url writingTo
+                        property string session:""
+                        Timer {id:shortTimer;interval:15000;onTriggered:control.finish()}
+                        function finish(){
+                            shortTimer.stop()
+                            control.channel.endRecording()
+                        }
+                        function start(manual,shortClip){
+                            if(active || !live)return
+                            let opts=preferences()
+                            if(manual){opts.mode=0;opts.processed=false}
+                            if(!channel.record(library.folder,opts)){
+                                library.host.alert("Confira a fonte, a pasta e os módulos selecionados")
+                                return
+                            }
+                            writingTo=library.folder;active=true;paused=false;message="Abrindo…"
+                            if(shortClip)shortTimer.restart()
+                        }
+                        property string registered:channel.registeredName()
+                        function preferences(){
+                            return {mode:mode.currentIndex,processed:variant.currentIndex===1,
+                                fps:parseInt(fps.currentText),side:[0,1280,640][resolution.currentIndex],
+                                seconds:parseInt(segment.currentText)*60,pre:pre.value,post:post.value,
+                                from:startH.value*60+startM.value,to:endH.value*60+endM.value}
+                        }
+                        function restore(v){
+                            mode.currentIndex=v.mode || 0
+                            variant.currentIndex=v.processed ? 1:0
+                            fps.currentIndex=[5,10,15,25,30].indexOf(v.fps || 10)
+                            resolution.currentIndex=[0,1280,640].indexOf(v.side || 0)
+                            segment.currentIndex=[60,300,900,1800].indexOf(v.seconds || 300)
+                            pre.value=v.pre===undefined ? 2:v.pre
+                            post.value=v.post || 5
+                            const start=v.from===undefined ? 480:v.from
+                            const end=v.to===undefined ? 1080:v.to
+                            startH.value=Math.floor(start/60);startM.value=start%60
+                            endH.value=Math.floor(end/60);endM.value=end%60
+                            message=v.mode===undefined ? "Pronto":"Perfil de gravação carregado"
+                        }
+                        Connections {
+                            target:control.channel
+                            function onRecordingProfileLoaded(v){control.restore(v)}
+                            function onRegistrationChanged(name){control.registered=name}
+                            function onUpdateView(state){control.live=state.running;control.session=state.meta && state.meta.session || ""}
+                            function onRecording(text,running){
+                                control.message=text; control.active=running
+                                if(!running){
+                                    shortTimer.stop()
+                                    control.paused=false
+                                    library.host.alert("C"+(control.index+1)+" · "+library.host.statusText(text),text==="Encerrada" ? "success":library.host.severity(text))
+                                }
+                            }
+                            function onVideoSaved(file){if(library.visible) library.reload()}
+                        }
+                        RowLayout {
+                            enabled:!control.active
+                            Choice {id:mode; Accessible.name:qsTr("Modo de gravação");model:["Contínua","Movimento","Detecção IA","Diária"]; implicitWidth:151}
+                            Choice {id:variant; Accessible.name:qsTr("Imagem a gravar");model:["Original","Processada"]; implicitWidth:132}
+                            Choice {id:fps; Accessible.name:qsTr("Taxa de quadros de gravação");model:["5 FPS","10 FPS","15 FPS","25 FPS","30 FPS"]; currentIndex:1; implicitWidth:100}
+                            Choice {id:resolution; Accessible.name:qsTr("Resolução da gravação");model:["Nativa","Até 1280 px","Até 640 px"]; implicitWidth:136}
+                            Choice {id:segment; Accessible.name:qsTr("Duração por arquivo");model:["1 min","5 min","15 min","30 min"]; currentIndex:1; Layout.fillWidth:true}
+                        }
+                        RowLayout {
+                            enabled:!control.active
+                            visible:mode.currentIndex===1 || mode.currentIndex===2
+                            Label {text:qsTr("Pré-evento (s)")}
+                            SpinBox {id:pre; from:0; to:10; value:2}
+                            Label {text:qsTr("Pós-evento (s)")}
+                            SpinBox {id:post; from:1; to:60; value:5}
+                            Label {text:qsTr("Prévia de até 64 MiB"); color:library.host.muted}
+                        }
+                        RowLayout {
+                            enabled:!control.active; visible:mode.currentIndex===3
+                            Label {text:qsTr("Início")}
+                            SpinBox {id:startH; to:23; value:8; editable:true}
+                            SpinBox {id:startM; to:59; editable:true}
+                            Label {text:qsTr("Fim")}
+                            SpinBox {id:endH; to:23; value:18; editable:true}
+                            SpinBox {id:endM; to:59; editable:true}
+                            Label {text:qsTr("Hora local")}
+                        }
+                        RowLayout {
+                            Label {
+                                Layout.fillWidth:true; elide:Text.ElideMiddle
+                                text:control.active ? (control.paused ? qsTr("Pausada") : library.host.statusText(control.message))+"  ·  "+control.writingTo :
+                                    library.host.statusText(control.message)+(control.live ? "" : qsTr("  ·  Abra uma fonte no Mosaico"))
+                                color:control.paused ? library.host.warning:library.host.severity(control.message)==="error" ? library.host.danger:control.active ? library.host.success:library.host.muted
+                            }
+                            Btn {
+                                visible:!control.active && !!control.registered
+                                text:"Salvar perfil";glyph:"Salvar registro"
+                                onClicked:{
+                                    const ok=control.channel.saveRecordingProfile(control.preferences())
+                                    control.message=ok ? qsTr("Perfil salvo para ")+control.registered:qsTr("Falha ao salvar perfil")
+                                    library.host.alert(control.message,ok ? "success":"error")
+                                }
+                            }
+                            Btn {
+                                visible:!control.active; text:"Iniciar gravação"; glyph:"Gravações"; primary:true
+                                enabled:control.live && !!library.folder.toString()
+                                onClicked:control.start(false,false)
+                            }
+                            Btn { visible:control.active; text:control.paused ? "Retomar" : "Pausar"; glyph:control.paused ? "Próxima" : "Pausar"; onClicked:{control.paused=!control.paused;control.channel.pauseRecording(control.paused)} }
+                            Btn { visible:control.active; text:"Finalizar"; danger:true; glyph:"Parar"; onClicked:control.finish() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    RowLayout {
+        SearchField { id:search; Layout.fillWidth:true; placeholderText:qsTr("Pesquisar por data (AAAA-MM-DD), hora (HH-mm) ou nome"); onTextChanged:pager.page=0 }
+        Btn { text:"Calendário"; compact:true; onClicked:calendar.open() }
+        Choice {id:filter;implicitWidth:110;Accessible.name:qsTr("Filtrar por canal"); model:["Todos"].concat(library.host.channelCodes); onActivated:pager.page=0}
+        Btn {text:library.busy ? "Buscando…" : "Atualizar"; glyph:"Atualizar"; enabled:!library.busy; onClicked:library.reload()}
+    }
+    Batch {id:selection; pager:pager; kind:"videos"; enabled:!library.busy; onCompleted:library.reload()}
+    ListView {
+        id:list
+        Layout.fillHeight:true; Layout.fillWidth:true; clip:true; spacing:4
+        model:pager.items
+        EmptyState {theme:library.host;visible:!list.count;glyph:"Gravações"
+            heading:library.busy ? qsTr("Buscando gravações"):library.folder.toString() ? qsTr("Nenhum vídeo encontrado"):qsTr("Escolha uma pasta")
+            hint:library.folder.toString() ? qsTr("Confira os filtros e se a gravação já foi finalizada."):qsTr("Use o botão Pasta para acessar vídeos ou definir onde as gravações serão salvas.")
+        }
+        ScrollBar.vertical:ScrollBar {}
+        delegate:Rectangle {
+            required property var modelData
+            width:list.width-12; height:54; radius:8; color:selection.has(modelData) ? library.host.wash:library.host.surface
+            border.color:selection.has(modelData) ? library.host.green:library.host.line
+            RowLayout {
+                anchors.fill:parent; anchors.margins:8
+                SelectRow {batch:selection;entry:modelData}
+                Label {text:modelData.name; elide:Text.ElideMiddle; Layout.fillWidth:true}
+                Label {text:modelData.mb<1 ? Math.ceil(modelData.mb*1024)+" KiB" : modelData.mb.toFixed(1)+" MiB"; color:library.host.muted}
+                Btn {text:"Reproduzir no monitor"; glyph:"Monitor"; compact:true; enabled:!library.host.activeSource; onClicked:{studio.file(modelData.url);library.host.page=0}}
+                Btn {text:"Selecionar trecho"; glyph:"Trecho"; compact:true; onClicked:clip.showFile(modelData.url)}
+                Btn {text:"Exportar"; compact:true; onClicked:{library.currentFile=modelData.url;copyTo.open()}}
+                Btn {text:"Lixeira"; compact:true; enabled:!library.host.activeSource; onClicked:{
+                    if(studio.trashFile(modelData.url)) library.reload()
+                    else library.host.alert("Confira as permissões e se a pasta fica na unidade da lixeira")
+                }}
+            }
+        }
+    }
+    Pager {id:pager; host:library.host; view:list; suffix:"Videos"; records:library.files.filter(f=>(filter.currentIndex<1 || f.name.startsWith("Visnexo_"+filter.currentText+"_")) && f.name.toLowerCase().includes(search.text.toLowerCase()))}
+}
