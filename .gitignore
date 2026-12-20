@@ -18,6 +18,3 @@ CMakeUserPresets.json
 *.db-shm
 *.db-wal
 *.log
-
-# Projeto externo de referência e dados locais
-/Sistema de Vigilância com Reconhecimento Facial/
