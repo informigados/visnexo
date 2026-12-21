@@ -73,7 +73,7 @@ Item {
         width:buttons.implicitWidth+8;height:38;radius:8
         color:frame.host.surface
         id:toolbar
-        visible:frame.showTools && !!frame.state.frames && frame.width>=width && frame.height>=72 &&
+        visible:frame.showTools && !!frame.state.frames && frame.width>=width && frame.height>=96 &&
                 (hover.hovered || buttons.activeFocus || (!frame.clean && (frame.zoom>1 || frame.crop || frame.ptzAvailable)))
         RowLayout {
             id:buttons

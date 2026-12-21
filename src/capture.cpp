@@ -102,7 +102,6 @@ Reader openDevice(const Source& s, double& rate) {
             stream->set(cv::CAP_PROP_FRAME_HEIGHT, s.height);
         }
         if (s.fps>0) stream->set(cv::CAP_PROP_FPS,s.fps);
-        rate=stream->get(cv::CAP_PROP_FPS);
     } else {
         if (!QFileInfo(s.path).isFile() || !stream->open(s.path.toStdString(), cv::CAP_FFMPEG))
             return {};
