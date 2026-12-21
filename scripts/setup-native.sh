@@ -37,3 +37,22 @@ download "https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/$ru
 tar -xzf ".deps/$runtime" --strip-components 1 -C .deps/onnxruntime
 download 'https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx' \
     models/yolox_s.onnx c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063
+
+if [[ "$(uname -s)" == Darwin ]]; then
+    ffmpeg="$(brew --prefix ffmpeg@7)"
+    export PKG_CONFIG_PATH="$ffmpeg/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    pkg-config --exists libavcodec libavformat libavutil libswscale
+    download 'https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/4.10.0' \
+        .deps/opencv-4.10.0.tar.gz b2171af5be6b26f7a06b1229948bbb2bdaa74fcf5cd097e0af6378fce50a6eb9
+    mkdir -p .deps/opencv-src
+    tar -xzf .deps/opencv-4.10.0.tar.gz --strip-components 1 -C .deps/opencv-src
+    cmake -S .deps/opencv-src -B .deps/opencv-native-build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/.deps/opencv-native" \
+        -DBUILD_LIST=core,imgproc,imgcodecs,videoio,video -DWITH_FFMPEG=ON -DWITH_AVFOUNDATION=ON \
+        -DWITH_OPENCL=OFF -DWITH_OPENEXR=OFF -DWITH_TIFF=OFF -DWITH_WEBP=OFF -DWITH_OPENJPEG=OFF \
+        -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_opencv_apps=OFF \
+        | tee .deps/opencv-native-configure.log
+    grep -Eq 'FFMPEG:[[:space:]]+YES' .deps/opencv-native-configure.log
+    cmake --build .deps/opencv-native-build --parallel 3
+    cmake --install .deps/opencv-native-build
+fi

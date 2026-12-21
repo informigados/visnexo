@@ -61,7 +61,7 @@ The executable is generated at `out/build/Release/Visnexo.exe`. For the Windows 
 
 ### Linux and macOS
 
-Install a C++20 compiler, CMake 3.25 or newer, Ninja, Qt (Base, Declarative and SVG), OpenCV 4.x (4.6 or newer) with FFmpeg video I/O, GoogleTest, and OpenSSL 3. On Ubuntu 24.04, install `libopencv-dev libgtest-dev libssl-dev` alongside Qt 6.8 or newer. On Apple Silicon, use Xcode 26 and Qt 6.10 or newer, install `opencv@4`, `googletest`, and `openssl@3` with Homebrew, and configure with `-DOpenCV_ROOT="$(brew --prefix opencv@4)"`.
+Install a C++20 compiler, CMake 3.25 or newer, Ninja, Qt (Base, Declarative and SVG), GoogleTest, and OpenSSL 3. On Ubuntu 24.04, install `libopencv-dev libgtest-dev libssl-dev` alongside Qt 6.8 or newer. On macOS, use Xcode 26 and Qt 6.10 or newer, and install `ffmpeg@7`, `pkgconf`, `googletest`, and `openssl@3` with Homebrew. The setup script builds OpenCV 4.10 against that FFmpeg version on macOS. Configure there with `-DOpenCV_ROOT="$PWD/.deps/opencv-native"` and `-DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"`.
 
 ```sh
 bash scripts/setup-native.sh
