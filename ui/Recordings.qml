@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "." as Visnexo
 import QtQuick.Dialogs
 
 ColumnLayout {
@@ -310,7 +311,7 @@ ColumnLayout {
         }
     }
     RowLayout {
-        SearchField { id:search; Layout.fillWidth:true; placeholderText:qsTr("Pesquisar por data (AAAA-MM-DD), hora (HH-mm) ou nome"); onTextChanged:pager.page=0 }
+        Visnexo.SearchField { id:search; Layout.fillWidth:true; placeholderText:qsTr("Pesquisar por data (AAAA-MM-DD), hora (HH-mm) ou nome"); onTextChanged:pager.page=0 }
         Btn { text:"Calendário"; compact:true; onClicked:calendar.open() }
         Choice {id:filter;implicitWidth:110;Accessible.name:qsTr("Filtrar por canal"); model:["Todos"].concat(library.host.channelCodes); onActivated:pager.page=0}
         Btn {text:library.busy ? "Buscando…" : "Atualizar"; glyph:"Atualizar"; enabled:!library.busy; onClicked:library.reload()}

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "." as Visnexo
 import QtQuick.Controls
 
 ColumnLayout {
@@ -108,7 +109,7 @@ ColumnLayout {
         })
     }
     RowLayout {
-        SearchField {
+        Visnexo.SearchField {
             id:search;objectName:"helpSearch"
             Layout.fillWidth:true
             placeholderText:qsTr("Pesquisar na ajuda")

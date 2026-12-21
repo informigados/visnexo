@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "." as Visnexo
 import QtQuick.Dialogs
 
 ColumnLayout {
@@ -81,7 +82,7 @@ ColumnLayout {
     }
     RowLayout {
         Choice {id:album; translateOptions:false; displayText:currentIndex===0 ? qsTr("Todos os álbuns"):gallery.albumName(currentText); optionLabel:(name,i)=>i===0 ? qsTr("Todos os álbuns"):gallery.albumName(name);objectName:"albumFilter";Accessible.name:qsTr("Filtrar por álbum");model:["Todos os álbuns"].concat(gallery.albums);implicitWidth:220;onActivated:pager.page=0}
-        SearchField {id:search;Accessible.name:qsTr("Pesquisar capturas");Layout.fillWidth:true;Layout.minimumWidth:0;placeholderText:qsTr("Buscar nome, dia, data, horário ou canal");onTextChanged:pager.page=0}
+        Visnexo.SearchField {id:search;Accessible.name:qsTr("Pesquisar capturas");Layout.fillWidth:true;Layout.minimumWidth:0;placeholderText:qsTr("Buscar nome, dia, data, horário ou canal");onTextChanged:pager.page=0}
         Btn {text:"Limpar";glyph:"Fechar";enabled:search.text.length>0 || album.currentIndex>0;onClicked:{search.clear();album.currentIndex=0}}
     }
     Batch {id:photoSelection;kind:"photos";pager:pager;onCompleted:gallery.reload();onOrganize:items=>gallery.edit(items)}

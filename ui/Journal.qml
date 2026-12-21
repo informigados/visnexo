@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import "." as Visnexo
 
 ColumnLayout {
     id:journal
@@ -66,7 +67,7 @@ ColumnLayout {
         AppButton { theme:host; glyph:"Exportar"; text:"Exportar com imagens"; enabled:rows.count>0 && !journal.exporting; onClicked:journal.exportFile(true) }
     }
     RowLayout {
-        SearchField {
+        Visnexo.SearchField {
             id:search
             Accessible.name:qsTr("Buscar registros")
             Layout.minimumWidth:120
