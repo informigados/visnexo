@@ -82,7 +82,7 @@ TEST(Motion, FastAndSlow) {
     auto fast=quick.inspect(frame,35,2,1);
     ASSERT_TRUE(fast.newEvent);
     ASSERT_EQ(fast.regions.size(),1);
-    EXPECT_TRUE(fast.regions.front().contains({94./240,54./120}));
+    EXPECT_TRUE(fast.regions.front().contains(cv::Point2d{94./240,54./120}));
     EXPECT_TRUE(quick.inspect(frame,70,2,1).regions.empty());
     slow.inspect(empty,0,2,2);
     EXPECT_FALSE(slow.inspect(frame,470,2,2).newEvent);
