@@ -70,7 +70,7 @@ cmake --build out/native
 ctest --test-dir out/native --output-on-failure
 ```
 
-If CMake cannot find Qt or OpenSSL, pass their installation directories with `-DCMAKE_PREFIX_PATH` and `-DOPENSSL_ROOT_DIR`. The setup script supplies the verified ONNX Runtime CPU SDK and YOLOX-S model for Linux x64 and Apple Silicon. For another architecture, supply its compatible ONNX Runtime 1.22 SDK with `-DONNXRUNTIME_ROOT` and put the model at `models/yolox_s.onnx` before configuring.
+If CMake cannot find Qt or OpenSSL, pass their installation directories with `-DCMAKE_PREFIX_PATH` and `-DOPENSSL_ROOT_DIR`. The setup script supplies the verified ONNX Runtime CPU SDK and YOLOX-S model for Linux x64, Apple Silicon, and Intel Macs. For another architecture, supply its compatible ONNX Runtime 1.22 SDK with `-DONNXRUNTIME_ROOT` and put the model at `models/yolox_s.onnx` before configuring.
 
 Run `out/native/Visnexo` on Linux or `open out/native/Visnexo.app` on macOS. These are source builds that use the system's installed dependencies. macOS requests camera access when you open the camera. On Linux, persistent USB presets require a stable device entry under `/dev/v4l/by-id`.
 

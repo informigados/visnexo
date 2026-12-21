@@ -11,6 +11,10 @@ case "$(uname -s)-$(uname -m)" in
         platform=osx-arm64
         runtime_sha=cab6dcbd77e7ec775390e7b73a8939d45fec3379b017c7cb74f5b204c1a1cc07
         ;;
+    Darwin-x86_64)
+        platform=osx-x86_64
+        runtime_sha=e4ec94a7696de74fb1b12846569aa94e499958af6ffa186022cfde16c9d617f0
+        ;;
     *)
         echo 'Supply your architecture’s ONNX Runtime 1.22 CPU SDK via -DONNXRUNTIME_ROOT when configuring CMake.' >&2
         exit 2

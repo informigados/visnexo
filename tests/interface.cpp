@@ -375,7 +375,9 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     QTest::qWait(60);
     if(window->property("presenting").toBool()) return 136;
     auto doubleClick=[&](QQuickItem* item){
-        QTest::mouseDClick(window,Qt::LeftButton,Qt::NoModifier,item->mapToScene(item->boundingRect().center()).toPoint());
+        const auto point=item->mapToScene(item->boundingRect().center()).toPoint();
+        QTest::mouseMove(window,point,20);
+        QTest::mouseDClick(window,Qt::LeftButton,Qt::NoModifier,point);
         QTest::qWait(80);
     };
     auto escape=[&](){QTest::keyClick(window,Qt::Key_Escape); QTest::qWait(80);};
@@ -384,7 +386,11 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
         wall->setProperty("primary",1);
         QTest::qWait(80);
         doubleClick(view);
-        if(wall->property("solo").toInt()!=1 || window->property("presenting").toBool()) return 139;
+        if(wall->property("solo").toInt()!=1 || window->property("presenting").toBool()){
+            qWarning()<<"Grid double-click"<<layout<<wall->property("solo")<<wall->property("primary")
+                      <<view->isVisible()<<view->property("state")<<window->property("presenting");
+            return 139;
+        }
         doubleClick(view);
         if(!window->property("presenting").toBool() || wall->property("displayIndex").toInt()!=1)return 140;
         escape();

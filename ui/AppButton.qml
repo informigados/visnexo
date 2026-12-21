@@ -52,7 +52,7 @@ Button {
                 anchors.verticalCenter:parent.verticalCenter
                 text:btn.translated;textFormat:Text.PlainText
                 color:btn.accent
-                font.family:"Segoe UI";font.pixelSize:14;font.weight:Font.DemiBold
+                font.family:btn.theme.interfaceFont;font.pixelSize:14;font.weight:Font.DemiBold
                 Accessible.ignored:true
             }
         }

@@ -14,25 +14,23 @@ int main(int argc,char** argv) {
     if (argc==3 && app.arguments().at(1)=="--camera") {
         bool ok=false;
         const int index=app.arguments().at(2).toInt(&ok);
-        if (!ok || index<0 || index>=visnexo::cameras().size()) return 2;
-#ifdef _WIN32
-        cv::VideoCapture stream(index,cv::CAP_DSHOW);
-#else
-        cv::VideoCapture stream(index,cv::CAP_V4L2);
-#endif
-        if (!stream.isOpened()) return 1;
-        const double nominal=stream.get(cv::CAP_PROP_FPS);
+        const auto names=visnexo::cameras();
+        if (!ok || index<0 || index>=names.size()) return 2;
+        visnexo::Source source{{},index};
+        source.expectedName=names[index];
+        double nominal=0;
+        auto read=visnexo::openDevice(source,nominal);
+        if(!read)return 1;
         cv::Mat frame;
         for (int i=0;i<3;++i) {
             auto start=std::chrono::steady_clock::now();
             for(int j=0;j<30;++j) {
-                if (!stream.read(frame) || frame.empty()) return 1;
+                if (!read(frame)) return 1;
                 if (!j) start=std::chrono::steady_clock::now();
             }
             const auto elapsed=std::chrono::duration<double>(std::chrono::steady_clock::now()-start);
             std::cout<<"frames=30 resolution="<<frame.size()<<" nominal="<<nominal
-                     <<" observed="<<29/elapsed.count()<<" exposure_raw="<<stream.get(cv::CAP_PROP_EXPOSURE)
-                     <<" gain_raw="<<stream.get(cv::CAP_PROP_GAIN)<<std::endl;
+                     <<" observed="<<29/elapsed.count()<<std::endl;
         }
         return 0;
     }

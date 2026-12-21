@@ -39,7 +39,7 @@ Button {
             Text {
                 id:title
                 text:tab.accessibleTitle; color:tab.selected ? tab.theme.green : tab.theme.ink
-                font.family:"Segoe UI";font.pixelSize:tab.horizontal ? 14:tab.theme.availableWidth<930 ? 12:13
+                font.family:tab.theme.interfaceFont;font.pixelSize:tab.horizontal ? 14:tab.theme.availableWidth<930 ? 12:13
                 font.weight:tab.selected ? Font.Bold : Font.Medium
                 Accessible.ignored:true
             }

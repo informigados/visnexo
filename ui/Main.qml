@@ -134,7 +134,8 @@ ApplicationWindow {
     function tone(kind){return kind==="error" ? danger:kind==="warning" ? warning:kind==="success" ? success:info}
     function toneFill(kind){return kind==="error" ? dangerWash:kind==="warning" ? warningWash:kind==="success" ? successWash:infoWash}
     color: bg
-    font.family: "Segoe UI"
+    readonly property string interfaceFont:Qt.platform.os==="windows" ? "Segoe UI":Qt.application.font.family
+    font.family:interfaceFont
     readonly property real uiScale:presenting ? 1 : Math.min(1.65,Math.max(1,Math.min(width/1600,height/960)))
     readonly property real availableWidth:width/uiScale
     font.pixelSize: 14
@@ -197,7 +198,7 @@ ApplicationWindow {
     }
     component Txt: Text {
         color: root.ink
-        font.family: "Segoe UI"
+        font.family:root.interfaceFont
         font.pixelSize: 14
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

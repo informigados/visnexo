@@ -31,10 +31,10 @@ try {
     $manifest.Save("$work/AppxManifest.xml")
     $mapping=[System.Collections.Generic.List[string]]::new()
     $mapping.Add('[Files]')
-    $mapping.Add('"{0}\AppxManifest.xml" "AppxManifest.xml"' -f $work)
+    $mapping.Add(('"{0}\AppxManifest.xml" "AppxManifest.xml"' -f $work))
     foreach($file in Get-ChildItem -LiteralPath $packageSource -File -Recurse){
         $relative=$file.FullName.Substring($packageSource.Length+1)
-        $mapping.Add('"{0}" "{1}"' -f $file.FullName,$relative)
+        $mapping.Add(('"{0}" "{1}"' -f $file.FullName,$relative))
     }
     Add-Type -AssemblyName System.Drawing
     $icon=[System.Drawing.Image]::FromFile((Resolve-Path 'images/app/app.png').Path)
@@ -49,7 +49,7 @@ try {
                 } finally {$drawing.Dispose()}
                 $logoPath=Join-Path $work ($logo.Name+'.png')
                 $bitmap.Save($logoPath,[System.Drawing.Imaging.ImageFormat]::Png)
-                $mapping.Add('"{0}" "Assets\{1}.png"' -f $logoPath,$logo.Name)
+                $mapping.Add(('"{0}" "Assets\{1}.png"' -f $logoPath,$logo.Name))
             } finally {$bitmap.Dispose()}
         }
     } finally {$icon.Dispose()}

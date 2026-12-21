@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QLockFile>
 #include <QSaveFile>
+#include <openssl/crypto.h>
 #include <openssl/evp.h>
 #include <openssl/rand.h>
 #include <sys/stat.h>

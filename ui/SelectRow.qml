@@ -22,7 +22,7 @@ CheckBox {
         }
         Text {
             anchors.centerIn:parent; visible:box.checked
-            color:box.batch.host.surface; font.family:"Segoe UI Symbol"; font.pixelSize:15; font.bold:true
+            color:box.batch.host.surface; font.family:box.batch.host.interfaceFont; font.pixelSize:15; font.bold:true
             text:"✓"
         }
     }
