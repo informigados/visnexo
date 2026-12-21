@@ -69,6 +69,8 @@ public:
     Q_INVOKABLE bool forgetDevice(QString id);
     Q_INVOKABLE void stream(QUrl url);
     Q_INVOKABLE bool record(QUrl folder,QVariantMap options);
+    Q_INVOKABLE QUrl recordingFolder(bool secondary) const;
+    Q_INVOKABLE bool saveRecordingFolder(QUrl folder,bool secondary);
     Q_INVOKABLE void pauseRecording(bool value) { recorder.pause(value); }
     Q_INVOKABLE void endRecording() { recorder.finish(); }
     Q_INVOKABLE void seekRecording(QUrl file,int frame);
@@ -122,6 +124,7 @@ public:
     Q_INVOKABLE void setDark(bool value);
     Q_INVOKABLE QStringList filters() const { return Profile::names(); }
     Q_INVOKABLE void configure(int filter, int brightness, int contrast, int threshold);
+    Q_INVOKABLE void selectFilter(int filter);
     Q_INVOKABLE void exportProfile(QUrl path);
     Q_INVOKABLE QVariantList importProfile(QUrl path);
 signals:
@@ -131,6 +134,7 @@ signals:
     void profileLoaded(QVariantMap values);
     void photoSaved(bool ok);
     void recording(QString text,bool active);
+    void secondaryCopyFinished(QUrl file,bool copied);
     void previewReady(QUrl file,int index,int count,double fps);
     void trimmed(QUrl file);
     void listing(QVariantList files);

@@ -366,16 +366,77 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     }
     window->setProperty("page",0);
     QTest::qWait(100);
+    auto original=findItem(window->contentItem(),"monitorOriginalLiveView");
+    if(!original || !original->isVisible())return 213;
+    original->setProperty("zoom",2.0);
+    QTest::qWait(50);
+    if(original->property("limitX").toDouble()<=0 && original->property("limitY").toDouble()<=0)return 214;
+    original->setProperty("zoom",1.0);
+    channel(0)->ptzChanged(true,true,false);
+    QTest::qWait(80);
+    auto ptz=findItem(window->contentItem(),"monitorOriginalLiveViewPtz");
+    if(!ptz || !ptz->isVisible())return 215;
+    QTest::mouseClick(window,Qt::LeftButton,{},ptz->mapToScene(ptz->boundingRect().center()).toPoint());
+    QTest::qWait(150);
+    auto motorPanel=window->findChild<QObject*>("monitorCameraTools");
+    if(!motorPanel || !motorPanel->property("ptzOnly").toBool() ||
+       !motorPanel->property("opened").toBool())return 216;
+    auto grip=findItem(window->contentItem(),"cameraToolsDragMonitor1");
+    if(!grip)return 217;
+    const auto start=grip->mapToScene(grip->boundingRect().center()).toPoint();
+    const auto initialX=motorPanel->property("x").toDouble();
+    const auto initialY=motorPanel->property("y").toDouble();
+    QTest::mousePress(window,Qt::LeftButton,{},start);
+    QTest::mouseMove(window,start+QPoint(-32,22),60);
+    QTest::mouseMove(window,start+QPoint(-90,55),60);
+    QTest::mouseRelease(window,Qt::LeftButton,{},start+QPoint(-90,55));
+    if(motorPanel->property("x").toDouble()>=initialX-20 ||
+       motorPanel->property("y").toDouble()<=initialY+10){
+        qWarning()<<"PTZ panel drag"<<initialX<<initialY<<motorPanel->property("x")<<motorPanel->property("y");
+        return 218;
+    }
+    QMetaObject::invokeMethod(motorPanel,"close");
+    QTest::qWait(80);
+    window->setProperty("focusPane",1);
+    QTest::keyClick(window,Qt::Key_F11);
+    QTest::qWait(120);
+    if(window->property("projectedPane").toInt()!=1)return 219;
+    QTest::mouseMove(window,original->mapToScene(original->boundingRect().center()).toPoint(),60);
+    QTest::qWait(120);
+    if(!ptz->isVisible())return 220;
+    QTest::mouseClick(window,Qt::LeftButton,{},ptz->mapToScene(ptz->boundingRect().center()).toPoint());
+    QTest::qWait(150);
+    if(!motorPanel->property("opened").toBool())return 221;
+    if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW"))window->grabWindow().save("ptz-fullscreen.png");
+    QMetaObject::invokeMethod(motorPanel,"close");
+    QTest::qWait(80);
+    escape();
+    escape();
+    channel(0)->ptzChanged(false,false,false);
     auto monitor=findItem(window->contentItem(),"monitorImage2");
     if(!monitor || !monitor->isVisible())return 143;
     doubleClick(monitor);
     if(window->property("focusPane").toInt()!=2)return 144;
     doubleClick(monitor);
     if(window->property("projectedPane").toInt()!=2 || monitor->width()<window->width()-1)return 145;
+    auto effects=findItem(window->contentItem(),"monitorFullscreenTools");
+    auto picker=findItem(window->contentItem(),"monitorFullscreenToolsFilter");
+    if(!effects || !picker || !picker->isVisible())return 222;
+    QTest::mouseClick(window,Qt::LeftButton,{},picker->mapToScene(picker->boundingRect().center()).toPoint());
+    QTest::qWait(150);
+    auto option=findItem(window->contentItem(),"monitorFullscreenToolsFilterOption1");
+    if(!option || !option->isVisible())return 223;
+    QTest::mouseClick(window,Qt::LeftButton,{},option->mapToScene(option->boundingRect().center()).toPoint());
+    QTest::qWait(120);
+    if(window->property("selectedFilter").toInt()!=1 || window->property("projectedPane").toInt()!=2)return 224;
+    if(!QMetaObject::invokeMethod(effects,"variantRequested") || window->property("projectedPane").toInt()!=1 ||
+       !QMetaObject::invokeMethod(effects,"variantRequested") || window->property("projectedPane").toInt()!=2)return 225;
+    QTest::qWait(80);
+    if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW"))window->grabWindow().save("fullscreen-effects.png");
     escape();
     if(window->property("focusPane").toInt()!=2 || window->property("presenting").toBool())return 146;
     escape();
-    if(window->property("focusPane").toInt()!=0)return 147;
+    if(window->property("focusPane").toInt()!=0 || window->property("selectedFilter").toInt()!=1)return 147;
     auto library=window->findChild<QObject*>("library");
     library->setProperty("folder",QUrl::fromLocalFile(dir));
     window->setProperty("page",6);
@@ -453,7 +514,7 @@ int main(int argc, char** argv) {
 
     app.setOrganizationName("INformigados");
     app.setApplicationName(QUuid::createUuid().toString(QUuid::Id128));
-    app.setApplicationVersion("1.0.0");
+    app.setApplicationVersion("1.1.0");
     const int startupArgument=app.arguments().indexOf("--startup-language");
     const QString startupLanguage=startupArgument<0 ? QString{}:app.arguments().value(startupArgument+1);
     if(startupArgument>=0){
@@ -615,6 +676,23 @@ int main(int argc, char** argv) {
                     if(!title || !title->isVisible() || title->property("truncated").toBool())return 207;
                     if(!window->grabWindow().save(output.filePath(style+"-three-panes.png")))return 208;
                     window->setProperty("aiOn",false);
+                    QTest::qWait(80);
+                    auto monitorButton=findItem(window->contentItem(),"openMonitorCameraTools");
+                    auto monitorTools=window->findChild<QObject*>("monitorCameraTools");
+                    if(!monitorButton || !monitorTools || !monitorButton->isVisible())return 211;
+                    QTest::mouseClick(window,Qt::LeftButton,{},monitorButton->mapToScene(monitorButton->boundingRect().center()).toPoint());
+                    QTest::qWait(150);
+                    if(!monitorTools->property("opened").toBool() ||
+                       !window->grabWindow().save(output.filePath(style+"-monitor-controls.png")))return 212;
+                    QMetaObject::invokeMethod(monitorTools,"close");
+                    QTest::qWait(80);
+                    window->setProperty("page",6);
+                    auto destinations=window->findChild<QObject*>("recordingDestinations");
+                    if(!destinations || !QMetaObject::invokeMethod(destinations,"open"))return 209;
+                    QTest::qWait(150);
+                    if(!window->grabWindow().save(output.filePath(style+"-destinations.png")))return 210;
+                    QMetaObject::invokeMethod(destinations,"close");
+                    QTest::qWait(80);
                 }
             }
             auto choose=[&](const char *name){

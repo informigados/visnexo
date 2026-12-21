@@ -14,7 +14,15 @@ ColumnLayout {
             {heading:qsTr("Imagem e movimento"),
              body:qsTr("Compare Original e Processada. Experimente um filtro e ajuste brilho, contraste e limiar. Salvar par exporta as duas imagens. Se houver muitos alertas, reduza a sensibilidade ou limite a região de interesse.")},
             {heading:qsTr("IA e privacidade"),
-             body:qsTr("Em Configurações, escolha modelo, confiança mínima e classes. Ative a IA e revise as sugestões em Marcar. A região de interesse limita a análise. Para ocultar uma área nas próximas imagens, use a máscara de privacidade e confira o resultado.")}
+             body:qsTr("Em Configurações, escolha modelo, confiança mínima e classes. Ative a IA e revise as sugestões em Marcar. A região de interesse limita a análise. Para ocultar uma área nas próximas imagens, use a máscara de privacidade e confira o resultado.")},
+            {heading:qsTr("Efeitos da imagem processada"),
+             body:qsTr("A máscara de movimento e o fundo escurecido usam mudanças entre quadros. O fluxo óptico mostra direção por cor e intensidade por brilho. A nitidez realça bordas existentes. A diferença JPEG mostra o efeito da recompressão do quadro e não comprova edição.")+" "+qsTr("Em tela cheia, use a barra superior para alternar entre Original e Processada e escolher um filtro. No Mosaico em tela cheia, amplie um canal para ver os controles dele. A troca vale para o canal exibido.")},
+            {heading:qsTr("Visão noturna simulada · verde"),
+             body:qsTr("A versão verde simula o fósforo verde, com granulação fina e bordas escurecidas. A versão ciano usa a mesma textura e vinheta com uma paleta azulada. Compare com Original para separar detalhes captados de efeitos visuais.")},
+            {heading:qsTr("Realce de sombras"),
+             body:qsTr("O realce de sombras clareia áreas escuras que ainda contêm informação e preserva a cor da cena. Os três efeitos dependem da luz que a câmera captou. Eles não detectam calor nem identificam seres vivos por conta própria.")},
+            {heading:qsTr("Controles da imagem original"),
+             body:qsTr("Em Original, abra Controles para gravar, capturar, mudar a fonte ou ajustar a câmera. Use a roda ou os botões para ampliar a prévia e arraste para mover o enquadramento. Quando o perfil ONVIF anuncia PTZ, o botão PTZ ao lado do zoom abre as setas e o zoom físico. Uma URL de vídeo direta não fornece controle do motor.")+" "+qsTr("O painel de PTZ pode ser arrastado pelo título. Em tela cheia, mova o ponteiro sobre a imagem para mostrar o botão PTZ. A câmera precisa estar aberta com um perfil ONVIF compatível.")}
         ]},
         {page:5,name:"Mosaico",title:qsTr("Mosaico"),sections:[
             {heading:qsTr("Organizar câmeras"),
@@ -30,7 +38,9 @@ ColumnLayout {
             {heading:qsTr("Quando gravar"),
              body:qsTr("Contínua grava até você parar. Diária usa o horário local e exige o aplicativo aberto e a fonte ativa. Para Movimento ou Detecção IA, ligue o módulo correspondente e ajuste o tempo antes e depois do evento.")},
             {heading:qsTr("Reproduzir e exportar"),
-             body:qsTr("Filtre por canal ou data. Libere C1 para reproduzir. Exporte o vídeo inteiro ou use Selecionar trecho para definir início e fim. O formato AVI não inclui áudio. Verifique o espaço livre regularmente.")}
+             body:qsTr("Filtre por canal ou data. Libere C1 para reproduzir. Exporte o vídeo inteiro ou use Selecionar trecho para definir início e fim. O formato AVI não inclui áudio. Verifique o espaço livre regularmente.")},
+            {heading:qsTr("Clipes e segunda cópia"),
+             body:qsTr("Escolha de 5 segundos a 10 minutos e use Gravar clipe. Em Destinos, escolha a pasta principal e, se quiser, uma pasta secundária. Cada segmento finalizado é copiado. Para usar a nuvem, escolha uma pasta sincronizada pelo serviço no Windows.")}
         ]},
         {page:8,name:"Capturas",title:qsTr("Capturas"),sections:[
             {heading:qsTr("Salvar uma imagem"),

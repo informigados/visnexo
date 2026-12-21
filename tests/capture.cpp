@@ -59,7 +59,7 @@ TEST(Capture, ManualPTZ) {
     ASSERT_EQ(rows.size(),1);
     auto profile=rows.first();
     EXPECT_TRUE(profile.title.contains("UHD"));
-    EXPECT_TRUE(ptzBody(profile,"left").contains("x='-0.05'"));
+    EXPECT_TRUE(ptzBody(profile,"left").contains("x=\"-0.05\""));
     EXPECT_TRUE(ptzBody(profile,"stop").contains("a&amp;b"));
     EXPECT_TRUE(ptzBody(profile,"out").isEmpty());
     EXPECT_TRUE(ptzBody(profile,"unknown").isEmpty());
@@ -68,6 +68,46 @@ TEST(Capture, ManualPTZ) {
     profile.ptz=QUrl("http://192.168.1.3/ptz");
     EXPECT_TRUE(ptzBody(profile,"up").isEmpty());
     EXPECT_FALSE(parseProfiles(xml,media,profile.ptz).first().pan);
+}
+
+TEST(Capture, ContinuousOnlyPTZ) {
+    const QByteArray xml=R"(<Profiles token="camera">
+        <PTZConfiguration token="motor">
+        <DefaultContinuousPanTiltVelocitySpace>http://www.onvif.org/ver10/tptz/PanTiltSpaces/VelocityGenericSpace</DefaultContinuousPanTiltVelocitySpace>
+        <DefaultContinuousZoomVelocitySpace>http://www.onvif.org/ver10/tptz/ZoomSpaces/VelocityGenericSpace</DefaultContinuousZoomVelocitySpace>
+        </PTZConfiguration></Profiles>)";
+    const QUrl media("http://192.168.1.2/media"),motor("http://192.168.1.2/ptz");
+    const auto profiles=parseProfiles(xml,media,motor);
+    ASSERT_EQ(profiles.size(),1);
+    const auto& profile=profiles.first();
+    EXPECT_FALSE(profile.pan);
+    EXPECT_TRUE(profile.supportsPan());
+    EXPECT_TRUE(profile.supportsZoom());
+    EXPECT_EQ(profile.ptzConfiguration,QString("motor"));
+    const auto tilt=ptzBody(profile,"up");
+    EXPECT_TRUE(tilt.contains("ContinuousMove"));
+    EXPECT_TRUE(tilt.contains("y=\"0.65\""));
+    EXPECT_FALSE(tilt.contains("space="));
+    EXPECT_TRUE(tilt.contains("PT1S"));
+    EXPECT_TRUE(ptzBody(profile,"out").contains("x=\"-0.35\""));
+    EXPECT_TRUE(ptzBody(profile,"stop").contains("<tptz:PanTilt>true"));
+    EXPECT_TRUE(ptzBody(profile,"stop").contains("<tptz:Zoom>true"));
+}
+
+TEST(Capture, AuthorizedPTZDevice) {
+    const auto host=qEnvironmentVariable("VISNEXO_TEST_PTZ_HOST");
+    if(host.isEmpty())GTEST_SKIP();
+    const auto command=qEnvironmentVariable("VISNEXO_TEST_PTZ_DIRECTION");
+    ASSERT_TRUE(command=="left" || command=="right" || command=="up" || command=="down");
+    const auto cameraProfiles=discover();
+    for(const auto& advertised:cameraProfiles){
+        if(advertised.media.host()!=host)continue;
+        const auto active=completePtzProfile(advertised);
+        if(!active.supportsPan())continue;
+        EXPECT_TRUE(sendPtz(active,command));
+        return;
+    }
+    FAIL()<<"No PTZ profile found on the authorized camera";
 }
 
 TEST(Capture, ResolutionChangeRollback) {

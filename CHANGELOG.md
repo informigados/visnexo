@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.1.0
+
+- Added the Original/Processed toggle and effect selection in full screen, including for an isolated Mosaic channel.
+- Added green and cyan phosphor simulations and a color-preserving shadow filter.
+
+- Made the PTZ panel draggable and accessible in full screen. Improved ONVIF compatibility with bounded continuous movement followed by Stop.
+
+- Added motion masks, motion foreground, optical flow, sharpening, and a JPEG recompression difference view.
+- Added configurable clips from 5 seconds to 10 minutes alongside segmented recording.
+- Added saved primary and secondary destinations. Finalized segments can be copied to a locally synced folder.
+
 ## 1.0.0
 
 First public release for Windows x64.

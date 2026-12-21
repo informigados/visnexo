@@ -30,7 +30,24 @@ ColumnLayout {
     }
     property var files:[]
     property url currentFile
-    property url folder
+    property url folder:studio.recordingFolder(false)
+    property url secondaryFolder:studio.recordingFolder(true)
+    property int copyStatus:0
+    function chooseFolder(value,secondary){
+        if(!studio.saveRecordingFolder(value,secondary)){
+            host.alert("Escolha uma pasta existente e diferente do outro destino.","warning")
+            return false
+        }
+        if(secondary){
+            secondaryFolder=value
+            copyStatus=0
+        } else {
+            folder=value
+            files=[]
+            reload()
+        }
+        return true
+    }
     property bool busy:false
     property int pendingChannel:-1
     property string pendingSession:""
@@ -55,9 +72,7 @@ ColumnLayout {
                 library.host.alert("A fonte mudou. Confira o canal antes de gravar.")
                 return
             }
-            if(!selectedFolder.toString().startsWith("file:///")){library.host.alert("Escolha uma pasta local.");return}
-            library.folder=selectedFolder;library.files=[]
-            control.start(true,library.pendingShort)
+            if(library.chooseFolder(selectedFolder,false))control.start(true,library.pendingShort)
         }
     }
     property bool again:false
@@ -79,9 +94,51 @@ ColumnLayout {
     }
     FolderDialog {
         id:destination
-        onAccepted:{
-            if(!selectedFolder.toString().startsWith("file:///")) {library.host.alert("Escolha uma unidade local ou mapeada");return}
-            library.folder=selectedFolder; library.files=[]; library.reload()
+        title:qsTr("Destino principal")
+        onAccepted:library.chooseFolder(selectedFolder,false)
+    }
+    FolderDialog {
+        id:secondaryDestination
+        title:qsTr("Destino secundário")
+        onAccepted:library.chooseFolder(selectedFolder,true)
+    }
+    Dialog {
+        id:destinations
+        objectName:"recordingDestinations"
+        anchors.centerIn:parent
+        width:Math.min(640,library.host.width-48)
+        modal:true
+        title:qsTr("Destinos de gravação")
+        footer:DialogButtonBox {
+            Btn {text:"Fechar";glyph:"Fechar";DialogButtonBox.buttonRole:DialogButtonBox.RejectRole}
+        }
+        contentItem:ColumnLayout {
+            spacing:12
+            Label {text:qsTr("Destino principal");font.bold:true}
+            RowLayout {
+                Label {text:library.folder.toString() || qsTr("Escolha uma pasta");Layout.fillWidth:true;elide:Text.ElideMiddle}
+                Btn {text:"Pasta";onClicked:destination.open()}
+            }
+            Label {text:qsTr("Destino secundário");font.bold:true}
+            RowLayout {
+                Label {text:library.secondaryFolder.toString() || qsTr("Desativado");Layout.fillWidth:true;elide:Text.ElideMiddle}
+                Btn {text:"Pasta";onClicked:secondaryDestination.open()}
+                Btn {text:"Desativar cópia";glyph:"Fechar";enabled:!!library.secondaryFolder.toString();onClicked:library.chooseFolder("",true)}
+            }
+            Label {
+                Layout.fillWidth:true
+                wrapMode:Text.WordWrap
+                color:library.host.muted
+                text:qsTr("Para OneDrive, Google Drive ou outro serviço, selecione uma pasta sincronizada no Windows. O Visnexo confirma a cópia na pasta. O serviço controla o envio para a nuvem.")
+            }
+            Label {
+                visible:library.copyStatus!==0
+                Layout.fillWidth:true
+                wrapMode:Text.WordWrap
+                color:library.copyStatus===1 ? library.host.success:library.host.warning
+                text:library.copyStatus===1 ? qsTr("Último segmento copiado para a pasta secundária.") :
+                      qsTr("A cópia secundária falhou. O vídeo principal foi mantido. Use Exportar para tentar novamente.")
+            }
         }
     }
     FolderDialog { id:copyTo; onAccepted:studio.exportRecording(library.currentFile,selectedFolder) }
@@ -89,6 +146,7 @@ ColumnLayout {
         Label { text:qsTr("Gravações"); font.pixelSize:24; font.bold:true }
         Label { text:library.folder.toString() || qsTr("Escolha a pasta de trabalho"); elide:Text.ElideMiddle; Layout.fillWidth:true; color:library.host.muted }
         Btn { text:"Pasta"; glyph:"Pasta"; onClicked:destination.open() }
+        Btn { text:"Destinos"; onClicked:destinations.open() }
         Btn { text:"Localizar"; glyph:"Link"; enabled:!!library.folder.toString(); onClicked:Qt.openUrlExternally(library.folder) }
     }
     Rectangle {
@@ -119,21 +177,26 @@ ColumnLayout {
                         property string message:"Pronto"
                         property url writingTo
                         property string session:""
-                        Timer {id:shortTimer;interval:15000;onTriggered:control.finish()}
+                        property bool finiteClip:false
                         function finish(){
-                            shortTimer.stop()
                             control.channel.endRecording()
                         }
                         function start(manual,shortClip){
                             if(active || !live)return
                             let opts=preferences()
                             if(manual){opts.mode=0;opts.processed=false}
+                            opts.clipSeconds=shortClip===true ? 15:Number(shortClip)||0
+                            if(opts.clipSeconds){
+                                opts.mode=0
+                                opts.seconds=opts.clipSeconds
+                            }
+                            opts.secondary=library.secondaryFolder
                             if(!channel.record(library.folder,opts)){
                                 library.host.alert("Confira a fonte, a pasta e os módulos selecionados")
                                 return
                             }
                             writingTo=library.folder;active=true;paused=false;message="Abrindo…"
-                            if(shortClip)shortTimer.restart()
+                            finiteClip=opts.clipSeconds>0
                         }
                         property string registered:channel.registeredName()
                         function preferences(){
@@ -164,12 +227,16 @@ ColumnLayout {
                             function onRecording(text,running){
                                 control.message=text; control.active=running
                                 if(!running){
-                                    shortTimer.stop()
+                                    control.finiteClip=false
                                     control.paused=false
                                     library.host.alert("C"+(control.index+1)+" · "+library.host.statusText(text),text==="Encerrada" ? "success":library.host.severity(text))
                                 }
                             }
                             function onVideoSaved(file){if(library.visible) library.reload()}
+                            function onSecondaryCopyFinished(file,copied){
+                                library.copyStatus=copied ? 1:2
+                                if(!copied)library.host.alert("A cópia secundária falhou. O vídeo principal foi mantido. Use Exportar para tentar novamente.","warning")
+                            }
                         }
                         RowLayout {
                             enabled:!control.active
@@ -219,7 +286,22 @@ ColumnLayout {
                                 enabled:control.live && !!library.folder.toString()
                                 onClicked:control.start(false,false)
                             }
-                            Btn { visible:control.active; text:control.paused ? "Retomar" : "Pausar"; glyph:control.paused ? "Próxima" : "Pausar"; onClicked:{control.paused=!control.paused;control.channel.pauseRecording(control.paused)} }
+                            Choice {
+                                id:clipDuration
+                                visible:!control.active
+                                implicitWidth:84
+                                model:["5 s","15 s","30 s","1 min","2 min","5 min","10 min"]
+                                currentIndex:1
+                                Accessible.name:qsTr("Duração do clipe")
+                            }
+                            Btn {
+                                visible:!control.active
+                                text:"Gravar clipe"; glyph:"Clipe"
+                                compact:library.width<850
+                                enabled:control.live && !!library.folder.toString()
+                                onClicked:control.start(false,[5,15,30,60,120,300,600][clipDuration.currentIndex])
+                            }
+                            Btn { visible:control.active && !control.finiteClip; text:control.paused ? "Retomar" : "Pausar"; glyph:control.paused ? "Próxima" : "Pausar"; onClicked:{control.paused=!control.paused;control.channel.pauseRecording(control.paused)} }
                             Btn { visible:control.active; text:"Finalizar"; danger:true; glyph:"Parar"; onClicked:control.finish() }
                         }
                     }

@@ -2,17 +2,84 @@
 #include <QDateTime>
 #include <QDir>
 #include <QStorageInfo>
+#include <QTemporaryFile>
+#include <QCryptographicHash>
 #include <QUuid>
 #include <opencv2/videoio.hpp>
 #include <opencv2/imgproc.hpp>
 
 namespace visnexo {
-Recorder::~Recorder() { finish(); }
+bool copyRecording(const QString& sourcePath,const QString& folder) {
+    QFile source(sourcePath);
+    const auto target=QDir(folder).filePath(QFileInfo(source).fileName());
+    if(QFileInfo::exists(target) || !source.open(QIODevice::ReadOnly))return false;
+    QTemporaryFile copy(QDir(folder).filePath(".visnexo-copy-XXXXXX.part"));
+    if(!copy.open())return false;
+    QCryptographicHash digest(QCryptographicHash::Sha256);
+    while(!source.atEnd()){
+        const auto chunk=source.read(1024*1024);
+        if(chunk.isEmpty() || copy.write(chunk)!=chunk.size())return false;
+        digest.addData(chunk);
+    }
+    if(!copy.flush() || copy.size()!=source.size() || !copy.seek(0))return false;
+    QCryptographicHash verified(QCryptographicHash::Sha256);
+    if(!verified.addData(&copy) || verified.result()!=digest.result())return false;
+    if(!copy.rename(target))return false;
+    copy.setAutoRemove(false);
+    return true;
+}
+
+Recorder::~Recorder() {
+    finish();
+    if(worker.joinable())worker.join();
+    {
+        std::lock_guard guard(copyMutex);
+        copyClosing=true;
+    }
+    copyReady.notify_one();
+    if(copyThread.joinable())copyThread.join();
+}
+
+void Recorder::enqueueCopy(const QString& file) {
+    if(secondaryPath.isEmpty())return;
+    {
+        std::lock_guard guard(copyMutex);
+        if(copyJobs.size()<16){
+            copyJobs.push_back({file,secondaryPath});
+            if(!copyThread.joinable())copyThread=std::jthread([this]{copyCompletedSegments();});
+            copyReady.notify_one();
+            return;
+        }
+    }
+    emit secondaryCopyFinished(QUrl::fromLocalFile(file),false);
+}
+
+void Recorder::copyCompletedSegments() {
+    for(;;){
+        CopyJob job;
+        {
+            std::unique_lock guard(copyMutex);
+            copyReady.wait(guard,[&]{return copyClosing || !copyJobs.empty();});
+            if(copyJobs.empty())return;
+            job=std::move(copyJobs.front());
+            copyJobs.pop_front();
+        }
+        emit secondaryCopyFinished(QUrl::fromLocalFile(job.file),copyRecording(job.file,job.folder));
+    }
+}
 bool Recorder::scheduled(int m,int from,int to) {
     return from==to || (from<to ? m>=from && m<to : m>=from || m<to);
 }
 bool Recorder::start(QUrl folder,int id,QVariantMap v) {
     if (!folder.isLocalFile() || !folder.host().isEmpty() || folder.toLocalFile().isEmpty()) return false;
+    const auto secondary=v.value("secondary").toUrl();
+    if(!secondary.isEmpty() && (!secondary.isLocalFile() || !secondary.host().isEmpty() ||
+       secondary.toLocalFile().isEmpty()))return false;
+    if(!secondary.isEmpty()){
+        const auto primaryPath=QFileInfo(folder.toLocalFile()).canonicalFilePath();
+        const auto copyPath=QFileInfo(secondary.toLocalFile()).canonicalFilePath();
+        if(!primaryPath.isEmpty() && primaryPath.compare(copyPath,Qt::CaseInsensitive)==0)return false;
+    }
     {
         std::lock_guard g(mutex);
         if (armed) return false;
@@ -20,10 +87,13 @@ bool Recorder::start(QUrl folder,int id,QVariantMap v) {
     if (worker.joinable()) worker.join();
     std::lock_guard g(mutex);
     path=folder.toLocalFile();
+    secondaryPath=secondary.toLocalFile();
     channel=id;
     fps=std::clamp(v.value("fps",10).toInt(),1,30);
     seconds=std::clamp(v.value("seconds",300).toInt(),1,3600);
     mode=std::clamp(v["mode"].toInt(),0,3);
+    clipSeconds=mode==0 ? std::clamp(v["clipSeconds"].toInt(),0,600):0;
+    clipStart=-1;
     pre=std::clamp(v["pre"].toInt(),0,10)*1000;
     post=std::clamp(v["post"].toInt(),1,60)*1000;
     startMinute=std::clamp(v["from"].toInt(),0,1439);
@@ -42,7 +112,7 @@ bool Recorder::start(QUrl folder,int id,QVariantMap v) {
 }
 void Recorder::pause(bool value) {
     std::lock_guard g(mutex);
-    if (!armed || ending || paused==value) return;
+    if (!armed || ending || clipSeconds || paused==value) return;
     paused=value;
     if (value) {
         history.clear(); until=-1; hit=false;
@@ -63,6 +133,11 @@ void Recorder::detection() {
 void Recorder::push(const QImage& a,const QImage& b,qint64 ms,bool movement,int generation) {
     std::lock_guard g(mutex);
     if (!armed || paused || ending) return;
+    if(clipStart>=0 && ms-clipStart>=clipSeconds*1000LL){
+        ending=true;
+        ready.notify_one();
+        return;
+    }
     auto boundary=[&] {
         if (queue.empty() || !queue.back().image.isNull()) queue.push_back({});
         ready.notify_one();
@@ -85,6 +160,7 @@ void Recorder::push(const QImage& a,const QImage& b,qint64 ms,bool movement,int 
     Sample sample{processed ? b : a,ms,generation};
     auto bytes=sample.image.sizeInBytes();
     if (bytes<=0) return;
+    if(clipSeconds && clipStart<0)clipStart=ms;
     auto capacity=std::clamp<qsizetype>((64*1024*1024)/bytes,1,240);
     if (mode==3 && !scheduled(QTime::currentTime().msecsSinceStartOfDay()/60000,startMinute,endMinute)) {
         if (until>=0) { boundary(); until=-1; }
@@ -131,6 +207,7 @@ void Recorder::write() {
             throw std::runtime_error("Vídeo incompleto. Confira o arquivo parcial");
         check.release();
         if (!QFile::rename(temp,final)) throw std::runtime_error("Falha ao finalizar arquivo parcial");
+        enqueueCopy(final);
         emit committed(QUrl::fromLocalFile(final));
         emit status("Aguardando quadros",true);
     };

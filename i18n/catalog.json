@@ -3647,6 +3647,176 @@
       "pt-PT": "Rede local",
       "es": "Red local",
       "en": "Local network"
+    },
+    "Máscara de movimento": {
+      "pt-PT": "Máscara de movimento",
+      "es": "Máscara de movimiento",
+      "en": "Motion mask"
+    },
+    "Fundo escurecido por movimento": {
+      "pt-PT": "Fundo escurecido por movimento",
+      "es": "Fondo oscurecido por movimiento",
+      "en": "Motion foreground"
+    },
+    "Fluxo óptico": {
+      "pt-PT": "Fluxo ótico",
+      "es": "Flujo óptico",
+      "en": "Optical flow"
+    },
+    "Nitidez local": {
+      "pt-PT": "Nitidez local",
+      "es": "Nitidez local",
+      "en": "Local sharpening"
+    },
+    "Diferença de recompressão JPEG": {
+      "pt-PT": "Diferença de recompressão JPEG",
+      "es": "Diferencia de recompresión JPEG",
+      "en": "JPEG recompression difference"
+    },
+    "Escolha uma pasta existente e diferente do outro destino.": {
+      "pt-PT": "Escolha uma pasta existente e diferente do outro destino.",
+      "es": "Elija una carpeta existente y distinta del otro destino.",
+      "en": "Choose an existing folder different from the other destination."
+    },
+    "Destino principal": {
+      "pt-PT": "Destino principal",
+      "es": "Destino principal",
+      "en": "Primary destination"
+    },
+    "Destino secundário": {
+      "pt-PT": "Destino secundário",
+      "es": "Destino secundario",
+      "en": "Secondary destination"
+    },
+    "Destinos de gravação": {
+      "pt-PT": "Destinos de gravação",
+      "es": "Destinos de grabación",
+      "en": "Recording destinations"
+    },
+    "Destinos": {
+      "pt-PT": "Destinos",
+      "es": "Destinos",
+      "en": "Destinations"
+    },
+    "Desativado": {
+      "pt-PT": "Desativado",
+      "es": "Desactivado",
+      "en": "Disabled"
+    },
+    "Desativar cópia": {
+      "pt-PT": "Desativar cópia",
+      "es": "Desactivar copia",
+      "en": "Disable copy"
+    },
+    "Para OneDrive, Google Drive ou outro serviço, selecione uma pasta sincronizada no Windows. O Visnexo confirma a cópia na pasta. O serviço controla o envio para a nuvem.": {
+      "pt-PT": "Para OneDrive, Google Drive ou outro serviço, selecione uma pasta sincronizada no Windows. O Visnexo confirma a cópia na pasta. O serviço controla o envio para a nuvem.",
+      "es": "Para OneDrive, Google Drive u otro servicio, elija una carpeta sincronizada en Windows. Visnexo confirma la copia en la carpeta. El servicio controla el envío a la nube.",
+      "en": "For OneDrive, Google Drive, or another service, select a synced folder in Windows. Visnexo confirms the copy to the folder. The service handles the cloud upload."
+    },
+    "Último segmento copiado para a pasta secundária.": {
+      "pt-PT": "Último segmento copiado para a pasta secundária.",
+      "es": "Último segmento copiado a la carpeta secundaria.",
+      "en": "Last segment copied to the secondary folder."
+    },
+    "A cópia secundária falhou. O vídeo principal foi mantido. Use Exportar para tentar novamente.": {
+      "pt-PT": "A cópia secundária falhou. O vídeo principal foi mantido. Use Exportar para tentar novamente.",
+      "es": "Falló la copia secundaria. Se conservó el vídeo principal. Use Exportar para volver a intentarlo.",
+      "en": "The secondary copy failed. The primary video was kept. Use Export to retry."
+    },
+    "Gravar clipe": {
+      "pt-PT": "Gravar clipe",
+      "es": "Grabar clip",
+      "en": "Record clip"
+    },
+    "Duração do clipe": {
+      "pt-PT": "Duração do clipe",
+      "es": "Duración del clip",
+      "en": "Clip length"
+    },
+    "Efeitos da imagem processada": {
+      "pt-PT": "Efeitos da imagem processada",
+      "es": "Efectos de la imagen procesada",
+      "en": "Processed image effects"
+    },
+    "A máscara de movimento e o fundo escurecido usam mudanças entre quadros. O fluxo óptico mostra direção por cor e intensidade por brilho. A nitidez realça bordas existentes. A diferença JPEG mostra o efeito da recompressão do quadro e não comprova edição.": {
+      "pt-PT": "A máscara de movimento e o fundo escurecido usam alterações entre fotogramas. O fluxo ótico apresenta a direção pela cor e a intensidade pelo brilho. A nitidez realça os contornos existentes. A diferença JPEG mostra o efeito da recompressão do fotograma e não comprova edição.",
+      "es": "La máscara de movimiento y el fondo oscurecido usan cambios entre fotogramas. El flujo óptico muestra la dirección por color y la intensidad por brillo. La nitidez realza bordes existentes. La diferencia JPEG muestra el efecto de la recompresión del fotograma y no demuestra una edición.",
+      "en": "Motion mask and motion foreground use changes between frames. Optical flow shows direction through hue and intensity through brightness. Sharpening enhances existing edges. JPEG difference shows the effect of recompressing the frame and cannot establish that it was edited."
+    },
+    "Clipes e segunda cópia": {
+      "pt-PT": "Clipes e segunda cópia",
+      "es": "Clips y segunda copia",
+      "en": "Clips and secondary copies"
+    },
+    "Escolha de 5 segundos a 10 minutos e use Gravar clipe. Em Destinos, escolha a pasta principal e, se quiser, uma pasta secundária. Cada segmento finalizado é copiado. Para usar a nuvem, escolha uma pasta sincronizada pelo serviço no Windows.": {
+      "pt-PT": "Escolha de 5 segundos a 10 minutos e use Gravar clipe. Em Destinos, escolha a pasta principal e, se quiser, uma pasta secundária. Cada segmento finalizado é copiado. Para usar a nuvem, escolha uma pasta sincronizada pelo serviço no Windows.",
+      "es": "Elija de 5 segundos a 10 minutos y use Grabar clip. En Destinos, elija la carpeta principal y, si desea, una secundaria. Cada segmento finalizado se copia. Para usar la nube, elija una carpeta sincronizada por el servicio en Windows.",
+      "en": "Select a duration from 5 seconds to 10 minutes and use Record clip. In Destinations, choose the primary folder and an optional secondary folder. Finalized segments are copied. For cloud storage, choose a folder synced by the service in Windows."
+    },
+    "Controles de PTZ físico": {
+      "pt-PT": "Controlos de PTZ físico",
+      "es": "Controles de PTZ físico",
+      "en": "Physical PTZ controls"
+    },
+    "PTZ físico indisponível neste perfil. Abra um perfil ONVIF compatível em Fonte.": {
+      "pt-PT": "PTZ físico indisponível neste perfil. Abra um perfil ONVIF compatível em Fonte.",
+      "es": "PTZ físico no disponible en este perfil. Abra un perfil ONVIF compatible en Fuente.",
+      "en": "Physical PTZ is unavailable for this profile. Open a compatible ONVIF profile in Source."
+    },
+    "Controles da imagem original": {
+      "pt-PT": "Controlos da imagem original",
+      "es": "Controles de la imagen original",
+      "en": "Original image controls"
+    },
+    "Em Original, abra Controles para gravar, capturar, mudar a fonte ou ajustar a câmera. Use a roda ou os botões para ampliar a prévia e arraste para mover o enquadramento. Quando o perfil ONVIF anuncia PTZ, o botão PTZ ao lado do zoom abre as setas e o zoom físico. Uma URL de vídeo direta não fornece controle do motor.": {
+      "pt-PT": "Em Original, abra Controlos para gravar, capturar, mudar a fonte ou ajustar a câmara. Use a roda ou os botões para ampliar a pré-visualização e arraste para mover o enquadramento. Quando o perfil ONVIF anuncia PTZ, o botão PTZ junto ao zoom abre as setas e o zoom físico. Um URL de vídeo direto não fornece controlo do motor.",
+      "es": "En Original, abra Controles para grabar, capturar, cambiar la fuente o ajustar la cámara. Use la rueda o los botones para ampliar la vista previa y arrastre para mover el encuadre. Cuando el perfil ONVIF anuncia PTZ, el botón PTZ junto al zoom abre las flechas y el zoom físico. Una URL de vídeo directa no controla el motor.",
+      "en": "In Original, open Controls to record, capture, change the source, or adjust the camera. Scroll or use the buttons to zoom the preview and drag to pan. When the ONVIF profile advertises PTZ, the PTZ button beside zoom opens the direction and optical zoom controls. A direct video URL provides no motor controls."
+    },
+    "Visão noturna simulada · verde": {
+      "pt-PT": "Visão noturna simulada · verde",
+      "es": "Visión nocturna simulada · verde",
+      "en": "Simulated night vision · green"
+    },
+    "Visão noturna simulada · ciano": {
+      "pt-PT": "Visão noturna simulada · ciano",
+      "es": "Visión nocturna simulada · cian",
+      "en": "Simulated night vision · cyan"
+    },
+    "Realce de sombras": {
+      "pt-PT": "Realce de sombras",
+      "es": "Realce de sombras",
+      "en": "Shadow lift"
+    },
+    "A versão verde simula o fósforo verde, com granulação fina e bordas escurecidas. A versão ciano usa a mesma textura e vinheta com uma paleta azulada. Compare com Original para separar detalhes captados de efeitos visuais.": {
+      "pt-PT": "A versão verde simula o fósforo verde, com grão fino e bordas escurecidas. A versão ciano usa a mesma textura e vinheta com uma paleta azulada. Compare com Original para distinguir os detalhes captados dos efeitos visuais.",
+      "es": "La versión verde simula el fósforo verde, con grano fino y bordes oscurecidos. La versión cian usa la misma textura y viñeta con una paleta azulada. Compare con Original para distinguir los detalles captados de los efectos visuales.",
+      "en": "The green version simulates green phosphor with fine grain and darkened edges. The cyan version uses the same texture and vignette with a blue-green palette. Compare with Original to distinguish recorded details from visual effects."
+    },
+    "O realce de sombras clareia áreas escuras que ainda contêm informação e preserva a cor da cena. Os três efeitos dependem da luz que a câmera captou. Eles não detectam calor nem identificam seres vivos por conta própria.": {
+      "pt-PT": "O realce de sombras aclara áreas escuras que ainda contêm informação e preserva a cor da cena. Os três efeitos dependem da luz que a câmara captou. Não detetam calor nem identificam seres vivos por si só.",
+      "es": "El realce de sombras aclara zonas oscuras que aún contienen información y conserva el color de la escena. Los tres efectos dependen de la luz que captó la cámara. No detectan el calor ni identifican seres vivos por sí solos.",
+      "en": "Shadow lift brightens dark areas that still contain detail and retains scene colors. All three effects depend on the light the camera captured. They cannot detect heat or identify living subjects on their own."
+    },
+    "Arraste para mover o painel": {
+      "pt-PT": "Arraste para mover o painel",
+      "es": "Arrastre para mover el panel",
+      "en": "Drag to move the panel"
+    },
+    "O painel de PTZ pode ser arrastado pelo título. Em tela cheia, mova o ponteiro sobre a imagem para mostrar o botão PTZ. A câmera precisa estar aberta com um perfil ONVIF compatível.": {
+      "pt-PT": "O painel de PTZ pode ser arrastado pelo título. Em ecrã inteiro, mova o ponteiro sobre a imagem para mostrar o botão PTZ. A câmara tem de estar aberta com um perfil ONVIF compatível.",
+      "es": "Arrastre el panel de PTZ por el título para moverlo. En pantalla completa, mueva el puntero sobre la imagen para mostrar el botón PTZ. La cámara debe estar abierta con un perfil ONVIF compatible.",
+      "en": "Drag the PTZ panel by its title. In full screen, move the pointer over the image to show the PTZ button. The camera must be open with a compatible ONVIF profile."
+    },
+    "Alternar entre Original e Processada": {
+      "pt-PT": "Alternar entre Original e Processada",
+      "es": "Alternar entre Original y Procesada",
+      "en": "Switch between Original and Processed"
+    },
+    "Em tela cheia, use a barra superior para alternar entre Original e Processada e escolher um filtro. No Mosaico em tela cheia, amplie um canal para ver os controles dele. A troca vale para o canal exibido.": {
+      "pt-PT": "Em ecrã inteiro, use a barra superior para alternar entre Original e Processada e escolher um filtro. No Mosaico em ecrã inteiro, amplie um canal para ver os respetivos controlos. A alteração aplica-se ao canal apresentado.",
+      "es": "En pantalla completa, use la barra superior para alternar entre Original y Procesada y elegir un filtro. En Mosaico a pantalla completa, amplíe un canal para ver sus controles. El cambio se aplica al canal mostrado.",
+      "en": "In full screen, use the top bar to switch between Original and Processed and choose a filter. In full-screen Mosaic, enlarge a channel to see its controls. Changes apply to the displayed channel."
     }
   }
 }

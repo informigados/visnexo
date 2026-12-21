@@ -10,10 +10,16 @@ struct StreamProfile {
     QString sensor;
     QString bounds;
     int width=0,height=0;
+    bool continuousPan=false,continuousZoom=false;
+    QString ptzConfiguration;
+    QString panVelocitySpace,zoomVelocitySpace;
+    bool supportsPan() const { return pan || continuousPan; }
+    bool supportsZoom() const { return zoom || continuousZoom; }
 };
 QList<StreamProfile> parseProfiles(const QByteArray& data,const QUrl& media,const QUrl& ptz);
 QList<StreamProfile> matchingProfiles(const StreamProfile& active,const QList<StreamProfile>& all);
 QString ptzBody(const StreamProfile& profile,QString command);
+StreamProfile completePtzProfile(StreamProfile profile);
 bool sendPtz(const StreamProfile& profile,QString command);
 QList<StreamProfile> discover();
 QString resolveStream(const StreamProfile& profile);

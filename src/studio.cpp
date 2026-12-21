@@ -62,6 +62,7 @@ Studio::Studio(Images* provider,int id,std::shared_ptr<EventPolicy> policy)
     modelIndex=availableDetectors().value(0,2).toInt();
     connect(&recorder,&visnexo::Recorder::status,this,&Studio::recording,Qt::QueuedConnection);
     connect(&recorder,&visnexo::Recorder::committed,this,&Studio::videoSaved,Qt::QueuedConnection);
+    connect(&recorder,&visnexo::Recorder::secondaryCopyFinished,this,&Studio::secondaryCopyFinished,Qt::QueuedConnection);
     connect(&timer, &QTimer::timeout, this, &Studio::refresh);
     timer.setInterval(16);
 }
@@ -119,7 +120,7 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
     requestedQuality=-1;
     currentSource=source;
     emit qualityChanged();
-    emit ptzChanged(source.onvif.pan,source.onvif.zoom,ptzBusy);
+    emit ptzChanged(source.onvif.supportsPan(),source.onvif.supportsZoom(),ptzBusy);
     deviceId=id;
     deviceName=name;
     emit registrationChanged(name);
@@ -285,6 +286,12 @@ void Studio::configure(int filter, int brightness, int contrast, int threshold) 
     std::lock_guard guard(lock);
     if (next.valid()) profile=next;
 }
+void Studio::selectFilter(int filter) {
+    std::lock_guard guard(lock);
+    auto next=profile;
+    next.filter=filter;
+    if(next.valid())profile=next;
+}
 void Studio::exportProfile(QUrl path) {
     emit notice(profile.save(path) ? "Perfil salvo" : "Falha ao salvar perfil");
 }
@@ -317,8 +324,9 @@ void Studio::discover() {
 void Studio::connectProfile(int index) {
     if (searching || timer.isActive() || index<0 || index>=profiles.size()) return;
     searching=true;
-    network=std::jthread([this,profile=profiles.at(index)]{
+    network=std::jthread([this,profile=profiles.at(index)]() mutable {
         auto uri=visnexo::resolveStream(profile);
+        if(!uri.isEmpty())profile=visnexo::completePtzProfile(std::move(profile));
         QMetaObject::invokeMethod(this,[this,uri,profile]{
             searching=false;
             emit connectionDone();
@@ -337,13 +345,13 @@ bool Studio::ptz(QString command) {
     if(switching || ptzBusy || !timer.isActive() || !images->current.frames || visnexo::ptzBody(p,command).isEmpty())return false;
     if (command!="stop" && (pipeline.hide || QUrl(currentSource.streamUrl).host()!=p.media.host()))return false;
     ptzBusy=true;
-    emit ptzChanged(p.pan,p.zoom,true);
+    emit ptzChanged(p.supportsPan(),p.supportsZoom(),true);
     motionCommand=std::jthread([this,p,command]{
         bool ok=visnexo::sendPtz(p,command);
         QMetaObject::invokeMethod(this,[this,ok,p]{
             ptzBusy=false;
             const auto& active=currentSource.onvif;
-            emit ptzChanged(active.pan,active.zoom,false);
+            emit ptzChanged(active.supportsPan(),active.supportsZoom(),false);
             if (!ok && active.media==p.media && active.token==p.token)
                 emit notice("A câmera não confirmou o comando PTZ.");
         });

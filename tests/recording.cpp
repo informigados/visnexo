@@ -42,3 +42,28 @@ TEST(Video, ConcurrentEventAndContinuous) {
         EXPECT_EQ(cv::mean(frame)[2]>200,channel==3);
     }
 }
+
+TEST(Video, TimedClipAndSecondaryCopy) {
+    QTemporaryDir primary,secondary;
+    ASSERT_TRUE(primary.isValid() && secondary.isValid());
+    const auto local=QUrl::fromLocalFile(primary.path());
+    const auto replica=QUrl::fromLocalFile(secondary.path());
+    {
+        Recorder recorder;
+        EXPECT_FALSE(recorder.start(local,1,{{"secondary",local}}));
+        ASSERT_TRUE(recorder.start(local,1,{{"clipSeconds",2},{"secondary",replica}}));
+        QImage frame(80,60,QImage::Format_BGR888);
+        frame.fill(Qt::green);
+        for(int i=0;i<30;++i)recorder.push(frame,{},1000+i*100,false,1);
+    }
+    QDir original(primary.path()),backup(secondary.path());
+    const auto files=original.entryList({"*.avi"},QDir::Files);
+    ASSERT_EQ(files.size(),1);
+    EXPECT_EQ(backup.entryList(QDir::Files|QDir::Hidden),files);
+    QFile first(original.filePath(files.first())),second(backup.filePath(files.first()));
+    ASSERT_TRUE(first.open(QIODevice::ReadOnly) && second.open(QIODevice::ReadOnly));
+    EXPECT_EQ(first.readAll(),second.readAll());
+    cv::VideoCapture video(first.fileName().toStdString(),cv::CAP_FFMPEG);
+    EXPECT_EQ(int(video.get(cv::CAP_PROP_FRAME_COUNT)),20);
+    EXPECT_FALSE(visnexo::copyRecording(first.fileName(),secondary.path()));
+}

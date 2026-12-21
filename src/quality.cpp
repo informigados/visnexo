@@ -53,6 +53,7 @@ bool Studio::applyQuality(visnexo::Source& source,visnexo::Reader& reader,cv::Ma
     } else {
         next.onvif=source.alternatives.at(index);
         next.streamUrl=visnexo::resolveStream(next.onvif);
+        if(!next.streamUrl.isEmpty())next.onvif=visnexo::completePtzProfile(std::move(next.onvif));
         next.width=next.onvif.width;
         next.height=next.onvif.height;
     }
@@ -69,7 +70,7 @@ void Studio::finishQuality(quint64 generation,bool ok,visnexo::Source source){
         ++aiGeneration;
         images->analyzed={};
         emit aiResult({});
-        emit ptzChanged(currentSource.onvif.pan,currentSource.onvif.zoom,ptzBusy);
+        emit ptzChanged(currentSource.onvif.supportsPan(),currentSource.onvif.supportsZoom(),ptzBusy);
     }
     emit qualityChanged();
     emit notice(ok ? "Perfil aplicado. Confira a resolução recebida." :

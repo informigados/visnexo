@@ -4,6 +4,10 @@
 #include <QStringList>
 
 struct Profile {
+    enum Effect {
+        MotionMask=11, MotionForeground, OpticalFlow, Sharpen, JpegDifference,
+        PhosphorGreen, PhosphorCyan, ShadowLift
+    };
     int filter = 0, brightness = 0, contrast = 100, threshold = 128;
     static QStringList names();
     bool valid() const;

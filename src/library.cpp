@@ -30,6 +30,19 @@ bool Studio::record(QUrl folder,QVariantMap opts) {
     std::lock_guard guard(lock);
     return running && recorder.start(folder,channel,opts);
 }
+QUrl Studio::recordingFolder(bool secondary) const {
+    return QSettings().value(secondary ? "recording/secondary":"recording/primary").toUrl();
+}
+bool Studio::saveRecordingFolder(QUrl folder,bool secondary) {
+    if(!folder.isEmpty()){
+        const QFileInfo info(folder.toLocalFile());
+        if(!folder.isLocalFile() || !folder.host().isEmpty() || !info.isDir())return false;
+        const auto other=QFileInfo(recordingFolder(!secondary).toLocalFile()).canonicalFilePath();
+        if(info.canonicalFilePath().compare(other,Qt::CaseInsensitive)==0)return false;
+    }
+    QSettings().setValue(secondary ? "recording/secondary":"recording/primary",folder);
+    return true;
+}
 void Studio::scan(QUrl folder) {
     if (scanning || !folder.isLocalFile() || !folder.host().isEmpty()) return;
     scanning=true;
@@ -55,23 +68,7 @@ void Studio::exportRecording(QUrl url,QUrl folder) {
         !folder.host().isEmpty() || !url.host().isEmpty()) {emit notice("Confira o destino ou aguarde a cópia");return;}
     exportingVideo=true;
     exporter=std::jthread([this,url,folder] {
-        QFile source(url.toLocalFile());
-        auto target=QDir(folder.toLocalFile()).filePath(QFileInfo(source).fileName());
-        QFile copy(target);
-        bool created=source.open(QIODevice::ReadOnly) && copy.open(QIODevice::WriteOnly|QIODevice::NewOnly);
-        bool ok=created;
-        QCryptographicHash hash(QCryptographicHash::Sha256);
-        while (ok && !source.atEnd()) {
-            auto bytes=source.read(1024*1024);
-            ok=!bytes.isEmpty() && copy.write(bytes)==bytes.size();
-            hash.addData(bytes);
-        }
-        ok=ok && copy.flush() && copy.size()==source.size();
-        copy.close();
-        QCryptographicHash check(QCryptographicHash::Sha256);
-        ok=ok && copy.open(QIODevice::ReadOnly) && check.addData(&copy) && check.result()==hash.result();
-        copy.close();
-        if (created && !ok) copy.remove();
+        const bool ok=visnexo::copyRecording(url.toLocalFile(),folder.toLocalFile());
         emit notice(ok ? "Cópia verificada por SHA-256" : "Falha na cópia ou destino já existente");
         QMetaObject::invokeMethod(this,[this]{exportingVideo=false;});
     });

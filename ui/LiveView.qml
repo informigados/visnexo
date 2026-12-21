@@ -8,6 +8,9 @@ Item {
     required property var state
     required property string sourcePath
     signal expand()
+    signal ptzRequested(Item button)
+    property bool ptzAvailable:false
+    property alias annotations:picture.data
     property bool clean:false
     property real zoom:1
     property bool crop:false
@@ -18,6 +21,7 @@ Item {
     readonly property real ratio:crop ? Math.max(width/frameW,height/frameH) : Math.min(width/frameW,height/frameH)
     readonly property real limitX:Math.max(0,(picture.width-width)/2)
     readonly property real limitY:Math.max(0,(picture.height-height)/2)
+    readonly property bool compactControls:width<245
     readonly property string session:state.meta && state.meta.session || ""
     onSessionChanged:reset()
     clip:true
@@ -67,21 +71,44 @@ Item {
         anchors.bottom:parent.bottom;anchors.bottomMargin:5
         width:buttons.implicitWidth+8;height:38;radius:8
         color:frame.host.surface
-        visible:!frame.clean && !!frame.state.frames && frame.width>=width && frame.height>=72 &&
-                (hover.hovered || buttons.activeFocus || frame.zoom>1 || frame.crop)
+        id:toolbar
+        visible:!!frame.state.frames && frame.width>=width && frame.height>=72 &&
+                (hover.hovered || buttons.activeFocus || (!frame.clean && (frame.zoom>1 || frame.crop || frame.ptzAvailable)))
         RowLayout {
             id:buttons
             anchors.centerIn:parent;spacing:2
-            component Tool:AppButton {theme:frame.host;compact:true;implicitWidth:34;implicitHeight:32}
+            component Tool:AppButton {theme:frame.host;compact:true;implicitWidth:frame.compactControls ? 32:34;implicitHeight:32}
             Tool {text:"Reduzir";enabled:frame.zoom>1;onClicked:frame.magnify(0.8,frame.width/2,frame.height/2)}
             Tool {text:"Aproximar";enabled:frame.zoom<8;onClicked:frame.magnify(1.25,frame.width/2,frame.height/2)}
             AppButton {
                 theme:frame.host;implicitHeight:32
+                compact:frame.compactControls
+                Layout.preferredWidth:frame.compactControls ? 32:implicitWidth
                 text:Math.round(frame.zoom*100)+"%";glyph:"Restaurar"
                 Accessible.name:qsTr("Restaurar enquadramento")
                 onClicked:frame.reset()
             }
             Tool {text:"Preencher";selected:frame.crop;onClicked:{frame.crop=!frame.crop;frame.panX=0;frame.panY=0}}
+            Tool {
+                id:ptzButton
+                objectName:frame.objectName+"Ptz"
+                text:"PTZ";visible:frame.ptzAvailable
+                Accessible.name:qsTr("Controles de PTZ físico")
+                onClicked:frame.ptzRequested(ptzButton)
+            }
         }
+    }
+    AppButton {
+        id:ptzCompact
+        anchors.right:parent.right
+        anchors.bottom:parent.bottom
+        anchors.margins:5
+        theme:frame.host
+        compact:true
+        text:"PTZ"
+        visible:frame.ptzAvailable && !!frame.state.frames && !toolbar.visible &&
+                frame.width>=width+10 && frame.height>=height+10 && (hover.hovered || activeFocus)
+        Accessible.name:qsTr("Controles de PTZ físico")
+        onClicked:frame.ptzRequested(ptzCompact)
     }
 }

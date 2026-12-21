@@ -53,12 +53,16 @@ bool writeDevice(const QVariantMap& values,bool create=false) {
 QVariantMap encodeProfile(const visnexo::StreamProfile& p){
     return {{"media",p.media.toString()},{"ptz",p.ptz.toString()},{"token",p.token},
         {"pan",p.pan},{"zoom",p.zoom},{"sensor",p.sensor},{"bounds",p.bounds},
-        {"width",p.width},{"height",p.height},{"title",p.title}};
+        {"width",p.width},{"height",p.height},{"title",p.title},
+        {"continuousPan",p.continuousPan},{"continuousZoom",p.continuousZoom},{"ptzConfiguration",p.ptzConfiguration},
+        {"panVelocitySpace",p.panVelocitySpace},{"zoomVelocitySpace",p.zoomVelocitySpace}};
 }
 visnexo::StreamProfile decodeProfile(const QVariantMap& m){
     return {QUrl(m.value("media").toString()),m.value("token").toString(),m.value("title").toString(),
         QUrl(m.value("ptz").toString()),m.value("pan").toBool(),m.value("zoom").toBool(),
-        m.value("sensor").toString(),m.value("bounds").toString(),m.value("width").toInt(),m.value("height").toInt()};
+        m.value("sensor").toString(),m.value("bounds").toString(),m.value("width").toInt(),m.value("height").toInt(),
+        m.value("continuousPan").toBool(),m.value("continuousZoom").toBool(),m.value("ptzConfiguration").toString(),
+        m.value("panVelocitySpace").toString(),m.value("zoomVelocitySpace").toString()};
 }
 QVariantList rect(visnexo::Zone z) { return {z.x,z.y,z.w,z.h}; }
 }

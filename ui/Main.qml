@@ -319,6 +319,22 @@ ApplicationWindow {
                 currentIndex: filterBox.currentIndex
                 onActivated: { filterBox.currentIndex=currentIndex; root.applyProfile() }
             }
+            Txt {
+                visible:pane.original && monitorCamera.active
+                text:"● REC"
+                color:root.danger
+                font.bold:true
+            }
+            ActionButton {
+                id:monitorToolsButton
+                objectName:"openMonitorCameraTools"
+                visible:pane.original
+                text:"Controles"
+                compact:true
+                implicitHeight:32
+                selected:monitorTools.opened
+                onClicked:monitorTools.showAt(monitorToolsButton)
+            }
             ActionButton {
                 visible:pane.ai
                 compact:pane.width<370
@@ -414,8 +430,58 @@ ApplicationWindow {
                 color:root.muted
                 text:qsTr("Analisando imagem…")
             }
+            LiveView {
+                id:originalView
+                objectName:pane.original ? "monitorOriginalLiveView":""
+                anchors.fill:parent
+                visible:pane.original
+                host:root
+                state:root.dataState
+                clean:pane.projected
+                ptzAvailable:monitorCamera.canPan || monitorCamera.canZoom
+                onPtzRequested:button=>monitorTools.showAt(button,true)
+                onExpand:{
+                    if(pane.projected)root.leavePresentation()
+                    else if(root.focusPane===1)root.openPresentation(0,1)
+                    else root.focusPane=1
+                }
+                sourcePath:pane.original && (pane.visible || pane.projected) && root.hasFrame ? "image://frames/a"+
+                           (monitorCamera.previewSide>0 ? "/q"+monitorCamera.previewSide+"/":"")+root.dataState.revision:""
+                annotations: [
+                    Item {
+                        anchors.fill:parent
+                        Repeater {
+                            model:pane.original && highlight.checked && root.hasFrame ? root.dataState.regions:[]
+                            Rectangle {
+                                required property var modelData
+                                x:modelData.x*parent.width
+                                y:modelData.y*parent.height
+                                width:modelData.w*parent.width
+                                height:modelData.h*parent.height
+                                color:"transparent"
+                                border.width:2
+                                border.color:"#ffd264"
+                            }
+                        }
+                    }
+                ]
+            }
+            CameraTools {
+                id:monitorTools
+                objectName:pane.original ? "monitorCameraTools":""
+                controlKey:"Monitor"+pane.number
+                host:root
+                tile:monitorCamera
+                recorder:library
+                gallery:root.photoGallery
+                picture:originalView
+                onOpened:monitorCamera.title=studio.aliasName()
+                onConfigureSource:wall.openSource(0)
+                onConfigureAnalysis:analysis.open()
+            }
             Image {
                 id:display
+                visible:!pane.original
                 MouseArea {
                     anchors.fill:parent
                     enabled:pane.projected || (root.hasFrame && (!pane.ai || !!root.result.id))
@@ -433,7 +499,7 @@ ApplicationWindow {
                     height:display.paintedHeight
                     clip:true
                     Repeater {
-                        model:pane.ai ? (root.result.boxes || []) : pane.original && highlight.checked && root.hasFrame ? root.dataState.regions : []
+                        model:pane.ai ? (root.result.boxes || []) : []
                         Rectangle {
                             x:modelData.x*parent.width
                             y:modelData.y*parent.height
@@ -462,12 +528,67 @@ ApplicationWindow {
                     }
                 }
                 cache: false
-                source:!pane.visible ? "" : pane.ai ? (root.result.id ? "image://frames/result/"+root.result.id : "") :
+                source:(!pane.visible && !pane.projected) || pane.original ? "" : pane.ai ? (root.result.id ? "image://frames/result/"+root.result.id : "") :
                         root.hasFrame ? "image://frames/" + (pane.original ? "a" : "b") + root.dataState.revision : ""
+            }
+            ActionButton {
+                id:projectedPtz
+                anchors.bottom:parent.bottom
+                anchors.left:parent.left
+                anchors.margins:12
+                text:"PTZ"
+                visible:pane.projected && !pane.original && root.hasFrame &&
+                        (monitorCamera.canPan || monitorCamera.canZoom)
+                onClicked:monitorTools.showAt(projectedPtz,true)
             }
         }
     }
+    Item {
+        id:monitorCamera
+        readonly property int index:0
+        readonly property var channel:studio
+        readonly property var state:root.dataState
+        readonly property bool masked:analysis.masked
+        readonly property bool filtering:analysis.filtering
+        readonly property bool ai:root.aiOn
+        property string title:studio.aliasName()
+        property string registered:studio.registeredName()
+        property var streamInfo:studio.streamOptions()
+        property bool canPan:false
+        property bool canZoom:false
+        property bool motorBusy:false
+        property bool active:false
+        property bool stalled:false
+        property int quality:0
+        readonly property int previewSide:[0,640,1280,1920,3840][quality]
+        property string recordStatus:""
+        function toggleAI(){root.aiOn=!root.aiOn}
+        Timer {
+            interval:1000
+            repeat:true
+            running:root.page===0 && monitorCamera.state.running
+            onRunningChanged:if(!running)monitorCamera.stalled=false
+            onTriggered:monitorCamera.stalled=studio.health().stalled
+        }
+        Connections {
+            target:studio
+            function onPtzChanged(pan,zoom,busy){
+                monitorCamera.canPan=pan
+                monitorCamera.canZoom=zoom
+                monitorCamera.motorBusy=busy
+            }
+            function onQualityChanged(){monitorCamera.streamInfo=studio.streamOptions()}
+            function onRegistrationChanged(name){monitorCamera.registered=name}
+            function onRecording(text,active){monitorCamera.recordStatus=text;monitorCamera.active=active}
+        }
+    }
     readonly property var filterNames: studio.filters()
+    readonly property int selectedFilter:filterBox.currentIndex
+    function selectFilter(index){
+        filterBox.currentIndex=index
+        root.applyProfile()
+    }
+    readonly property var photoGallery:gallery
     QtObject { id:filterBox; property int currentIndex:0 }
     Popup {
         id: enlarged
@@ -831,7 +952,7 @@ ApplicationWindow {
                     Txt { text:qsTr("Contraste %"); color:root.muted }
                     Parameter { id:contrast;Accessible.name:qsTr("Contraste em porcentagem"); from:10; to:300; value:100 }
                     Txt { text:qsTr("Limiar"); color:root.muted }
-                    Parameter { id:threshold;Accessible.name:qsTr("Limiar"); from:0; to:255; value:128; enabled:[6,7].includes(filterBox.currentIndex) }
+                    Parameter { id:threshold;Accessible.name:qsTr("Limiar"); from:0; to:255; value:128; enabled:[6,7,11,12].includes(filterBox.currentIndex) }
                     Item { Layout.fillWidth:true }
                     ActionButton {
                         text:"Importar"; compact:root.availableWidth<940
@@ -1198,6 +1319,22 @@ ApplicationWindow {
         HoverHandler {enabled:projection.visible;onPointChanged:if(projection.visible)exitDelay.restart()}
         onVisibleChanged:if(visible)exitDelay.restart()
         Timer {id:exitDelay;interval:2200}
+        FullscreenViewBar {
+            id:projectionFilters
+            objectName:"monitorFullscreenTools"
+            z:2
+            anchors.top:parent.top
+            anchors.left:parent.left
+            anchors.margins:14
+            visible:root.projectedPane===1 || root.projectedPane===2
+            host:root
+            filters:root.filterNames
+            effect:root.selectedFilter
+            processed:root.projectedPane===2
+            filtering:analysis.filtering
+            onVariantRequested:root.projectedPane=processed ? 1:2
+            onEffectSelected:index=>root.selectFilter(index)
+        }
         ActionButton {
             z:2; anchors.top:parent.top;anchors.right:parent.right;anchors.margins:14
             text:"Sair da tela cheia  ·  Esc";glyph:"Fechar"
@@ -1205,7 +1342,7 @@ ApplicationWindow {
             onClicked:root.leavePresentation()
         }
         Label {
-            z:2;anchors.left:parent.left;anchors.top:parent.top;anchors.margins:14
+            z:2;anchors.left:parent.left;anchors.top:projectionFilters.visible ? projectionFilters.bottom:parent.top;anchors.margins:14
             visible:!root.activeSource; text:qsTr("Último quadro");color:"white";padding:6
             background:Rectangle{radius:5;color:"#253443"}
         }

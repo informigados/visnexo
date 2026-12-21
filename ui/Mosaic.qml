@@ -9,6 +9,10 @@ ColumnLayout {
     required property var recordings
     required property var photoGallery
     required property var primaryAnalysis
+    function openSource(index){
+        const card=cards.itemAt(index)
+        if(card)card.openSource()
+    }
     function captureVisible(){
         let indices=[]
         for(let i=0;i<cards.count;i++){
@@ -140,10 +144,23 @@ ColumnLayout {
                 property string recordStatus:""
                 property var streamInfo:channel.streamOptions()
                 property int quality:0
+                property int localFilter:0
+                readonly property int selectedFilter:index===0 ? wall.host.selectedFilter:localFilter
+                function applyFilter(effect){
+                    if(index===0)wall.host.selectFilter(effect)
+                    else {
+                        channel.selectFilter(effect)
+                        localFilter=effect
+                    }
+                }
                 readonly property int previewSide:[0,640,1280,1920,3840][quality]
                 property bool canPan:false
                 property bool canZoom:false
                 property bool motorBusy:false
+                function openSource(){
+                    usb.model=channel.devices()
+                    setup.open()
+                }
                 readonly property bool masked:index ? settings.masked:wall.primaryAnalysis.masked
                 readonly property bool filtering:index ? settings.filtering:wall.primaryAnalysis.filtering
                 function toggleAI(){
@@ -176,7 +193,7 @@ ColumnLayout {
                         if(card.index){
                             card.ai=false
                             settings.restore(v)
-                            channelFilter.currentIndex=v.filter
+                            card.localFilter=v.filter
                         }
                     }
                     function onUpdateView(data){
@@ -243,6 +260,8 @@ ColumnLayout {
                             objectName:"liveView"+card.index
                             anchors.fill:parent
                             host:wall.host;state:card.state;clean:wall.clean
+                            ptzAvailable:card.canPan || card.canZoom
+                            onPtzRequested:button=>tools.showAt(button,true)
                             onExpand:wall.advance(card.index)
                             readonly property string provider:card.index ? "image://cam"+(card.index+1)+"/" : "image://frames/"
                             sourcePath:!card.visible || !wall.visible || !card.state.frames ? "" : provider+
@@ -263,10 +282,26 @@ ColumnLayout {
                         BusyIndicator { anchors.centerIn:parent; running:card.state.running && !card.state.frames && !card.stalled }
                         Rectangle {
                             visible:card.stalled || (card.state.frames>0 && !card.state.running)
-                            anchors.top:parent.top;anchors.left:parent.left;anchors.margins:5
+                            anchors.top:channelToolbar.visible ? channelToolbar.bottom:parent.top;anchors.left:parent.left;anchors.margins:5
                             color:card.stalled ? "#962b27" : "#253443"
                             width:notice.implicitWidth+16;height:24;radius:5
                             Label {id:notice;anchors.centerIn:parent;color:"white";font.pixelSize:12;text:card.stalled ? qsTr("Sem novos quadros"):qsTr("Último quadro")}
+                        }
+                        FullscreenViewBar {
+                            id:channelToolbar
+                            objectName:"mosaicFullscreenTools"+card.index
+                            anchors.top:parent.top
+                            anchors.left:parent.left
+                            anchors.margins:14
+                            visible:wall.clean && (wall.isolated===card.index || wall.capacity===1)
+                            host:wall.host
+                            channelLabel:"C"+(card.index+1)
+                            filters:wall.host.filterNames
+                            effect:card.selectedFilter
+                            processed:view.currentIndex===1 && card.filtering
+                            filtering:card.filtering
+                            onVariantRequested:view.currentIndex=processed ? 0:1
+                            onEffectSelected:index=>card.applyFilter(index)
                         }
                     }
                     RowLayout {
@@ -282,8 +317,8 @@ ColumnLayout {
                 }
                 CameraTools {
                     id:tools;host:wall.host;tile:card;recorder:wall.recordings;gallery:wall.photoGallery
-                    picture:videoPane;selector:view
-                    onConfigureSource:{usb.model=card.channel.devices();setup.open()}
+                    picture:videoPane;processed:view.currentIndex===1
+                    onConfigureSource:card.openSource()
                     onConfigureAnalysis:card.index ? settings.open():wall.primaryAnalysis.open()
                 }
                 Analysis { id:settings; controller:card.channel; enabledAI:card.ai; onToggleAI:{card.ai=!card.ai;card.channel.enableAI(card.ai)}
@@ -328,7 +363,7 @@ ColumnLayout {
                         RowLayout {
                             visible:card.index>0
                             Label { text:qsTr("Filtro visual") }
-                            Choice { id:channelFilter; model:card.channel.filters(); Layout.fillWidth:true; onActivated:card.channel.configure(currentIndex,0,100,128) }
+                            Choice { id:channelFilter; model:card.channel.filters(); Layout.fillWidth:true; currentIndex:card.localFilter; onActivated:card.applyFilter(currentIndex) }
                         }
                         Label { visible:card.index===0; text:qsTr("Ajuste o filtro visual do canal 1 no Monitor.") }
                         RowLayout {
