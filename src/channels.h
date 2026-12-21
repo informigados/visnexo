@@ -4,7 +4,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
-inline constexpr int channelCount=16;
+inline constexpr int channelCount=32;
 
 inline void installChannels(QQmlApplicationEngine& engine,Studio& primary) {
     auto languages=new Languages(&engine);

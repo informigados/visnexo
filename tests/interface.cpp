@@ -245,6 +245,14 @@ static int exerciseDataset(QQuickWindow* window, Studio& studio, QTemporaryDir& 
 static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QString& dir,const QString& path) {
     auto all=engine.rootContext()->contextProperty("channels").toList();
     if (all.size()!=channelCount) return 56;
+    const auto slowPath=QDir(dir).filePath("channel-fixture.avi");
+    cv::VideoCapture input(path.toStdString(),cv::CAP_FFMPEG);
+    cv::VideoWriter fixture(slowPath.toStdString(),cv::CAP_FFMPEG,cv::VideoWriter::fourcc('M','J','P','G'),10,{640,480});
+    if(!input.isOpened() || !fixture.isOpened())return 244;
+    cv::Mat frame;
+    while(input.read(frame))fixture.write(frame);
+    fixture.release();
+    input.release();
     auto channel=[&](int i){return qobject_cast<Studio*>(all[i].value<QObject*>());};
     window->setProperty("page",5);
     auto recorderUI=window->findChild<QObject*>("library");
@@ -254,7 +262,7 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
         auto c=channel(i);
         c->options({{"hide",true},{"mask",QVariantList{0,0,50,50}},{"motion",false}});
         c->configure(10,0,100,128);
-        c->file(QUrl::fromLocalFile(path));
+        c->file(QUrl::fromLocalFile(slowPath));
         if (i==1) {
             if(!QTest::qWaitFor([&]{return c->images->current.frames>0;},2000) ||
                !QMetaObject::invokeMethod(recorderUI,"quick",Q_ARG(QVariant,i),Q_ARG(QVariant,true)) ||
@@ -361,7 +369,8 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     if(window->property("presenting").toBool() || !card(15)->isVisible() || wall->property("primary").toInt()!=11)return 134;
     QTest::keyClick(window,Qt::Key_F11);
     QTest::qWait(80);
-    if(!window->property("presenting").toBool() || !card(15)->isVisible() || !card(1)->isVisible())return 135;
+    if(!window->property("presenting").toBool() || !card(15)->isVisible() ||
+       !card(22)->isVisible() || card(23)->isVisible() || card(1)->isVisible())return 135;
     QTest::keyClick(window,Qt::Key_Escape);
     QTest::qWait(60);
     if(window->property("presenting").toBool()) return 136;
@@ -468,6 +477,49 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     if(window->property("focusPane").toInt()!=2 || window->property("presenting").toBool())return 146;
     escape();
     if(window->property("focusPane").toInt()!=0 || window->property("selectedFilter").toInt()!=1)return 147;
+    window->setProperty("page",5);
+    wall->setProperty("solo",-1);
+    wall->setProperty("primary",0);
+    wall->setProperty("arrangement",9);
+    QTest::qWait(70);
+    auto clickMosaic=[&](const QString& name){
+        auto control=findItem(window->contentItem(),name);
+        if(!control || !control->isVisible() || !control->isEnabled())return false;
+        QTest::mouseClick(window,Qt::LeftButton,{},control->mapToScene(control->boundingRect().center()).toPoint());
+        return true;
+    };
+    QTest::keyClick(window,Qt::Key_F11);
+    QTest::qWait(120);
+    if(!wall->property("clean").toBool() || wall->property("pageCount").toInt()!=2 ||
+       !card(15)->isVisible() || !clickMosaic("mosaicNextPage"))return 234;
+    if(card(0)->isVisible() || !card(16)->isVisible() || !card(31)->isVisible())return 235;
+    auto presented=findItem(window->contentItem(),"mosaicPresentationTools16");
+    if(!presented || !presented->isVisible() || !clickMosaic("mosaicToggleTools") || presented->isVisible() ||
+       !clickMosaic("mosaicToggleTools") || !presented->isVisible())return 236;
+    QTest::keyClick(window,Qt::Key_PageUp);
+    if(wall->property("pageIndex").toInt()!=0 || !card(0)->isVisible() || card(16)->isVisible())return 237;
+    wall->setProperty("arrangement",4);
+    const auto running=wall->property("runningChannels");
+    wall->setProperty("runningChannels",QVariantMap{{"1",true},{"2",true},{"3",true},{"4",true},
+                                                   {"16",true},{"20",true},{"31",true}});
+    if(!clickMosaic("mosaicActiveOnly") || wall->property("pageCount").toInt()!=2 ||
+       card(15)->isVisible() || !card(16)->isVisible() || card(31)->isVisible())return 238;
+    QTest::keyClick(window,Qt::Key_PageDown);
+    if(!QTest::qWaitFor([&]{return card(31)->isVisible() && !card(16)->isVisible();},400)){
+        qWarning()<<"Mosaic page"<<wall->property("pageIndex")<<wall->property("pageChannels");
+        return 239;
+    }
+    auto lastTile=findItem(window->contentItem(),"liveView31");
+    if(!lastTile || !QMetaObject::invokeMethod(wall,"advance",Q_ARG(QVariant,31)) ||
+       wall->property("isolated").toInt()!=31)return 240;
+    QTest::keyClick(window,Qt::Key_Escape);
+    if(!wall->property("clean").toBool() || !card(31)->isVisible() || wall->property("pageIndex").toInt()!=1)return 241;
+    wall->setProperty("runningChannels",QVariantMap{{"0",true}});
+    if(wall->property("pageIndex").toInt()!=0 || !card(0)->isVisible() || card(31)->isVisible())return 242;
+    if(!clickMosaic("mosaicActiveOnly"))return 243;
+    wall->setProperty("runningChannels",running);
+    QTest::keyClick(window,Qt::Key_Escape);
+    QTest::qWait(80);
     auto library=window->findChild<QObject*>("library");
     library->setProperty("folder",QUrl::fromLocalFile(dir));
     window->setProperty("page",6);
@@ -535,7 +587,14 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     if(QProcess::execute(QCoreApplication::applicationFilePath(),{"--verify-profile",dir,id})!=0) return 99;
     QSqlQuery query(database());
     if(!query.exec("SELECT payload FROM devices") || !query.next() || query.value(0).toByteArray().contains("negative.avi")) return 96;
-    if(!query.exec("UPDATE devices SET payload=x'0011'") || channel(3)->openDevice(id)) return 97;
+    auto corrupted=query.value(0).toByteArray();
+    if(corrupted.isEmpty())return 96;
+    corrupted[corrupted.size()-1]=char(corrupted.back()^1);
+    query.finish();
+    query.prepare("UPDATE devices SET payload=? WHERE id=?");
+    query.addBindValue(corrupted);
+    query.addBindValue(id);
+    if(!query.exec() || query.numRowsAffected()!=1 || channel(3)->openDevice(id)) return 97;
     if(!targetChannel->forgetDevice(id) || !targetChannel->savedDevices().isEmpty()) return 98;
     return 0;
 }
@@ -545,7 +604,7 @@ int main(int argc, char** argv) {
 
     app.setOrganizationName("INformigados");
     app.setApplicationName(QUuid::createUuid().toString(QUuid::Id128));
-    app.setApplicationVersion("1.2.0");
+    app.setApplicationVersion("1.3.0");
     const int startupArgument=app.arguments().indexOf("--startup-language");
     const QString startupLanguage=startupArgument<0 ? QString{}:app.arguments().value(startupArgument+1);
     if(startupArgument>=0){

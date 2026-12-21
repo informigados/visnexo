@@ -12,6 +12,7 @@ Item {
     property bool ptzAvailable:false
     property alias annotations:picture.data
     property bool clean:false
+    property bool showTools:true
     property real zoom:1
     property bool crop:false
     property real panX:0
@@ -72,7 +73,7 @@ Item {
         width:buttons.implicitWidth+8;height:38;radius:8
         color:frame.host.surface
         id:toolbar
-        visible:!!frame.state.frames && frame.width>=width && frame.height>=72 &&
+        visible:frame.showTools && !!frame.state.frames && frame.width>=width && frame.height>=72 &&
                 (hover.hovered || buttons.activeFocus || (!frame.clean && (frame.zoom>1 || frame.crop || frame.ptzAvailable)))
         RowLayout {
             id:buttons
@@ -106,7 +107,7 @@ Item {
         theme:frame.host
         compact:true
         text:"PTZ"
-        visible:frame.ptzAvailable && !!frame.state.frames && !toolbar.visible &&
+        visible:frame.showTools && frame.ptzAvailable && !!frame.state.frames && !toolbar.visible &&
                 frame.width>=width+10 && frame.height>=height+10 && (hover.hovered || activeFocus)
         Accessible.name:qsTr("Controles de PTZ físico")
         onClicked:frame.ptzRequested(ptzCompact)

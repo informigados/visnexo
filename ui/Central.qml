@@ -62,7 +62,9 @@ Dialog {
         spacing:8
         RowLayout {
             Txt { Layout.fillWidth:true; font.bold:true
-                text:"CPU  "+(hub.stats.cpu>=0 ? hub.stats.cpu.toFixed(1)+"%" : "—")+"     RAM  "+Math.round(hub.stats.memoryMiB||0)+qsTr(" MiB     Pico  ")+Math.round(hub.stats.peakMiB||0)+" MiB" }
+                text:"CPU  "+(hub.stats.cpu>=0 ? hub.stats.cpu.toFixed(1)+"%" : "—")+"     RAM  "+
+                     (hub.stats.memoryMiB>=0 ? Math.round(hub.stats.memoryMiB)+" MiB":"—")+qsTr("     Pico  ")+
+                     (hub.stats.peakMiB>=0 ? Math.round(hub.stats.peakMiB)+" MiB":"—") }
             Choice {
                 objectName:"channelGroup"
                 Accessible.name:qsTr("Grupo de canais")

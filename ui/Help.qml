@@ -10,7 +10,7 @@ ColumnLayout {
     readonly property var topics:[
         {page:0,name:"Monitor",title:qsTr("Monitor"),sections:[
             {heading:qsTr("Primeira imagem"),
-             body:qsTr("Escolha uma câmera USB ou outro dispositivo de vídeo reconhecido pelo Windows e clique em Iniciar. Para câmeras IP ligadas por cabo Ethernet, com ou sem PoE, ou por Wi-Fi, abra Rede local e escolha um perfil ONVIF autorizado. O computador e a câmera devem estar acessíveis na rede local. Abrir vídeo reproduz um arquivo local. O Monitor usa o canal C1 do Mosaico.")},
+             body:qsTr("Escolha uma câmera USB ou outro dispositivo de vídeo reconhecido pelo sistema e clique em Iniciar. Para câmeras IP ligadas por cabo Ethernet, com ou sem PoE, ou por Wi-Fi, abra Rede local e escolha um perfil ONVIF autorizado. O computador e a câmera devem estar acessíveis na rede local. Abrir vídeo reproduz um arquivo local. O Monitor usa o canal C1 do Mosaico.")},
             {heading:qsTr("Imagem e movimento"),
              body:qsTr("Compare Original e Processada. Experimente um filtro e ajuste brilho, contraste e limiar. Salvar par exporta as duas imagens. Se houver muitos alertas, reduza a sensibilidade ou limite a região de interesse.")},
             {heading:qsTr("IA e privacidade"),
@@ -26,7 +26,7 @@ ColumnLayout {
         ]},
         {page:5,name:"Mosaico",title:qsTr("Mosaico"),sections:[
             {heading:qsTr("Organizar câmeras"),
-             body:qsTr("Escolha uma grade de até 16 canais e o primeiro canal. Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, buscar câmeras ONVIF, abrir um arquivo ou informar uma URL RTSP, HTTP ou HTTPS. Para uma URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmeras, salve fontes e ajustes e acompanhe CPU, memória e perdas de quadros.")},
+             body:qsTr("Escolha o tamanho da grade e o primeiro canal. O Mosaico organiza até 32 canais, com até 16 por página. Use as setas, Page Up ou Page Down para navegar. Somente canais ativos reúne as fontes em execução e preenche a grade em ordem. Em tela cheia, o botão Controles alterna os comandos sobre as imagens. Clique duas vezes para isolar um canal e pressione Esc para voltar à grade.")+" "+qsTr("Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, buscar câmeras ONVIF, abrir um arquivo ou informar uma URL RTSP, HTTP ou HTTPS. Para uma URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmeras, salve fontes e ajustes e acompanhe CPU, memória e perdas de quadros.")},
             {heading:qsTr("Controles da câmera"),
              body:qsTr("Abra a mira para tirar uma foto, gravar ou iniciar um clipe de 15 s. A prévia SD, HD ou UHD altera apenas a exibição. A resolução da fonte afeta a análise e a gravação. O PTZ depende de suporte ONVIF e fica bloqueado com a máscara ativa.")},
             {heading:qsTr("Tela cheia"),
@@ -82,7 +82,7 @@ ColumnLayout {
         ]},
         {page:7,name:"Sobre",title:qsTr("Sobre"),sections:[
             {heading:qsTr("Idioma e aparência"),
-             body:qsTr("Altere o idioma na barra superior ou em Mais → Sobre. A escolha fica salva na conta do Windows. O botão de sol ou lua alterna entre os temas claro e escuro.")},
+             body:qsTr("Altere o idioma na barra superior ou em Mais → Sobre. A escolha fica salva na sua conta de usu?rio. O botão de sol ou lua alterna entre os temas claro e escuro.")},
             {heading:qsTr("Navegação e atalhos"),
              body:qsTr("Pressione F1 em uma página para ler a ajuda correspondente. Pesquise uma palavra, escolha um tópico e use Abrir página para ir até ele. Tab e Shift+Tab percorrem os controles. Sobre mostra a versão e os atalhos de visualização.")}
         ]}

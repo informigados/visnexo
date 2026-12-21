@@ -1,5 +1,6 @@
 #include "capture.h"
 #include <QFileInfo>
+#include <QFile>
 #include <QCryptographicHash>
 #include <chrono>
 #include <thread>
@@ -48,8 +49,26 @@ QStringList cameras(QStringList* ids) {
         }
     }
     if (SUCCEEDED(hr)) CoUninitialize();
-#else
-    names = QDir("/dev").entryList({"video[0-9]*"}, QDir::System);
+#elif defined(Q_OS_MACOS)
+    extern QStringList appleCameras(QStringList*);
+    return appleCameras(ids);
+#elif defined(Q_OS_LINUX)
+    const QDir devices("/dev");
+    const QDir stable("/dev/v4l/by-id");
+    const auto aliases=stable.entryInfoList(QDir::System | QDir::Files);
+    for(const auto& entry:devices.entryInfoList({"video[0-9]*"},QDir::System)){
+        const auto base=entry.fileName();
+        QFile label("/sys/class/video4linux/"+base+"/name");
+        const auto description=label.open(QIODevice::ReadOnly) ? QString::fromUtf8(label.read(512)).trimmed():QString{};
+        names.append(base+(description.isEmpty() ? QString{} : " · "+description));
+        if(ids){
+            const auto alias=std::find_if(aliases.cbegin(),aliases.cend(),[&](const auto& link){
+                return link.canonicalFilePath()==entry.absoluteFilePath();
+            });
+            ids->append(alias==aliases.cend() ? QString{}:QString::fromLatin1(
+                QCryptographicHash::hash(alias->fileName().toUtf8(),QCryptographicHash::Sha256).toHex()));
+        }
+    }
 #endif
     return names;
 }
@@ -70,8 +89,13 @@ Reader openDevice(const Source& s, double& rate) {
         } else if (!s.expectedName.isEmpty() && cameras().value(index)!=s.expectedName) return {};
 #ifdef _WIN32
         if (!stream->open(index, cv::CAP_DSHOW)) return {};
+#elif defined(Q_OS_MACOS)
+        if (!stream->open(index, cv::CAP_AVFOUNDATION)) return {};
+#elif defined(Q_OS_LINUX)
+        const auto name=cameras().value(index).section(' ',0,0);
+        if(name.isEmpty() || !stream->open(("/dev/"+name).toStdString(),cv::CAP_V4L2))return {};
 #else
-        if (!stream->open(index, cv::CAP_V4L2)) return {};
+        if (!stream->open(index, cv::CAP_ANY)) return {};
 #endif
         if (s.width && s.height) {
             stream->set(cv::CAP_PROP_FRAME_WIDTH, s.width);

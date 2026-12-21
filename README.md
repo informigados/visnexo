@@ -3,7 +3,7 @@
   <img src="images/app/visnexo-light.svg" alt="Visnexo" width="306" height="80">
 </picture>
 
-Local video monitoring, motion review, and image capture for Windows.
+Local video monitoring, motion review, and image capture. Windows downloads and Linux/macOS source builds.
 
 [![Release](https://img.shields.io/github/v/release/informigados/visnexo?logo=github)](https://github.com/informigados/visnexo/releases)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#-install-on-windows)
@@ -12,15 +12,15 @@ Local video monitoring, motion review, and image capture for Windows.
 
 ## 📥 Install on Windows
 
-Open the [1.2.0 release](https://github.com/informigados/visnexo/releases/tag/v1.2.0) and download `Visnexo-1.2.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
+Open the [1.3.0 release](https://github.com/informigados/visnexo/releases/tag/v1.3.0) and download `Visnexo-1.3.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
 
-For portable use, extract `Visnexo-1.2.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
+For portable use, extract `Visnexo-1.3.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
 
 ## 🖥️ What you can do
 
 | Section | Tools |
 | --- | --- |
-| Monitoring | Open a Windows video device, an authorized IP camera over Ethernet or Wi-Fi, or a local video file. Arrange up to 16 channels in Mosaic and switch between grid, enlarged, and full-screen views. |
+| Monitoring | Open a local video device, an authorized IP camera over Ethernet or Wi-Fi, or a local video file. Mosaic supports 32 channels with up to 16 per page, an active-channel filter, and a full-screen grid with hideable camera controls. It remembers the layout and viewing preferences. |
 | Media | Record video in segments, capture PNG images, organize albums, and restore or permanently delete items in Trash. |
 | Activity | Review movement events and session history, save observations, and export records. Event logging can be paused or limited per channel. |
 | More | Open About and search the built-in Help guide. Press F1 for help with the current page. |
@@ -44,9 +44,11 @@ Light and dark themes are available. The application starts in Brazilian Portugu
 
 ## 🔒 Where your data stays
 
-Application records are stored under the current Windows profile. Video recordings and exports go to folders you choose. The included YOLOX-S detector runs locally through ONNX Runtime. The categories available depend on the loaded model. Review automated suggestions before using them as observations.
+Application records are stored under the current operating-system profile. Video recordings and exports go to folders you choose. The included YOLOX-S detector runs locally through ONNX Runtime. The categories available depend on the loaded model. Review automated suggestions before using them as observations.
 
 ## 🔧 Run from source
+
+### Windows x64
 
 Use Windows x64, Visual Studio 2026 with **Desktop development with C++**, CMake 4.2 or newer, and Git. Run the following from the repository root in PowerShell.
 
@@ -57,11 +59,37 @@ Use Windows x64, Visual Studio 2026 with **Desktop development with C++**, CMake
 
 The executable is generated at `out/build/Release/Visnexo.exe`. For the Windows installer, install Inno Setup 6 and run `.\scripts\package.ps1` after the build.
 
+### Linux and macOS
+
+Install a C++20 compiler, CMake 3.25 or newer, Ninja, Qt 6.8 or newer (Base, Declarative and SVG), OpenCV 4.6 or newer with FFmpeg video I/O, GoogleTest, and OpenSSL 3. On Ubuntu 24.04, install `libopencv-dev libgtest-dev libssl-dev` alongside Qt. On Apple Silicon, Homebrew provides `opencv`, `googletest`, and `openssl@3`.
+
+```sh
+bash scripts/setup-native.sh
+cmake -S . -B out/native -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build out/native
+ctest --test-dir out/native --output-on-failure
+```
+
+If CMake cannot find Qt or OpenSSL, pass their installation directories with `-DCMAKE_PREFIX_PATH` and `-DOPENSSL_ROOT_DIR`. The setup script supplies the verified ONNX Runtime CPU SDK and YOLOX-S model for Linux x64 and Apple Silicon. For another architecture, supply its compatible ONNX Runtime 1.22 SDK with `-DONNXRUNTIME_ROOT` and put the model at `models/yolox_s.onnx` before configuring.
+
+Run `out/native/Visnexo` on Linux or `open out/native/Visnexo.app` on macOS. These are source builds that use the system's installed dependencies. macOS requests camera access when you open the camera. On Linux, persistent USB presets require a stable device entry under `/dev/v4l/by-id`.
+
+### Microsoft Store packaging
+
+After building the Windows distribution, use the package identity and publisher provided in Microsoft Partner Center. Install the Windows SDK with MakeAppx, then run the following:
+
+```powershell
+.\scripts\package-store.ps1 -IdentityName '<Package identity name>' -Publisher '<Publisher distinguished name>'
+```
+
+The script produces a validated, unsigned MSIX for the desktop app. It uses the `runFullTrust` capability to keep existing desktop camera, local network, and user-selected recording folder workflows. Submit the package and the public privacy notice through Partner Center using the reserved identity. The Store handles signing for approved MSIX submissions. For local installation of an MSIX outside the Store, sign it with a trusted certificate that matches the package publisher.
+
 ## 📚 Project resources
 
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Release notes](CHANGELOG.md)
+- [Privacy notice](PRIVACY.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## 👥 Authors

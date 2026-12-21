@@ -11,21 +11,27 @@
 #include <QQuickStyle>
 #ifdef Q_OS_WIN
 #include <windows.h>
+#include <appmodel.h>
 #include <shobjidl.h>
 #endif
 
 int main(int argc, char** argv) {
 #ifdef Q_OS_WIN
     // Keep the taskbar group aligned with both shortcuts in installer/windows.iss.
-    if (FAILED(SetCurrentProcessExplicitAppUserModelID(L"INformigados.Visnexo")))
+    UINT32 packageNameSize=0;
+    if (GetCurrentPackageFullName(&packageNameSize,nullptr)==APPMODEL_ERROR_NO_PACKAGE &&
+        FAILED(SetCurrentProcessExplicitAppUserModelID(L"INformigados.Visnexo")))
         qWarning("Windows could not set the Visnexo taskbar identity.");
+    const auto preferredPlatform=qgetenv("QT_QPA_PLATFORM");
+    if (!preferredPlatform.isEmpty())
+        qputenv("QT_QPA_PLATFORM",preferredPlatform+";windows");
 #endif
     qputenv("OPENCV_LOG_LEVEL","SILENT");
     qputenv("OPENCV_FFMPEG_LOGLEVEL","-8");
     QGuiApplication app(argc,argv);
     app.setOrganizationName("INformigados");
     app.setApplicationName("Visnexo");
-    app.setApplicationVersion("1.2.0");
+    app.setApplicationVersion("1.3.0");
     app.setWindowIcon(QIcon(":/images/app/app.png"));
     QQuickStyle::setStyle("Basic");
     const auto dir=storageRoot();

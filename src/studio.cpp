@@ -7,6 +7,10 @@
 #include <QThread>
 #include <QSaveFile>
 #include <QSettings>
+#ifdef Q_OS_MACOS
+#include <QCoreApplication>
+#include <QPermissions>
+#endif
 #include <QUuid>
 #include <opencv2/imgproc.hpp>
 
@@ -86,6 +90,20 @@ void Studio::stop() { worker.request_stop(); }
 
 void Studio::camera(int index, int mode, QString name) {
     if (index < 0 || name.isEmpty()) return;
+#ifdef Q_OS_MACOS
+    const auto permission=QCoreApplication::instance()->checkPermission(QCameraPermission{});
+    if(permission==Qt::PermissionStatus::Undetermined){
+        QCoreApplication::instance()->requestPermission(QCameraPermission{},this,[this,index,mode,name](const QPermission& result){
+            if(result.status()==Qt::PermissionStatus::Granted)camera(index,mode,name);
+            else emit notice("Permita o acesso à câmera nas configurações do sistema.");
+        });
+        return;
+    }
+    if(permission==Qt::PermissionStatus::Denied){
+        emit notice("Permita o acesso à câmera nas configurações do sistema.");
+        return;
+    }
+#endif
     visnexo::Source s{{}, index};
     QStringList ids;
     if (visnexo::cameras(&ids).value(index)!=name) { emit notice("Atualize a lista de câmeras"); return; }

@@ -1,6 +1,6 @@
 #include "detector.h"
 #include <onnxruntime_cxx_api.h>
-#ifdef _WIN32
+#ifdef VISNEXO_DIRECTML
 #include <dml_provider_factory.h>
 #endif
 #include <opencv2/imgproc.hpp>
@@ -135,7 +135,7 @@ struct Detector::Model {
         options.SetIntraOpNumThreads(4);
         options.SetInterOpNumThreads(1);
         options.AddConfigEntry("session.intra_op.allow_spinning","0");
-#ifdef _WIN32
+#ifdef VISNEXO_DIRECTML
         if (gpu) {
             options.SetExecutionMode(ExecutionMode::ORT_SEQUENTIAL);
             options.DisableMemPattern();
@@ -145,8 +145,13 @@ struct Detector::Model {
             Ort::ThrowOnError(api->SessionOptionsAppendExecutionProvider_DML(options,0));
         }
 #endif
-        std::filesystem::path file(path.toStdWString());
+#ifdef _WIN32
+        const auto file=path.toStdWString();
         session=Ort::Session(env,file.c_str(),options);
+#else
+        const auto file=path.toUtf8();
+        session=Ort::Session(env,file.constData(),options);
+#endif
         Ort::AllocatorWithDefaultOptions allocator;
         input=session.GetInputNameAllocated(0,allocator).get();
         output=session.GetOutputNameAllocated(0,allocator).get();

@@ -12,8 +12,18 @@ constexpr ModelInfo models[]={
     {"YOLO26s","yolo26s.onnx","c72bc5ad4e7f7c87666a051d0f01fc02d084688c1ca78e825031827a0590efb1"},
     {"YOLOX-S","yolox_s.onnx","c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"}
 };
+QString modelPath(int index) {
+    const auto dir=QCoreApplication::applicationDirPath();
+    const auto adjacent=dir+"/models/"+models[index].filename;
+#ifdef Q_OS_MACOS
+    const auto bundled=dir+"/../Resources/models/"+models[index].filename;
+    if(QFile::exists(bundled))return bundled;
+#endif
+    if(QFile::exists(adjacent))return adjacent;
+    return storageRoot()+"/models/"+models[index].filename;
+}
 QString verifiedModel(int index) {
-    const auto path=QCoreApplication::applicationDirPath()+"/models/"+models[index].filename;
+    const auto path=modelPath(index);
     QFile file(path);
     QCryptographicHash digest(QCryptographicHash::Sha256);
     if (!file.open(QIODevice::ReadOnly) || !digest.addData(&file) || digest.result().toHex()!=models[index].hash)
@@ -26,7 +36,7 @@ QStringList Studio::modelLabels(bool other) const { return visnexo::Detector::cl
 QVariantList Studio::availableDetectors() const {
     QVariantList available;
     for(int i=0;i<int(std::size(models));++i){
-        if(QFile::exists(QCoreApplication::applicationDirPath()+"/models/"+models[i].filename))
+        if(QFile::exists(modelPath(i)))
             available.append(i);
     }
     return available;
@@ -70,7 +80,11 @@ void Studio::analyze() {
 void Studio::inferenceLoop(std::stop_token stop) {
     std::unique_ptr<visnexo::Detector> detector;
     int loadedModel=-1;
+#ifdef VISNEXO_DIRECTML
     bool gpu=!qEnvironmentVariableIsSet("VISNEXO_CPU_ONLY");
+#else
+    bool gpu=false;
+#endif
     while (!stop.stop_requested()) {
         Pair frame;
         int generation;

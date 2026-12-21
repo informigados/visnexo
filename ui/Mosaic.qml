@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
+import QtCore
 
 ColumnLayout {
     id:wall
@@ -25,7 +26,7 @@ ColumnLayout {
     objectName:"mosaicWall"
     property int displayIndex:-1
     readonly property bool clean:host.presenting
-    readonly property int isolated:clean && displayIndex>=0 ? displayIndex:solo
+    readonly property int isolated:clean ? displayIndex:solo
     readonly property var layouts:[
         {title:"4  ·  Grade 2 × 2",cols:2,rows:2},
         {title:"2  ·  Lado a lado",cols:2,rows:1},
@@ -44,6 +45,42 @@ ColumnLayout {
     property int arrangement:0
     property int primary:0
     property int secondary:1
+    property bool activeOnly:false
+    property bool presentationTools:true
+    Settings {
+        category:"Mosaic"
+        property alias arrangement:wall.arrangement
+        property alias primary:wall.primary
+        property alias secondary:wall.secondary
+        property alias activeOnly:wall.activeOnly
+        property alias presentationTools:wall.presentationTools
+    }
+    property int pageIndex:0
+    property var runningChannels:({})
+    readonly property var orderedChannels:{
+        const ordered=channels.map((channel,index)=>(index+primary)%channels.length)
+        if(arrangement===1 && secondary!==primary){
+            ordered.splice(ordered.indexOf(secondary),1)
+            ordered.splice(1,0,secondary)
+        }
+        return activeOnly ? ordered.filter(index=>runningChannels[index]):ordered
+    }
+    readonly property int pageCount:Math.max(1,Math.ceil(orderedChannels.length/capacity))
+    readonly property var pageChannels:orderedChannels.slice(pageIndex*capacity,(pageIndex+1)*capacity)
+    onPageCountChanged:pageIndex=Math.min(pageIndex,pageCount-1)
+    onArrangementChanged:pageIndex=0
+    onActiveOnlyChanged:pageIndex=0
+    onPrimaryChanged:pageIndex=0
+    onSecondaryChanged:pageIndex=0
+    function setRunning(index,running){
+        if(!!runningChannels[index]===running)return
+        const next=Object.assign({},runningChannels)
+        if(running) next[index]=true
+        else delete next[index]
+        runningChannels=next
+    }
+    Shortcut { sequence:"PgUp"; enabled:wall.visible && wall.isolated<0 && wall.pageIndex>0; onActivated:--wall.pageIndex }
+    Shortcut { sequence:"PgDown"; enabled:wall.visible && wall.isolated<0 && wall.pageIndex+1<wall.pageCount; onActivated:++wall.pageIndex }
     function chooseFirst(n){
         if(n===secondary) secondary=primary
         primary=n
@@ -59,7 +96,6 @@ ColumnLayout {
             if(isolated<0 && capacity>1){
                 pickedInPresentation=true
                 displayIndex=n
-                hideExit.restart()
             }else host.leavePresentation()
         }else if(solo===n)host.present(n)
         else solo=n
@@ -72,13 +108,8 @@ ColumnLayout {
         const gap=clean ? 2:8
         const hidden=Qt.rect(0,0,0,0)
         if(isolated>=0) return n===isolated ? Qt.rect(0,0,w,h):hidden
-        const rank=(n-primary+channels.length)%channels.length
-        if(arrangement===1){
-            const half=(w-gap)/2
-            if(n!==primary && n!==secondary)return hidden
-            return Qt.rect(n===primary ? 0:half+gap,0,half,h)
-        }
-        if(rank>=capacity)return hidden
+        const rank=pageChannels.indexOf(n)
+        if(rank<0)return hidden
         if(arrangement===2){
             const side=Math.max(246,Math.round(w*0.31))
             const small=(h-2*gap)/3
@@ -120,7 +151,7 @@ ColumnLayout {
             onActivated:wall.chooseSecond(currentIndex)
         }
         Btn {text:"Voltar ao mosaico"; glyph:"Mosaico";visible:wall.solo>=0;onClicked:wall.solo=-1}
-        Btn {text:"Tela cheia";compact:true;onClicked:wall.host.present(-1)}
+        Btn {text:"Tela cheia";compact:true;onClicked:wall.host.present(wall.solo)}
         Btn { compact:wall.width<880; text:"Central de câmeras"; glyph:"Monitor"; onClicked:hub.open() }
         Btn {text:"Capturar visíveis";glyph:"Capturas";compact:wall.width<1150;enabled:!wall.photoGallery.saving;onClicked:wall.captureVisible()}
         Btn { text:"Gravações";compact:wall.width<1000; onClicked:host.page=6 }
@@ -128,6 +159,13 @@ ColumnLayout {
     Item {
         id:grid
         Layout.fillHeight:true; Layout.fillWidth:true
+        Rectangle { anchors.fill:parent; color:wall.clean ? "black":wall.host.bg }
+        Label {
+            anchors.centerIn:parent
+            visible:wall.activeOnly && wall.isolated<0 && wall.orderedChannels.length===0
+            text:qsTr("Nenhum canal ativo")
+            color:wall.clean ? "#e1e9ef":wall.host.muted
+        }
         Repeater {
             id:cards
             model:channels.length
@@ -168,6 +206,10 @@ ColumnLayout {
                     else {ai=!ai;channel.enableAI(ai)}
                 }
                 onVisibleChanged:if(!visible && tools.opened)tools.close()
+                Connections {
+                    target:wall
+                    function onPresentationToolsChanged(){if(wall.clean && !wall.presentationTools && tools.opened)tools.close()}
+                }
                 property var profiles:[]
                 objectName:"mosaicCard"+index
                 property string registered:channel.registeredName()
@@ -200,6 +242,7 @@ ColumnLayout {
                         if(card.index && wall.host.page===1 && card.state.eventCount!==data.eventCount) wall.host.reloadEvents()
                         if(card.index && wall.host.page===3 && !data.running) wall.host.sessionRows=studio.history()
                         if(data.frames!==card.state.frames) card.stalled=false
+                        wall.setRunning(card.index,!!data.running)
                         card.state=data
                     }
                     function onRecording(text,active){card.active=active;card.recordStatus=text}
@@ -260,6 +303,7 @@ ColumnLayout {
                             objectName:"liveView"+card.index
                             anchors.fill:parent
                             host:wall.host;state:card.state;clean:wall.clean
+                            showTools:!wall.clean || wall.presentationTools
                             ptzAvailable:card.canPan || card.canZoom
                             onPtzRequested:button=>tools.showAt(button,true)
                             onExpand:wall.advance(card.index)
@@ -276,7 +320,16 @@ ColumnLayout {
                             visible:wall.clean && wall.isolated<0 && !!card.state.frames
                             anchors.left:parent.left;anchors.bottom:parent.bottom
                             padding:5;color:"white";background:Rectangle {color:"#99000000"}
-                            text:"C"+(card.index+1)
+                            text:"C"+(card.index+1)+(card.active ? "  ● REC":"")
+                        }
+                        Btn {
+                            id:presentationButton
+                            objectName:"mosaicPresentationTools"+card.index
+                            anchors.top:parent.top;anchors.right:parent.right;anchors.margins:5
+                            visible:wall.clean && wall.presentationTools && card.width>=80 && card.height>=52
+                            text:"Controles"; compact:true; implicitWidth:32; implicitHeight:32
+                            selected:tools.opened
+                            onClicked:tools.showAt(presentationButton)
                         }
                         Btn { compact:card.small; visible:!wall.clean && !card.state.frames && !card.state.running; anchors.centerIn:parent; text:"Escolher fonte"; glyph:"Abrir vídeo"; onClicked:{usb.model=card.channel.devices(); setup.open()} }
                         BusyIndicator { anchors.centerIn:parent; running:card.state.running && !card.state.frames && !card.stalled }
@@ -293,7 +346,7 @@ ColumnLayout {
                             anchors.top:parent.top
                             anchors.left:parent.left
                             anchors.margins:14
-                            visible:wall.clean && (wall.isolated===card.index || wall.capacity===1)
+                            visible:wall.clean && wall.presentationTools && (wall.isolated===card.index || wall.capacity===1)
                             host:wall.host
                             channelLabel:"C"+(card.index+1)
                             filters:wall.host.filterNames
@@ -318,6 +371,10 @@ ColumnLayout {
                 CameraTools {
                     id:tools;host:wall.host;tile:card;recorder:wall.recordings;gallery:wall.photoGallery
                     picture:videoPane;processed:view.currentIndex===1
+                    visualFilters:card.filtering ? wall.host.filterNames:[]
+                    visualFilter:card.selectedFilter
+                    onVariantRequested:view.currentIndex=processed ? 0:1
+                    onEffectSelected:index=>card.applyFilter(index)
                     onConfigureSource:card.openSource()
                     onConfigureAnalysis:card.index ? settings.open():wall.primaryAnalysis.open()
                 }
@@ -375,16 +432,72 @@ ColumnLayout {
                 }
             }
         }
-        HoverHandler {id:pointer;enabled:wall.clean;onPointChanged:if(wall.clean)hideExit.restart()}
-        Timer {id:hideExit;interval:2200}
+        RowLayout {
+            anchors.bottom:parent.bottom;anchors.right:parent.right;anchors.margins:8
+            visible:wall.clean && wall.isolated>=0
+            Btn {
+                text:wall.presentationTools ? "Ocultar controles":"Mostrar controles";glyph:"Controles";compact:true
+                onClicked:wall.presentationTools=!wall.presentationTools
+            }
+            Btn {
+                text:wall.pickedInPresentation ? "Voltar à grade  ·  Esc":"Sair da tela cheia  ·  Esc";glyph:"Fechar";compact:true
+                onClicked:wall.host.leavePresentation()
+            }
+        }
+    }
+    RowLayout {
+        Layout.fillWidth:true
+        Layout.leftMargin:wall.clean ? 8:0
+        Layout.rightMargin:wall.clean ? 8:0
+        Layout.bottomMargin:wall.clean ? 5:0
+        visible:wall.isolated<0
+        Choice {
+            visible:wall.clean && wall.isolated<0
+            implicitWidth:174
+            model:wall.layouts.map(layout=>layout.title)
+            currentIndex:wall.arrangement
+            Accessible.name:qsTr("Disposição das câmeras")
+            onActivated:wall.arrangement=currentIndex
+        }
         Btn {
-            anchors.top:parent.top;anchors.right:parent.right;anchors.margins:14
-            visible:wall.clean && (hideExit.running || hovered)
+            objectName:"mosaicActiveOnly"
+            visible:wall.isolated<0
+            text:"Somente canais ativos";glyph:"Olho";compact:wall.width<740
+            selected:wall.activeOnly;checkable:true;checked:wall.activeOnly
+            onClicked:wall.activeOnly=checked
+        }
+        Item {Layout.fillWidth:true}
+        Btn {
+            objectName:"mosaicPreviousPage"
+            visible:wall.isolated<0 && wall.pageCount>1
+            text:"Página anterior";glyph:"Anterior";compact:true
+            enabled:wall.pageIndex>0;onClicked:--wall.pageIndex
+        }
+        Label {
+            visible:wall.isolated<0 && wall.pageCount>1
+            text:qsTr("Página %1 de %2").arg(wall.pageIndex+1).arg(wall.pageCount)
+            color:wall.host.ink
+            Accessible.name:text
+        }
+        Btn {
+            objectName:"mosaicNextPage"
+            visible:wall.isolated<0 && wall.pageCount>1
+            text:"Próxima página";glyph:"Próxima";compact:true
+            enabled:wall.pageIndex+1<wall.pageCount;onClicked:++wall.pageIndex
+        }
+        Item {Layout.fillWidth:true;visible:wall.clean}
+        Btn {
+            objectName:"mosaicToggleTools"
+            visible:wall.clean;compact:wall.width<930
+            text:wall.presentationTools ? "Ocultar controles":"Mostrar controles";glyph:"Controles"
+            onClicked:wall.presentationTools=!wall.presentationTools
+        }
+        Btn {
+            visible:wall.clean;compact:wall.width<930
             text:wall.pickedInPresentation ? "Voltar à grade  ·  Esc":"Sair da tela cheia  ·  Esc";glyph:"Fechar"
             onClicked:wall.host.leavePresentation()
         }
     }
-    onCleanChanged:if(clean)hideExit.restart()
     Label {
         visible:!wall.clean
         Layout.fillWidth:true;elide:Text.ElideRight;color:wall.host.muted;font.pixelSize:12

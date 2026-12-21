@@ -103,10 +103,10 @@
       "es": "Primera imagen",
       "en": "First image"
     },
-    "Escolha uma câmera USB ou outro dispositivo de vídeo reconhecido pelo Windows e clique em Iniciar. Para câmeras IP ligadas por cabo Ethernet, com ou sem PoE, ou por Wi-Fi, abra Rede local e escolha um perfil ONVIF autorizado. O computador e a câmera devem estar acessíveis na rede local. Abrir vídeo reproduz um arquivo local. O Monitor usa o canal C1 do Mosaico.": {
-      "pt-PT": "Escolha uma câmara USB ou outro dispositivo de vídeo reconhecido pelo Windows e clique em Iniciar. Para câmaras IP ligadas por cabo Ethernet, com ou sem PoE, ou por Wi-Fi, abra Rede local e escolha um perfil ONVIF autorizado. O computador e a câmara devem estar acessíveis na rede local. Abrir vídeo reproduz um ficheiro local. O Monitor usa o canal C1 do Mosaico.",
-      "es": "Elija una cámara USB u otro dispositivo de vídeo reconocido por Windows y pulse Iniciar. Para cámaras IP conectadas por cable Ethernet, con o sin PoE, o por Wi-Fi, abra Red local y elija un perfil ONVIF autorizado. El ordenador y la cámara deben ser accesibles en la red local. Abrir vídeo reproduce un archivo local. Monitor usa el canal C1 de Mosaico.",
-      "en": "Select a USB camera or another video device recognized by Windows and click Start. For IP cameras connected over Ethernet, with or without PoE, or Wi-Fi, open Local network and choose an authorized ONVIF profile. The computer and camera must be reachable on the local network. Open video plays a local file. Monitor uses Mosaic channel C1."
+    "Escolha uma câmera USB ou outro dispositivo de vídeo reconhecido pelo sistema e clique em Iniciar. Para câmeras IP ligadas por cabo Ethernet, com ou sem PoE, ou por Wi-Fi, abra Rede local e escolha um perfil ONVIF autorizado. O computador e a câmera devem estar acessíveis na rede local. Abrir vídeo reproduz um arquivo local. O Monitor usa o canal C1 do Mosaico.": {
+      "pt-PT": "Escolha uma câmara USB ou outro dispositivo de vídeo reconhecido pelo sistema e clique em Iniciar. Para câmaras IP ligadas por cabo Ethernet, com ou sem PoE, ou por Wi-Fi, abra Rede local e escolha um perfil ONVIF autorizado. O computador e a câmara devem estar acessíveis na rede local. Abrir vídeo reproduz um ficheiro local. O Monitor usa o canal C1 do Mosaico.",
+      "es": "Elija una cámara USB u otro dispositivo de vídeo reconocido por el sistema y pulse Iniciar. Para cámaras IP conectadas por cable Ethernet, con o sin PoE, o por Wi-Fi, abra Red local y elija un perfil ONVIF autorizado. El ordenador y la cámara deben ser accesibles en la red local. Abrir vídeo reproduce un archivo local. Monitor usa el canal C1 de Mosaico.",
+      "en": "Select a USB camera or another video device recognized by your system and click Start. For IP cameras connected over Ethernet, with or without PoE, or Wi-Fi, open Local network and choose an authorized ONVIF profile. The computer and camera must be reachable on the local network. Open video plays a local file. Monitor uses Mosaic channel C1."
     },
     "Compare Original e Processada. Experimente um filtro e ajuste brilho, contraste e limiar. Salvar par exporta as duas imagens. Se houver muitos alertas, reduza a sensibilidade ou limite a região de interesse.": {
       "pt-PT": "Compare Original e Processada. Experimente um filtro e ajuste o brilho, o contraste e o limiar. Guardar par exporta as duas imagens. Se houver muitos alertas, reduza a sensibilidade ou limite a região de interesse.",
@@ -128,10 +128,45 @@
       "es": "Organizar cámaras",
       "en": "Arrange cameras"
     },
-    "Escolha uma grade de até 16 canais e o primeiro canal. Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, buscar câmeras ONVIF, abrir um arquivo ou informar uma URL RTSP, HTTP ou HTTPS. Para uma URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmeras, salve fontes e ajustes e acompanhe CPU, memória e perdas de quadros.": {
-      "pt-PT": "Escolha uma grelha de até 16 canais e o primeiro canal. Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, procurar câmaras ONVIF, abrir um ficheiro ou introduzir um URL RTSP, HTTP ou HTTPS. Para um URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmaras, guarde fontes e definições e acompanhe CPU, memória e perdas de fotogramas.",
-      "es": "Elija una cuadrícula de hasta 16 canales y el canal inicial. En cada recuadro, abra Fuente para seleccionar un dispositivo de vídeo, buscar cámaras ONVIF, abrir un archivo o introducir una URL RTSP, HTTP o HTTPS. Para una URL manual, use la IP privada del dispositivo o grabador, sin credenciales, parámetros ni fragmento. En Central de cámaras, guarde fuentes y ajustes y revise CPU, memoria y pérdidas de fotogramas.",
-      "en": "Choose a grid of up to 16 channels and a starting channel. In each tile, open Source to select a video device, discover ONVIF cameras, open a file, or enter an RTSP, HTTP, or HTTPS URL. For a manual URL, use the private IP of the device or recorder, without credentials, query parameters, or a fragment. In Camera center, save sources and settings and check CPU, memory, and frame loss."
+    "Escolha o tamanho da grade e o primeiro canal. O Mosaico organiza até 32 canais, com até 16 por página. Use as setas, Page Up ou Page Down para navegar. Somente canais ativos reúne as fontes em execução e preenche a grade em ordem. Em tela cheia, o botão Controles alterna os comandos sobre as imagens. Clique duas vezes para isolar um canal e pressione Esc para voltar à grade.": {
+      "pt-PT": "Escolha o tamanho da grelha e o primeiro canal. O Mosaico organiza até 32 canais, com um máximo de 16 por página. Use as setas, Page Up ou Page Down para navegar. Apenas canais ativos reúne as fontes em execução e preenche a grelha por ordem. Em ecrã inteiro, o botão Controlos alterna os comandos sobre as imagens. Faça duplo clique para isolar um canal e prima Esc para voltar à grelha.",
+      "es": "Elija el tamaño de la cuadrícula y el canal inicial. El Mosaico organiza hasta 32 canales, con un máximo de 16 por página. Use las flechas, Re Pág o Av Pág para navegar. Solo canales activos reúne las fuentes en ejecución y rellena la cuadrícula en orden. En pantalla completa, el botón Controles alterna los comandos sobre las imágenes. Haga doble clic para aislar un canal y pulse Esc para volver a la cuadrícula.",
+      "en": "Choose the grid size and starting channel. Mosaic organizes up to 32 channels, with up to 16 per page. Use the arrow buttons, Page Up, or Page Down to navigate. Active channels only groups running sources and fills the grid in order. In full screen, the Controls button toggles commands over each feed. Double-click to isolate a channel and press Esc to return to the grid."
+    },
+    "Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, buscar câmeras ONVIF, abrir um arquivo ou informar uma URL RTSP, HTTP ou HTTPS. Para uma URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmeras, salve fontes e ajustes e acompanhe CPU, memória e perdas de quadros.": {
+      "pt-PT": "Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, procurar câmaras ONVIF, abrir um ficheiro ou introduzir um URL RTSP, HTTP ou HTTPS. Para um URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmaras, guarde fontes e definições e acompanhe CPU, memória e perdas de fotogramas.",
+      "es": "En cada recuadro, abra Fuente para seleccionar un dispositivo de vídeo, buscar cámaras ONVIF, abrir un archivo o introducir una URL RTSP, HTTP o HTTPS. Para una URL manual, use la IP privada del dispositivo o grabador, sin credenciales, parámetros ni fragmento. En Central de cámaras, guarde fuentes y ajustes y revise CPU, memoria y pérdidas de fotogramas.",
+      "en": "In each tile, open Source to select a video device, discover ONVIF cameras, open a file, or enter an RTSP, HTTP, or HTTPS URL. For a manual URL, use the private IP of the device or recorder, without credentials, query parameters, or a fragment. In Camera center, save sources and settings and check CPU, memory, and frame loss."
+    },
+    "Permita o acesso à câmera nas configurações do sistema.": {
+      "pt-PT": "Permita o acesso à câmara nas definições do sistema.",
+      "es": "Permita el acceso a la cámara en la configuración del sistema.",
+      "en": "Allow camera access in system settings."
+    },
+    "Somente canais ativos": {
+      "pt-PT": "Apenas canais ativos",
+      "es": "Solo canales activos",
+      "en": "Active channels only"
+    },
+    "Nenhum canal ativo": {
+      "pt-PT": "Nenhum canal ativo",
+      "es": "Ningún canal activo",
+      "en": "No active channels"
+    },
+    "Página %1 de %2": {
+      "pt-PT": "Página %1 de %2",
+      "es": "Página %1 de %2",
+      "en": "Page %1 of %2"
+    },
+    "Ocultar controles": {
+      "pt-PT": "Ocultar controlos",
+      "es": "Ocultar controles",
+      "en": "Hide controls"
+    },
+    "Mostrar controles": {
+      "pt-PT": "Mostrar controlos",
+      "es": "Mostrar controles",
+      "en": "Show controls"
     },
     "Controles da câmera": {
       "pt-PT": "Controlos da câmara",
@@ -323,10 +358,10 @@
       "es": "Idioma y apariencia",
       "en": "Language and appearance"
     },
-    "Altere o idioma na barra superior ou em Mais → Sobre. A escolha fica salva na conta do Windows. O botão de sol ou lua alterna entre os temas claro e escuro.": {
-      "pt-PT": "Altere o idioma na barra superior ou em Mais → Sobre. A escolha fica guardada na conta do Windows. O botão de sol ou lua alterna entre os temas claro e escuro.",
-      "es": "Cambie el idioma en la barra superior o en Más → Acerca de. La elección se guarda en su cuenta de Windows. El botón de sol o luna alterna entre los temas claro y oscuro.",
-      "en": "Change the language in the top bar or under More → About. Your choice is saved in your Windows account. The sun or moon button switches between light and dark themes."
+    "Altere o idioma na barra superior ou em Mais → Sobre. A escolha fica salva na sua conta de usu?rio. O botão de sol ou lua alterna entre os temas claro e escuro.": {
+      "pt-PT": "Altere o idioma na barra superior ou em Mais → Sobre. A escolha fica guardada na sua conta de utilizador. O botão de sol ou lua alterna entre os temas claro e escuro.",
+      "es": "Cambie el idioma en la barra superior o en Más → Acerca de. La elección se guarda en su cuenta de usuario. El botón de sol o luna alterna entre los temas claro y oscuro.",
+      "en": "Change the language in the top bar or under More → About. Your choice is saved in your user account. The sun or moon button switches between light and dark themes."
     },
     "Navegação e atalhos": {
       "pt-PT": "Navegação e atalhos",
@@ -1613,10 +1648,10 @@
       "es": "Error al eliminar.",
       "en": "Could not remove entry."
     },
-    " MiB     Pico  ": {
-      "pt-PT": " MiB     Pico  ",
-      "es": " MiB     Pico  ",
-      "en": " MiB     Peak  "
+    "     Pico  ": {
+      "pt-PT": "     Pico  ",
+      "es": "     Pico  ",
+      "en": "     Peak  "
     },
     "Grupo de canais": {
       "pt-PT": "Grupo de canais",

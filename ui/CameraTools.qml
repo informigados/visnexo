@@ -10,11 +10,15 @@ Popup {
     required property var gallery
     required property var picture
     property bool processed:false
+    property var visualFilters:[]
+    property int visualFilter:0
     property bool ptzOnly:false
     property string controlKey:String(tile.index)
     property point ptzPosition:Qt.point(-1,-1)
     signal configureSource()
     signal configureAnalysis()
+    signal variantRequested()
+    signal effectSelected(int index)
     parent:Overlay.overlay
     width:Math.min(438,host.width-28)
     height:Math.min(host.height-20,body.implicitHeight+2*padding)
@@ -128,6 +132,23 @@ Popup {
                     if(choice!==tools.info.index && !tools.tile.channel.switchQuality(choice))
                         tools.host.alert("Aguarde o canal ficar disponível para trocar a resolução.","warning")
                 }
+            }
+        }
+        RowLayout {
+            visible:tools.visualFilters.length>0
+            Btn {
+                text:tools.processed ? "Processada":"Original"
+                glyph:"Olho"
+                Accessible.description:qsTr("Alternar entre Original e Processada")
+                onClicked:tools.variantRequested()
+            }
+            Choice {
+                Layout.fillWidth:true
+                model:tools.visualFilters
+                currentIndex:tools.visualFilter
+                enabled:tools.processed
+                Accessible.name:qsTr("Filtro visual")
+                onActivated:tools.effectSelected(currentIndex)
             }
         }
         RowLayout {

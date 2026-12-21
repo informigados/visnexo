@@ -5,31 +5,30 @@
 #include <QDateTime>
 #include <QThread>
 #include <QSaveFile>
+#include <QFile>
 #include <QUuid>
+#ifdef Q_OS_WIN
 #include <windows.h>
-#include <wincrypt.h>
 #include <psapi.h>
+#else
+#include <sys/resource.h>
+#ifdef Q_OS_MACOS
+#include <mach/mach.h>
+#else
+#include <unistd.h>
+#endif
+#endif
 
 QSqlDatabase database();
+QByteArray protectDeviceCatalog(QByteArray bytes,bool encrypt);
 namespace {
-QByteArray protect(QByteArray bytes,bool encrypt) {
-    if (bytes.isEmpty() || bytes.size()>(encrypt ? 32768 : 65536)) return {};
-    DATA_BLOB in{DWORD(bytes.size()),reinterpret_cast<BYTE*>(bytes.data())},out{};
-    BOOL ok=encrypt ? CryptProtectData(&in,L"Visnexo",nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&out)
-                    : CryptUnprotectData(&in,nullptr,nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&out);
-    if (!ok) return {};
-    QByteArray value(reinterpret_cast<char*>(out.pbData),out.cbData);
-    SecureZeroMemory(out.pbData,out.cbData);
-    LocalFree(out.pbData);
-    return value;
-}
 QSqlQuery catalog() {
     QSqlQuery q(database());
     q.exec("CREATE TABLE IF NOT EXISTS devices(id TEXT PRIMARY KEY, payload BLOB NOT NULL)");
     return q;
 }
 QVariantMap decode(const QSqlQuery& q) {
-    auto map=QJsonDocument::fromJson(protect(q.value(1).toByteArray(),false)).toVariant().toMap();
+    auto map=QJsonDocument::fromJson(protectDeviceCatalog(q.value(1).toByteArray(),false)).toVariant().toMap();
     if (map["id"]!=q.value(0) || map["version"].toInt()!=1) return {};
     return map;
 }
@@ -41,7 +40,7 @@ QVariantMap readDevice(const QString& id) {
     return decode(q);
 }
 bool writeDevice(const QVariantMap& values,bool create=false) {
-    auto blob=protect(QJsonDocument::fromVariant(values).toJson(QJsonDocument::Compact),true);
+    auto blob=protectDeviceCatalog(QJsonDocument::fromVariant(values).toJson(QJsonDocument::Compact),true);
     if (blob.isEmpty()) return false;
     auto q=catalog();
     q.prepare(create ? "INSERT INTO devices(payload,id) VALUES(?,?)" :
@@ -197,6 +196,7 @@ QVariantMap Studio::health() {
     return data;
 }
 QVariantMap Studio::resources() {
+#ifdef Q_OS_WIN
     PROCESS_MEMORY_COUNTERS mem{};
     GetProcessMemoryInfo(GetCurrentProcess(),&mem,sizeof(mem));
     FILETIME created,exit,kernel,user;
@@ -212,6 +212,42 @@ QVariantMap Studio::resources() {
         sample.start();
     }
     return {{"cpu",percent},{"memoryMiB",mem.WorkingSetSize/1048576.},{"peakMiB",mem.PeakWorkingSetSize/1048576.}};
+#else
+    static QElapsedTimer sample;
+    static qint64 previous=0;
+    static double percent=-1;
+    struct rusage usage{};
+    double memory=-1,peak=-1;
+    if(getrusage(RUSAGE_SELF,&usage)==0){
+        auto micros=[](const timeval& time){return qint64(time.tv_sec)*1000000+time.tv_usec;};
+        const auto total=micros(usage.ru_utime)+micros(usage.ru_stime);
+        if(!sample.isValid() || sample.elapsed()>=500){
+            if(sample.isValid())percent=(total-previous)/10./sample.elapsed()/std::max(1,QThread::idealThreadCount());
+            previous=total;
+            sample.start();
+        }
+#ifdef Q_OS_MACOS
+        peak=usage.ru_maxrss/1048576.;
+#else
+        peak=usage.ru_maxrss/1024.;
+#endif
+    }
+#ifdef Q_OS_MACOS
+    mach_task_basic_info_data_t info{};
+    mach_msg_type_number_t count=MACH_TASK_BASIC_INFO_COUNT;
+    if(task_info(mach_task_self(),MACH_TASK_BASIC_INFO,reinterpret_cast<task_info_t>(&info),&count)==KERN_SUCCESS)
+        memory=info.resident_size/1048576.;
+#elif defined(Q_OS_LINUX)
+    QFile statm("/proc/self/statm");
+    if(statm.open(QIODevice::ReadOnly)){
+        bool ok=false;
+        const auto pages=statm.read(128).split(' ').value(1).toLongLong(&ok);
+        const auto pageSize=sysconf(_SC_PAGESIZE);
+        if(ok && pageSize>0)memory=double(pages)*pageSize/1048576.;
+    }
+#endif
+    return {{"cpu",percent},{"memoryMiB",memory},{"peakMiB",peak}};
+#endif
 }
 bool Studio::report(QUrl url,QVariantList channels) {
     if (!url.isLocalFile() || !url.host().isEmpty() || !url.toLocalFile().endsWith(".json",Qt::CaseInsensitive)) return false;

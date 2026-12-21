@@ -1,5 +1,13 @@
 # Release notes
 
+## 1.3.0
+
+- Added 32-channel Mosaic with up to 16 channels per page, active-channel filtering, and optional camera controls on the full-screen grid.
+- Mosaic remembers its layout, starting channels, active-channel filter, and full-screen control preference.
+- Added a Windows Qt platform fallback for launches from environments that request another platform. Packaging checks that the Windows plugin is present.
+- Added Linux and macOS source builds with ONNX Runtime CPU, platform camera access, protected camera catalogs, and native CI.
+- Added a Microsoft Store MSIX packaging script and the application privacy notice.
+
 ## 1.2.0
 
 - Unified digital zoom, drag, fill, reset, and physical PTZ controls across Original, Processed, and AI, including full screen.
