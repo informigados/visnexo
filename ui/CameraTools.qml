@@ -183,6 +183,13 @@ Popup {
             Motor {text:qsTr("Zoom físico −");glyph:"Reduzir";command:"out"}
             Motor {text:qsTr("Zoom físico +");glyph:"Aproximar";command:"in"}
         }
+        CheckField {
+            visible:tools.tile.canPan
+            enabled:!tools.tile.motorBusy
+            text:qsTr("Inverter esquerda e direita")
+            checked:tools.tile.channel.ptzPanInverted
+            onToggled:tools.tile.channel.ptzPanInverted=checked
+        }
         }
     }
 }

@@ -10,8 +10,11 @@ Rectangle {
     required property bool processed
     required property bool filtering
     property string channelLabel:""
+    property bool aiAvailable:false
+    property bool aiSelected:false
     signal variantRequested()
     signal effectSelected(int index)
+    signal aiRequested()
     implicitWidth:controls.implicitWidth+16
     height:controls.implicitHeight+12
     color:host.surface
@@ -38,8 +41,18 @@ Rectangle {
             selected:bar.processed
             implicitHeight:34
             enabled:bar.filtering
-            Accessible.description:qsTr("Alternar entre Original e Processada")
+            Accessible.description:bar.aiSelected ? qsTr("Alternar o fundo da vista de IA") : qsTr("Alternar entre Original e Processada")
             onClicked:bar.variantRequested()
+        }
+        AppButton {
+            theme:bar.host
+            visible:bar.aiAvailable
+            text:qsTr("IA local")
+            glyph:"IA"
+            compact:true
+            selected:bar.aiSelected
+            implicitHeight:34
+            onClicked:bar.aiRequested()
         }
         Choice {
             objectName:bar.objectName+"Filter"

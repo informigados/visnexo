@@ -59,7 +59,10 @@ TEST(Capture, ManualPTZ) {
     ASSERT_EQ(rows.size(),1);
     auto profile=rows.first();
     EXPECT_TRUE(profile.title.contains("UHD"));
-    EXPECT_TRUE(ptzBody(profile,"left").contains("x=\"-0.05\""));
+    EXPECT_TRUE(ptzBody(profile,"left").contains("x=\"0.05\""));
+    EXPECT_TRUE(ptzBody(profile,"right").contains("x=\"-0.05\""));
+    EXPECT_TRUE(ptzBody(profile,"left",true).contains("x=\"-0.05\""));
+    EXPECT_EQ(ptzBody(profile,"up",true),ptzBody(profile,"up"));
     EXPECT_TRUE(ptzBody(profile,"stop").contains("a&amp;b"));
     EXPECT_TRUE(ptzBody(profile,"out").isEmpty());
     EXPECT_TRUE(ptzBody(profile,"unknown").isEmpty());

@@ -1,8 +1,8 @@
 #include <windows.h>
 1 ICON "@CMAKE_CURRENT_SOURCE_DIR@/images/app/Visnexo.ico"
 1 VERSIONINFO
-FILEVERSION 1,1,0,0
-PRODUCTVERSION 1,1,0,0
+FILEVERSION 1,2,0,0
+PRODUCTVERSION 1,2,0,0
 FILETYPE VFT_APP
 BEGIN
  BLOCK "StringFileInfo"
@@ -11,9 +11,9 @@ BEGIN
   BEGIN
    VALUE "CompanyName", "INformigados"
    VALUE "FileDescription", "Visnexo"
-   VALUE "FileVersion", "1.1.0"
+   VALUE "FileVersion", "1.2.0"
    VALUE "ProductName", "Visnexo"
-   VALUE "ProductVersion", "1.1.0"
+   VALUE "ProductVersion", "1.2.0"
    VALUE "LegalCopyright", "Copyright (c) 2026 INformigados"
    VALUE "Comments", "Author: INformigados | https://informigados.com.br/"
   END

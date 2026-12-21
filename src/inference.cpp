@@ -61,7 +61,7 @@ void Studio::analyze() {
         job=pipeline;
         jobModel=modelIndex;
         requested=images->current;
-        requested.processed={};
+        if(!job.filters || requested.processed.size()!=requested.original.size())requested.processed={};
         requested.regions.clear();
     }
     workAvailable.notify_one();
@@ -131,7 +131,9 @@ void Studio::inferenceLoop(std::stop_token stop) {
             ++analyses;
             inferenceMs=result.ms;
             emit aiResult({{"detector",result.metadata.value("detector")},{"backend",gpu ? "DirectML" : "CPU"},{"id",++aiResultId},{"boxes",result.regions},
-                           {"ms",result.ms},{"frame",result.frames}});
+                           {"ms",result.ms},{"frame",result.frames},
+                           {"width",result.original.width()},{"height",result.original.height()},
+                           {"session",result.metadata.value("session")},{"processed",!result.processed.isNull()}});
             analyze();
         });
     }

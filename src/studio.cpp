@@ -27,7 +27,8 @@ QImage Images::requestImage(const QString& id, QSize* size, const QSize&) {
         if (size) *size=preview.size();
         return preview;
     }
-    auto img = id.startsWith("result/") ? analyzed.original : id.startsWith("a") ? current.original : current.processed;
+    auto img = id.startsWith("result-processed/") ? analyzed.processed :
+        id.startsWith("result/") ? analyzed.original : id.startsWith("a") ? current.original : current.processed;
     if (id.startsWith("a/q") || id.startsWith("b/q")) {
         const int side=id.section('/',1,1).mid(1).toInt();
         if ((side==640 || side==1280 || side==1920 || side==3840) && std::max(img.width(),img.height())>side)
@@ -342,12 +343,13 @@ void Studio::connectProfile(int index) {
 
 bool Studio::ptz(QString command) {
     const auto p=currentSource.onvif;
-    if(switching || ptzBusy || !timer.isActive() || !images->current.frames || visnexo::ptzBody(p,command).isEmpty())return false;
+    const bool inverted=ptzPanInverted();
+    if(switching || ptzBusy || !timer.isActive() || !images->current.frames || visnexo::ptzBody(p,command,inverted).isEmpty())return false;
     if (command!="stop" && (pipeline.hide || QUrl(currentSource.streamUrl).host()!=p.media.host()))return false;
     ptzBusy=true;
     emit ptzChanged(p.supportsPan(),p.supportsZoom(),true);
-    motionCommand=std::jthread([this,p,command]{
-        bool ok=visnexo::sendPtz(p,command);
+    motionCommand=std::jthread([this,p,command,inverted]{
+        bool ok=visnexo::sendPtz(p,command,inverted);
         QMetaObject::invokeMethod(this,[this,ok,p]{
             ptzBusy=false;
             const auto& active=currentSource.onvif;
@@ -357,6 +359,16 @@ bool Studio::ptz(QString command) {
         });
     });
     return true;
+}
+
+bool Studio::ptzPanInverted() const {
+    return QSettings().value(QString("ptz/%1/invertPan").arg(channel),false).toBool();
+}
+
+void Studio::setPtzPanInverted(bool inverted) {
+    if(inverted==ptzPanInverted())return;
+    QSettings().setValue(QString("ptz/%1/invertPan").arg(channel),inverted);
+    emit ptzPanInvertedChanged();
 }
 
 void Studio::setMotionMode(int value) {

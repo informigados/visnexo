@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.2.0
+
+- Unified digital zoom, drag, fill, reset, and physical PTZ controls across Original, Processed, and AI, including full screen.
+- Added a processed background for AI. The displayed effect and detection boxes use the same captured frame.
+- Corrected the default left and right PTZ directions for the tested camera and added a per-channel horizontal inversion setting.
+
 ## 1.1.0
 
 - Added the Original/Processed toggle and effect selection in full screen, including for an isolated Mosaic channel.

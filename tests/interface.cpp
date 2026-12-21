@@ -6,6 +6,7 @@ QSqlDatabase database();
 #include "../benchmarks/load.h"
 #include <opencv2/imgproc.hpp>
 #include <QGuiApplication>
+#include <QWheelEvent>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -163,6 +164,25 @@ static int exerciseDataset(QQuickWindow* window, Studio& studio, QTemporaryDir& 
     window->setProperty("aiOn",true);
     if (!inferred.wait(6000) || inferred.last().first().toMap()["frame"].toInt()!=50) return 47;
     if (studio.freeze(-1)["frame"].toInt()!=50) return 48;
+    const auto result=inferred.last().first().toMap();
+    if(!result["processed"].toBool() || result["width"].toInt()!=640 || result["height"].toInt()!=480) return 229;
+    window->setProperty("aiProcessed",true);
+    if(!QMetaObject::invokeMethod(window,"openPresentation",Q_ARG(QVariant,0),Q_ARG(QVariant,3))) return 230;
+    QTest::qWait(180);
+    auto aiView=findItem(window->contentItem(),"monitorAiLiveView");
+    if(!aiView || !aiView->isVisible() ||
+       !aiView->property("sourcePath").toString().startsWith("image://frames/result-processed/")) return 231;
+    const auto center=aiView->mapToScene(aiView->boundingRect().center()).toPoint();
+    QWheelEvent wheel(center,window->mapToGlobal(center),{},QPoint(0,480),Qt::NoButton,Qt::NoModifier,Qt::NoScrollPhase,false);
+    QCoreApplication::sendEvent(window,&wheel);
+    QTest::qWait(80);
+    if(aiView->property("zoom").toDouble()<=1.0) return 232;
+    QTest::mousePress(window,Qt::LeftButton,{},center);
+    QTest::mouseMove(window,center+QPoint(65,40),80);
+    QTest::mouseRelease(window,Qt::LeftButton,{},center+QPoint(65,40));
+    if(aiView->property("panX").toDouble()<=10) return 233;
+    QTest::keyClick(window,Qt::Key_Escape);
+    window->setProperty("aiProcessed",false);
     if (qEnvironmentVariableIsSet("VISNEXO_AI_TEST")) {
         auto img=QImage(qEnvironmentVariable("VISNEXO_AI_TEST")).convertToFormat(QImage::Format_BGR888);
         if (img.isNull()) return 51;
@@ -419,6 +439,17 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     if(window->property("focusPane").toInt()!=2)return 144;
     doubleClick(monitor);
     if(window->property("projectedPane").toInt()!=2 || monitor->width()<window->width()-1)return 145;
+    auto processedView=findItem(window->contentItem(),"monitorProcessedLiveView");
+    if(!processedView || !processedView->isVisible())return 226;
+    const auto center=processedView->mapToScene(processedView->boundingRect().center()).toPoint();
+    QWheelEvent wheel(center,window->mapToGlobal(center),{},QPoint(0,480),Qt::NoButton,Qt::NoModifier,Qt::NoScrollPhase,false);
+    QCoreApplication::sendEvent(window,&wheel);
+    QTest::qWait(80);
+    if(processedView->property("zoom").toDouble()<=1.0)return 227;
+    QTest::mousePress(window,Qt::LeftButton,{},center);
+    QTest::mouseMove(window,center+QPoint(65,40),80);
+    QTest::mouseRelease(window,Qt::LeftButton,{},center+QPoint(65,40));
+    if(processedView->property("panX").toDouble()<=10)return 228;
     auto effects=findItem(window->contentItem(),"monitorFullscreenTools");
     auto picker=findItem(window->contentItem(),"monitorFullscreenToolsFilter");
     if(!effects || !picker || !picker->isVisible())return 222;
@@ -514,7 +545,7 @@ int main(int argc, char** argv) {
 
     app.setOrganizationName("INformigados");
     app.setApplicationName(QUuid::createUuid().toString(QUuid::Id128));
-    app.setApplicationVersion("1.1.0");
+    app.setApplicationVersion("1.2.0");
     const int startupArgument=app.arguments().indexOf("--startup-language");
     const QString startupLanguage=startupArgument<0 ? QString{}:app.arguments().value(startupArgument+1);
     if(startupArgument>=0){

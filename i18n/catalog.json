@@ -3817,6 +3817,21 @@
       "pt-PT": "Em ecrã inteiro, use a barra superior para alternar entre Original e Processada e escolher um filtro. No Mosaico em ecrã inteiro, amplie um canal para ver os respetivos controlos. A alteração aplica-se ao canal apresentado.",
       "es": "En pantalla completa, use la barra superior para alternar entre Original y Procesada y elegir un filtro. En Mosaico a pantalla completa, amplíe un canal para ver sus controles. El cambio se aplica al canal mostrado.",
       "en": "In full screen, use the top bar to switch between Original and Processed and choose a filter. In full-screen Mosaic, enlarge a channel to see its controls. Changes apply to the displayed channel."
+    },
+    "Inverter esquerda e direita": {
+      "pt-PT": "Inverter esquerda e direita",
+      "es": "Invertir izquierda y derecha",
+      "en": "Invert left and right"
+    },
+    "Alternar o fundo da vista de IA": {
+      "pt-PT": "Alternar o fundo da vista de IA",
+      "es": "Cambiar el fondo de la vista de IA",
+      "en": "Switch the AI view background"
+    },
+    "Original, Processada e IA usam a roda para ampliar, o arraste para mover a imagem e os botões para preencher ou restaurar. Em IA, alterne o fundo para ver o efeito no mesmo quadro que gerou as marcações. Em PTZ, use Inverter esquerda e direita se a instalação da câmera exigir. A opção fica salva por canal.": {
+      "pt-PT": "Original, Processada e IA usam a roda para ampliar, o arrasto para mover a imagem e os botões para preencher ou restaurar. Em IA, alterne o fundo para ver o efeito no mesmo fotograma que gerou as marcações. Em PTZ, use Inverter esquerda e direita se a instalação da câmara o exigir. A opção fica guardada por canal.",
+      "es": "En Original, Procesada e IA, use la rueda para ampliar, arrastre para mover la imagen y use los botones para rellenar o restaurar. En IA, cambie el fondo para ver el efecto en el mismo fotograma que generó las marcas. En PTZ, use Invertir izquierda y derecha si la instalación de la cámara lo requiere. La opción se guarda por canal.",
+      "en": "In Original, Processed, and AI, scroll to zoom, drag to pan, and use the controls to fill or reset the view. In AI, switch the background to see the effect on the same frame used for the detections. In PTZ, use Invert left and right if the camera installation calls for it. The preference is saved per channel."
     }
   }
 }

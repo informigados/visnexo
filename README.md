@@ -12,9 +12,9 @@ Local video monitoring, motion review, and image capture for Windows.
 
 ## 📥 Install on Windows
 
-Open the [1.1.0 release](https://github.com/informigados/visnexo/releases/tag/v1.1.0) and download `Visnexo-1.1.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
+Open the [1.2.0 release](https://github.com/informigados/visnexo/releases/tag/v1.2.0) and download `Visnexo-1.2.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
 
-For portable use, extract `Visnexo-1.1.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
+For portable use, extract `Visnexo-1.2.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
 
 ## 🖥️ What you can do
 
@@ -32,13 +32,13 @@ For portable use, extract `Visnexo-1.1.0-windows-x64-portable.zip` and run `Visn
 3. Use **Media → Recordings** to choose a writable folder, or open **Captures** to save a frame.
 4. Open **Activity → Events** to review motion or adjust how often events are saved.
 
-The processed view includes motion masks, optical flow, sharpening, shadow lift, green and cyan night-vision simulations, and a JPEG recompression difference view. In full screen, switch between Original and Processed and select an effect from the upper bar. In a full-screen Mosaic grid, enlarge a channel to access its own controls. Visual differences in the JPEG view alone cannot establish whether footage was edited.
+The processed view includes motion masks, optical flow, sharpening, shadow lift, green and cyan night-vision simulations, and a JPEG recompression difference view. In full screen, use the upper bar to switch between Original, Processed, and AI. The AI view can show the processed image from the same frame as its detections. In full-screen Mosaic, enlarge a channel to access its own controls. Visual differences in the JPEG view alone cannot establish whether footage was edited.
 
 In **Media → Recordings**, use **Record clip** for durations from 5 seconds to 10 minutes, or start a continuous recording with file segmentation. Under **Destinations**, choose a primary folder and an optional secondary folder. For cloud storage, select a folder synced by OneDrive, Google Drive, or another Windows client. Visnexo reports the local copy result. The sync client handles cloud delivery.
 
 Use **Local network** to discover compatible ONVIF cameras on the local network. In **Mosaic → Source**, you can also enter an RTSP, HTTP, or HTTPS URL using the device's private IP. Manual URLs omit credentials, query parameters, and fragments.
 
-Open **Controls** in the Monitor's **Original** view or in a Mosaic tile to manage the source, image settings, snapshots, and recording. The preview offers digital zoom, panning, and fill. With a compatible ONVIF profile, the **PTZ** button beside the preview controls opens physical pan, tilt, and optical zoom. A direct stream URL carries video only.
+Open **Controls** in the Monitor's **Original** view or in a Mosaic tile to manage the source, image settings, snapshots, and recording. Original, Processed, and AI support digital zoom, drag, fill, and reset in the window and in full screen. A compatible ONVIF profile enables the **PTZ** button in each view. **Invert left and right** is saved per channel and is off by default. A direct stream URL carries video only.
 
 Light and dark themes are available. The application starts in Brazilian Portuguese on a fresh portable profile. Use the language selector to switch to European Portuguese, Spanish, or English.
 

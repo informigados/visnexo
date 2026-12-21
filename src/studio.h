@@ -54,7 +54,10 @@ private:
 
 class Studio : public QObject {
     Q_OBJECT
+    Q_PROPERTY(bool ptzPanInverted READ ptzPanInverted WRITE setPtzPanInverted NOTIFY ptzPanInvertedChanged)
 public:
+    bool ptzPanInverted() const;
+    void setPtzPanInverted(bool inverted);
     Images* images;
     const std::shared_ptr<EventPolicy> eventPolicy;
     explicit Studio(Images* provider,int id=1,std::shared_ptr<EventPolicy> policy={});
@@ -142,6 +145,7 @@ signals:
     void aiResult(QVariantMap result);
     void updateView(QVariantMap state);
     void ptzChanged(bool pan,bool zoom,bool moving);
+    void ptzPanInvertedChanged();
     void discovered(QStringList names);
     void connectionDone();
     void sampleSaved(bool ok, QString message);

@@ -211,7 +211,7 @@ StreamProfile completePtzProfile(StreamProfile p) {
     return p;
 }
 
-QString ptzBody(const StreamProfile& p,QString command) {
+QString ptzBody(const StreamProfile& p,QString command,bool invertPan) {
     if ((!p.pan && !p.zoom && !p.continuousPan && !p.continuousZoom) || p.token.isEmpty() || !localStream(p.ptz) ||
         !sameDevice(p.ptz,QHostAddress(p.media.host()))) return {};
     const QString token="<tptz:ProfileToken>"+p.token.toHtmlEscaped()+"</tptz:ProfileToken>";
@@ -224,7 +224,7 @@ QString ptzBody(const StreamProfile& p,QString command) {
     if ((p.pan || p.continuousPan) && (command=="left" || command=="right" || command=="up" || command=="down")) {
         continuous=p.continuousPan;
         axis="PanTilt";
-        const int x=(command=="right")-(command=="left");
+        const int x=((command=="left")-(command=="right"))*(invertPan ? -1:1);
         const int y=(command=="up")-(command=="down");
         const double step=continuous ? .65:.05;
         velocitySpace=p.panVelocitySpace;
@@ -253,8 +253,8 @@ static bool confirmsPtz(const QByteArray& reply,const QString& operation) {
     }
     return false;
 }
-bool sendPtz(const StreamProfile& p,QString command) {
-    const auto body=ptzBody(p,command);
+bool sendPtz(const StreamProfile& p,QString command,bool invertPan) {
+    const auto body=ptzBody(p,command,invertPan);
     if(body.isEmpty())return false;
     const bool pulse=body.startsWith("<tptz:ContinuousMove>");
     const QString operation=command=="stop" ? "Stop" : pulse ? "ContinuousMove":"RelativeMove";

@@ -25,6 +25,7 @@ ApplicationWindow {
     property int previousPage:0
     property int previousVisibility:Window.Windowed
     property int projectedPane:0
+    property bool aiProcessed:false
     function present(index){openPresentation(index,0)}
     function openPresentation(index,monitorPane){
         if(presenting)return
@@ -336,6 +337,15 @@ ApplicationWindow {
                 onClicked:monitorTools.showAt(monitorToolsButton)
             }
             ActionButton {
+                visible:pane.ai && analysis.filtering
+                compact:true
+                selected:root.aiProcessed
+                text:"Processada"; glyph:"Comparar"
+                Accessible.name:qsTr("Alternar o fundo da vista de IA")
+                implicitHeight:32
+                onClicked:root.aiProcessed=!root.aiProcessed
+            }
+            ActionButton {
                 visible:pane.ai
                 compact:pane.width<370
                 enabled:!!root.result.id && !journal.exporting
@@ -431,28 +441,43 @@ ApplicationWindow {
                 text:qsTr("Analisando imagem…")
             }
             LiveView {
-                id:originalView
-                objectName:pane.original ? "monitorOriginalLiveView":""
+                id:viewportView
+                objectName:pane.original ? "monitorOriginalLiveView" : pane.ai ? "monitorAiLiveView":"monitorProcessedLiveView"
                 anchors.fill:parent
-                visible:pane.original
                 host:root
-                state:root.dataState
+                state:pane.ai ? ({
+                    frames:root.result.id ? root.result.frame || 1:0,
+                    width:root.result.width || root.dataState.width,
+                    height:root.result.height || root.dataState.height,
+                    meta:{session:root.result.session || ""}
+                }):root.dataState
                 clean:pane.projected
                 ptzAvailable:monitorCamera.canPan || monitorCamera.canZoom
                 onPtzRequested:button=>monitorTools.showAt(button,true)
                 onExpand:{
                     if(pane.projected)root.leavePresentation()
-                    else if(root.focusPane===1)root.openPresentation(0,1)
-                    else root.focusPane=1
+                    else if(root.focusPane===pane.number)root.openPresentation(0,pane.number)
+                    else root.focusPane=pane.number
                 }
-                sourcePath:pane.original && (pane.visible || pane.projected) && root.hasFrame ? "image://frames/a"+
-                           (monitorCamera.previewSide>0 ? "/q"+monitorCamera.previewSide+"/":"")+root.dataState.revision:""
+                sourcePath:{
+                    if((!pane.visible && !pane.projected) || !root.hasFrame)return ""
+                    if(pane.ai){
+                        if(!root.result.id)return ""
+                        return "image://frames/"+(root.aiProcessed && analysis.filtering && root.result.processed ?
+                            "result-processed/":"result/")+root.result.id
+                    }
+                    return "image://frames/"+(pane.original ? "a":"b")+
+                           (pane.original && monitorCamera.previewSide>0 ? "/q"+monitorCamera.previewSide+"/":"")+root.dataState.revision
+                }
                 annotations: [
                     Item {
                         anchors.fill:parent
                         Repeater {
-                            model:pane.original && highlight.checked && root.hasFrame ? root.dataState.regions:[]
+                            model:pane.ai ? root.result.boxes || [] :
+                                pane.original && highlight.checked && root.hasFrame ? root.dataState.regions:[]
                             Rectangle {
+                                id:annotation
+                                required property int index
                                 required property var modelData
                                 x:modelData.x*parent.width
                                 y:modelData.y*parent.height
@@ -460,7 +485,25 @@ ApplicationWindow {
                                 height:modelData.h*parent.height
                                 color:"transparent"
                                 border.width:2
-                                border.color:"#ffd264"
+                                border.color:pane.ai ? "#50f3ce":"#ffd264"
+                                Rectangle {
+                                    visible:pane.ai
+                                    color:"#092821"
+                                    height:20
+                                    width:caption.implicitWidth+10
+                                    y:annotation.y>=20 ? -20:0
+                                    x:Math.min(0,annotation.parent.width-annotation.x-width)
+                                    Text {
+                                        id:caption
+                                        anchors.centerIn:parent
+                                        font.pixelSize:12
+                                        font.bold:true
+                                        color:"#88ffdc"
+                                        text:pane.ai && annotation.modelData.label ?
+                                             (annotation.width<105 ? String(annotation.index+1) :
+                                                qsTr(annotation.modelData.label)+" "+Math.round(annotation.modelData.score*100)+"%"):""
+                                    }
+                                }
                             }
                         }
                     }
@@ -468,78 +511,17 @@ ApplicationWindow {
             }
             CameraTools {
                 id:monitorTools
-                objectName:pane.original ? "monitorCameraTools":""
+                objectName:pane.original ? "monitorCameraTools":pane.ai ? "monitorAiCameraTools":"monitorProcessedCameraTools"
                 controlKey:"Monitor"+pane.number
                 host:root
                 tile:monitorCamera
                 recorder:library
                 gallery:root.photoGallery
-                picture:originalView
+                picture:viewportView
+                processed:!pane.original && !pane.ai
                 onOpened:monitorCamera.title=studio.aliasName()
                 onConfigureSource:wall.openSource(0)
                 onConfigureAnalysis:analysis.open()
-            }
-            Image {
-                id:display
-                visible:!pane.original
-                MouseArea {
-                    anchors.fill:parent
-                    enabled:pane.projected || (root.hasFrame && (!pane.ai || !!root.result.id))
-                    onDoubleClicked:{
-                        if(pane.projected)root.leavePresentation()
-                        else if(root.focusPane===pane.number)root.openPresentation(0,pane.number)
-                        else root.focusPane=pane.number
-                    }
-                }
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectFit
-                Item {
-                    anchors.centerIn:parent
-                    width:display.paintedWidth
-                    height:display.paintedHeight
-                    clip:true
-                    Repeater {
-                        model:pane.ai ? (root.result.boxes || []) : []
-                        Rectangle {
-                            x:modelData.x*parent.width
-                            y:modelData.y*parent.height
-                            width:modelData.w*parent.width
-                            height:modelData.h*parent.height
-                            color:"transparent"
-                            border.width:2
-                            border.color:pane.ai ? "#50f3ce" : "#ffd264"
-                            Rectangle {
-                                visible:pane.ai
-                                color:"#092821"
-                                height:20
-                                readonly property real widthHint:parent.width
-                                width:caption.implicitWidth+10
-                                y:parent.y>=20 ? -20 : 0
-                                x:Math.min(0,display.paintedWidth-parent.x-width)
-                                Text {
-                                    id:caption
-                                    anchors.centerIn:parent
-                                    font.pixelSize:12; font.bold:true
-                                    color:"#88ffdc"
-                                    text:pane.ai && modelData.label ? (parent.widthHint < 105 ? String(index+1) : qsTr(modelData.label)+" "+Math.round(modelData.score*100)+"%") : ""
-                                }
-                            }
-                        }
-                    }
-                }
-                cache: false
-                source:(!pane.visible && !pane.projected) || pane.original ? "" : pane.ai ? (root.result.id ? "image://frames/result/"+root.result.id : "") :
-                        root.hasFrame ? "image://frames/" + (pane.original ? "a" : "b") + root.dataState.revision : ""
-            }
-            ActionButton {
-                id:projectedPtz
-                anchors.bottom:parent.bottom
-                anchors.left:parent.left
-                anchors.margins:12
-                text:"PTZ"
-                visible:pane.projected && !pane.original && root.hasFrame &&
-                        (monitorCamera.canPan || monitorCamera.canZoom)
-                onClicked:monitorTools.showAt(projectedPtz,true)
             }
         }
     }
@@ -1326,18 +1308,24 @@ ApplicationWindow {
             anchors.top:parent.top
             anchors.left:parent.left
             anchors.margins:14
-            visible:root.projectedPane===1 || root.projectedPane===2
+            visible:root.projectedPane>0
             host:root
             filters:root.filterNames
             effect:root.selectedFilter
-            processed:root.projectedPane===2
+            processed:root.projectedPane===2 || (root.projectedPane===3 && root.aiProcessed && analysis.filtering)
             filtering:analysis.filtering
-            onVariantRequested:root.projectedPane=processed ? 1:2
+            aiAvailable:root.aiOn || root.projectedPane===3
+            aiSelected:root.projectedPane===3
+            onVariantRequested:{
+                if(aiSelected)root.aiProcessed=!root.aiProcessed
+                else root.projectedPane=processed ? 1:2
+            }
+            onAiRequested:root.projectedPane=aiSelected ? (analysis.filtering ? 2:1):3
             onEffectSelected:index=>root.selectFilter(index)
         }
         ActionButton {
             z:2; anchors.top:parent.top;anchors.right:parent.right;anchors.margins:14
-            text:"Sair da tela cheia  ·  Esc";glyph:"Fechar"
+            text:qsTr("Sair da tela cheia  ·  Esc");glyph:"Fechar"
             visible:exitDelay.running || hovered
             onClicked:root.leavePresentation()
         }
