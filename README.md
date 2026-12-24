@@ -10,6 +10,12 @@ Local video monitoring, motion review, and image capture. Windows downloads and 
 [![Qt](https://img.shields.io/badge/Qt-6-41CD52?logo=qt)](https://www.qt.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
+## Monitor in action
+
+![Visnexo Monitor in English playing a bird video, with the original feed, grayscale processing, and an AI detection side by side](images/screenshots/monitor-en.png)
+
+Visnexo running in English with a local demo video and an optional AI detector. The screenshot adapts footage by Natuur Digitaal (Marc Plomp) and Stichting Natuurbeelden. [Original video](https://commons.wikimedia.org/wiki/File:Huismus_op_verschillende_feeders-4961733.webm) · [Screenshot and footage license: CC BY-SA 3.0 NL](https://creativecommons.org/licenses/by-sa/3.0/nl/).
+
 ## 📥 Install on Windows
 
 Open the [1.3.0 release](https://github.com/informigados/visnexo/releases/tag/v1.3.0) and download `Visnexo-1.3.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
