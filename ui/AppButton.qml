@@ -20,7 +20,8 @@ Button {
     padding:0
     hoverEnabled:true
     focusPolicy:Qt.StrongFocus
-    readonly property string translated:qsTr(text)
+    property bool translateCaption:true
+    readonly property string translated:translateCaption ? qsTr(text):text
     Accessible.name:translated
     Accessible.description:selected ? qsTr("Selecionado") : ""
     ToolTip.visible:enabled && (hovered || visualFocus) && (iconOnly || caption.truncated)

@@ -46,11 +46,14 @@ TEST(Motion, FieldVideo) {
 TEST(Motion, AuthorizedStream) {
     if (!qEnvironmentVariableIsSet("VISNEXO_ONVIF")) GTEST_SKIP();
     visnexo::Source source;
-    auto profiles=visnexo::discover();
+    const auto endpoint=qEnvironmentVariable("VISNEXO_ONVIF_ENDPOINT");
+    const auto profiles=endpoint.isEmpty() ? visnexo::discover():visnexo::deviceProfiles(QUrl(endpoint));
     std::cout<<"profiles="<<profiles.size()<<std::endl;
     int index=qEnvironmentVariableIntValue("VISNEXO_ONVIF");
     ASSERT_TRUE(index>=0 && index<profiles.size());
-    source.streamUrl=visnexo::resolveStream(profiles.at(index));
+    const auto& profile=profiles.at(index);
+    std::cout<<"identityFields="<<profile.identity.size()<<std::endl;
+    source.streamUrl=visnexo::resolveStream(profile);
     ASSERT_FALSE(source.streamUrl.isEmpty());
     std::stop_source stop;
     visnexo::Motion motion;

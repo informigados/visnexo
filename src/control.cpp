@@ -55,14 +55,16 @@ QVariantMap encodeProfile(const visnexo::StreamProfile& p){
         {"pan",p.pan},{"zoom",p.zoom},{"sensor",p.sensor},{"bounds",p.bounds},
         {"width",p.width},{"height",p.height},{"title",p.title},
         {"continuousPan",p.continuousPan},{"continuousZoom",p.continuousZoom},{"ptzConfiguration",p.ptzConfiguration},
-        {"panVelocitySpace",p.panVelocitySpace},{"zoomVelocitySpace",p.zoomVelocitySpace}};
+        {"panVelocitySpace",p.panVelocitySpace},{"zoomVelocitySpace",p.zoomVelocitySpace},
+        {"localUser",p.login.user},{"localPassword",p.login.password},{"identity",p.identity}};
 }
 visnexo::StreamProfile decodeProfile(const QVariantMap& m){
     return {QUrl(m.value("media").toString()),m.value("token").toString(),m.value("title").toString(),
         QUrl(m.value("ptz").toString()),m.value("pan").toBool(),m.value("zoom").toBool(),
         m.value("sensor").toString(),m.value("bounds").toString(),m.value("width").toInt(),m.value("height").toInt(),
         m.value("continuousPan").toBool(),m.value("continuousZoom").toBool(),m.value("ptzConfiguration").toString(),
-        m.value("panVelocitySpace").toString(),m.value("zoomVelocitySpace").toString()};
+        m.value("panVelocitySpace").toString(),m.value("zoomVelocitySpace").toString(),
+        {m.value("localUser").toString(),m.value("localPassword").toString()},m.value("identity").toMap()};
 }
 QVariantList rect(visnexo::Zone z) { return {z.x,z.y,z.w,z.h}; }
 }
@@ -86,7 +88,7 @@ bool Studio::saveDevice(QString name) {
     auto p=pipeline;
     QVariantMap v{{"version",1},{"id",id},{"name",name},
         {"kind",!s.live() ? "Vídeo" : s.streamUrl.isEmpty() ? "USB" : "Rede"},
-        {"path",s.path},{"url",s.streamUrl},{"usb",s.fingerprint},{"width",s.width},{"height",s.height},{"fps",s.fps},
+        {"path",s.path},{"url",s.streamUrl},{"usb",s.fingerprint},{"usbName",s.expectedName},{"width",s.width},{"height",s.height},{"fps",s.fps},
         {"turn",p.turn},{"zoom",p.zoom},{"mirror",p.mirror},{"motion",p.motion},{"filters",p.filters},
         {"hide",p.hide},{"mask",rect(p.mask)},{"roi",rect(p.roi)},{"confidence",p.confidence},
         {"hz",p.hz},{"label",p.label},{"model",modelIndex},{"mode",motionMode},{"level",level},
@@ -106,6 +108,7 @@ bool Studio::saveDevice(QString name) {
     deviceName=name;
     deviceId=id;
     emit registrationChanged(name);
+    emit channelNameChanged();
     return true;
 }
 bool Studio::saveRecordingProfile(QVariantMap v) {
@@ -139,7 +142,9 @@ bool Studio::forgetDevice(QString id) {
     if (!root) root=this;
     auto list=root->findChildren<Studio*>();
     list.append(root);
-    for(auto c:list) if(c->deviceId==id) { c->deviceId.clear(); c->deviceName.clear(); emit c->registrationChanged({}); }
+    for(auto c:list) if(c->deviceId==id) {
+        c->deviceId.clear(); c->deviceName.clear(); emit c->registrationChanged({}); emit c->channelNameChanged();
+    }
     return true;
 }
 bool Studio::openDevice(QString id) {
@@ -150,6 +155,7 @@ bool Studio::openDevice(QString id) {
     s.path=v["path"].toString();
     s.streamUrl=v["url"].toString();
     s.fingerprint=v["usb"].toString();
+    s.expectedName=v.take("usbName").toString();
     s.width=v["width"].toInt();
     s.height=v["height"].toInt();
     s.fps=v["fps"].toInt();

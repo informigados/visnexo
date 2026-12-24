@@ -14,14 +14,31 @@ void Studio::stream(QUrl url) {
     begin(input);
 }
 
+bool Studio::openCameraStream(QString address,QString preset,int channel,bool secondary,QString user,QString password) {
+    if(searching || timer.isActive())return false;
+    address=address.trimmed();
+    if(!preset.isEmpty() && !address.contains("://"))address.prepend("rtsp://");
+    const QUrl url=visnexo::cameraStream(QUrl(address,QUrl::StrictMode),preset,channel,secondary,{user,password});
+    if(url.isEmpty())return false;
+    visnexo::Source input;
+    input.streamUrl=url.toString(QUrl::FullyEncoded);
+    begin(input);
+    return true;
+}
+
 QString Studio::aliasName() const {
     return QSettings().value(QString("channel/%1").arg(channel),QString("Canal %1").arg(channel)).toString();
+}
+QString Studio::channelName() const {
+    const auto alias=QSettings().value(QString("channel/%1").arg(channel)).toString();
+    return alias.isEmpty() ? (deviceName.isEmpty() ? aliasName():deviceName):alias;
 }
 void Studio::renameChannel(QString name) {
     auto key=QString("channel/%1").arg(channel);
     name=name.simplified().left(30);
     if (name.isEmpty()) QSettings().remove(key);
     else QSettings().setValue(key,name);
+    emit channelNameChanged();
 }
 bool Studio::record(QUrl folder,QVariantMap opts) {
     const auto mode=opts["mode"].toInt();

@@ -1,5 +1,13 @@
 # Release notes
 
+## 1.5.0
+
+- Create or import site plans in Monitoring → Maps and group them by property, building, floor, or sector. Set real dimensions, draw areas, walls, doors, and gates, and place cameras by dragging or entering measurements in meters. Zoom and pan large plans. Camera markers distinguish live video, inactivity, reconnection, stalled video, and source or recording errors.
+- Connect to a private ONVIF service by address using the camera or recorder's local account.
+- Use documented RTSP presets for supported Tapo, Hikvision/HiLook, Intelbras/Dahua and EZVIZ devices. Enter local credentials separately and select the recorder channel or substream where supported.
+- Find ONVIF endpoints even when they require a local account, open them by private IP and ONVIF port, and view reported device identity and stream details before or after connecting.
+- Use custom RTSP stream parameters and the Tapo telephoto preset for supported dual-lens models. Channel aliases take precedence over saved source names in Monitor and Mosaic.
+
 ## 1.4.0
 
 - Save named Mosaic sets with channels in a custom order. Open, edit, or remove sets while sources and recordings continue, and restore the last selected set after restarting Visnexo.

@@ -68,6 +68,19 @@ public:
     Q_INVOKABLE QVariantList mosaicGroups() const;
     Q_INVOKABLE QString saveMosaicGroup(QString id,QString name,QVariantList members);
     Q_INVOKABLE bool removeMosaicGroup(QString id);
+    Q_INVOKABLE QVariantList floorPlans() const;
+    Q_INVOKABLE QString importFloorPlan(QUrl file,QString name);
+    Q_INVOKABLE QString createFloorPlan(QString name,int format);
+    Q_INVOKABLE bool setFloorPlanScale(QString id,double width,double height);
+    Q_INVOKABLE bool setFloorPlanLocation(QString id,QString site,QString level);
+    Q_INVOKABLE bool renameFloorPlan(QString id,QString name);
+    Q_INVOKABLE bool removeFloorPlan(QString id);
+    Q_INVOKABLE QVariantList floorPlanPins(QString id) const;
+    Q_INVOKABLE bool placeFloorPlanPin(QString id,int channel,double x,double y);
+    Q_INVOKABLE bool removeFloorPlanPin(QString id,int channel);
+    Q_INVOKABLE QVariantList floorPlanAreas(QString plan) const;
+    Q_INVOKABLE QString saveFloorPlanArea(QString plan,QString id,QString name,double x,double y,double w,double h,int kind=0);
+    Q_INVOKABLE bool removeFloorPlanArea(QString plan,QString id);
     Q_INVOKABLE bool saveRecordingProfile(QVariantMap values);
     Q_INVOKABLE QString registeredName() const { return deviceName; }
     Q_INVOKABLE QVariantList savedDevices();
@@ -75,6 +88,8 @@ public:
     Q_INVOKABLE bool openDevice(QString id);
     Q_INVOKABLE bool forgetDevice(QString id);
     Q_INVOKABLE void stream(QUrl url);
+    Q_INVOKABLE bool openCameraStream(QString address,QString preset,int channel,bool secondary,QString user,QString password);
+    Q_INVOKABLE bool findCameraProfiles(QString address,QString user,QString password);
     Q_INVOKABLE bool record(QUrl folder,QVariantMap options);
     Q_INVOKABLE QUrl recordingFolder(bool secondary) const;
     Q_INVOKABLE bool saveRecordingFolder(QUrl folder,bool secondary);
@@ -85,7 +100,10 @@ public:
     Q_INVOKABLE void scan(QUrl folder);
     Q_INVOKABLE void exportRecording(QUrl file,QUrl folder);
     Q_INVOKABLE QString aliasName() const;
+    Q_INVOKABLE QString channelName() const;
     Q_INVOKABLE void renameChannel(QString name);
+    Q_INVOKABLE QVariantMap cameraDetails(int profile=-1) const;
+    Q_INVOKABLE QStringList discoveredEndpoints() const;
     Q_INVOKABLE void usbRate(int fps) { requestedRate=std::clamp(fps,0,60); }
     ~Studio();
     Q_INVOKABLE QStringList devices() const { return visnexo::cameras(); }
@@ -137,6 +155,7 @@ public:
 signals:
     void qualityChanged();
     void registrationChanged(QString name);
+    void channelNameChanged();
     void recordingProfileLoaded(QVariantMap values);
     void profileLoaded(QVariantMap values);
     void photoSaved(bool ok);
@@ -151,7 +170,7 @@ signals:
     void ptzChanged(bool pan,bool zoom,bool moving);
     void ptzPanInvertedChanged();
     void discovered(QStringList names);
-    void connectionDone();
+    void connectionDone(bool resolved);
     void sampleSaved(bool ok, QString message);
     void exported(bool ok);
     void notice(QString message);
@@ -207,6 +226,8 @@ private:
     int level=1, eventCount=0;
     bool thumbnails=false, motion=false, storageError=false, searching=false;
     QList<visnexo::StreamProfile> profiles;
+    QList<QUrl> networkEndpoints;
+    void finishDiscovery(QList<visnexo::StreamProfile> list);
     bool ptzBusy=false;
     std::jthread worker, saver, network, motionCommand;
 };
@@ -217,3 +238,4 @@ QVariantMap eventMetadata(int id);
 QImage eventPreview(int id);
 void releaseDatabase();
 QImage photoImage(int id,bool small);
+QImage floorPlanImage(const QString& id);

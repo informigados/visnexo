@@ -15,6 +15,11 @@
 #include <opencv2/imgproc.hpp>
 
 QImage Images::requestImage(const QString& id, QSize* size, const QSize&) {
+    if(id.startsWith("floor-plan/")){
+        const auto image=floorPlanImage(id.section('/',1,1));
+        if(size)*size=image.size();
+        return image;
+    }
     if (id.startsWith("photo/") || id.startsWith("thumb/")) {
         auto img=photoImage(id.section('/',1,1).toInt(),id.startsWith("thumb/"));
         if (size) *size=img.size();
@@ -143,6 +148,7 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
     deviceId=id;
     deviceName=name;
     emit registrationChanged(name);
+    emit channelNameChanged();
     if (id.isEmpty()) emit recordingProfileLoaded({});
     received=presented=retries=analyses=0;
     inferenceMs=0;
@@ -326,19 +332,77 @@ void Studio::observe(int sensitivity, bool preview) {
     thumbnails=preview;
 }
 
+bool Studio::findCameraProfiles(QString address,QString user,QString password) {
+    const auto endpoint=visnexo::cameraServiceAddress(address);
+    const visnexo::CameraLogin login{user,password};
+    if(searching || timer.isActive() || endpoint.isEmpty() || !login.valid())return false;
+    searching=true;
+    network=std::jthread([this,endpoint,login]{
+        auto list=visnexo::deviceProfiles(endpoint,login);
+        QMetaObject::invokeMethod(this,[this,list]{finishDiscovery(list);});
+    });
+    return true;
+}
+
 void Studio::discover() {
     if (searching || timer.isActive()) return;
     searching=true;
     network=std::jthread([this]{
-        auto list=visnexo::discover();
-        QMetaObject::invokeMethod(this,[this,list]{
-            profiles=list;
-            searching=false;
-            QStringList names;
-            for (const auto& item:profiles) names<<item.title;
-            emit discovered(names);
+        QList<QUrl> endpoints;
+        auto list=visnexo::discover(&endpoints);
+        QMetaObject::invokeMethod(this,[this,list,endpoints]{
+            networkEndpoints=endpoints;
+            finishDiscovery(list);
         });
     });
+}
+
+static QString hardwareLabel(const QVariantMap& details) {
+    const auto manufacturer=details.value("manufacturer").toString();
+    const auto model=details.value("model").toString();
+    return model.startsWith(manufacturer,Qt::CaseInsensitive) ? model:(manufacturer+" "+model).trimmed();
+}
+
+void Studio::finishDiscovery(QList<visnexo::StreamProfile> list) {
+    profiles=std::move(list);
+    searching=false;
+    QStringList names;
+    for(const auto& profile:profiles){
+        const auto hardware=hardwareLabel(profile.identity);
+        const auto name=profile.identity.value("profile").toString();
+        names<<(hardware.isEmpty() ? QString{}:hardware+" · ")+profile.title+
+               (name.isEmpty() ? QString{}:" · "+name);
+    }
+    emit discovered(names);
+}
+
+QStringList Studio::discoveredEndpoints() const {
+    QStringList addresses;
+    for(const auto& endpoint:networkEndpoints)addresses<<endpoint.toString(QUrl::FullyEncoded);
+    return addresses;
+}
+
+QVariantMap Studio::cameraDetails(int profile) const {
+    if(profile>=0 && profile>=profiles.size())return {};
+    const auto& p=profile>=0 ? profiles.at(profile):currentSource.onvif;
+    auto result=p.identity;
+    const QUrl stream(profile<0 ? currentSource.streamUrl:QString{});
+    const auto host=p.media.isEmpty() ? stream.host():p.media.host();
+    if(!host.isEmpty()){
+        result.insert("address",host);
+        result.insert("protocol",p.media.isEmpty() ? stream.scheme().toUpper():QString("ONVIF"));
+    } else if(profile<0 && !currentSource.expectedName.isEmpty()){
+        result.insert("reportedName",currentSource.expectedName);
+        result.insert("protocol","USB");
+    } else if(profile<0 && !currentSource.path.isEmpty())result.insert("reportedName",QFileInfo(currentSource.path).fileName());
+    if(p.width>0 && p.height>0)result.insert("profileSize",QString("%1 × %2").arg(p.width).arg(p.height));
+    if(profile<0 && images->current.frames){
+        const auto& metadata=images->current.metadata;
+        result.insert("receivedSize",QString("%1 × %2").arg(metadata.value("inputWidth").toInt())
+                                                     .arg(metadata.value("inputHeight").toInt()));
+        if(images->current.fps>0)result.insert("receivedFps",images->current.fps);
+    }
+    return result;
 }
 void Studio::connectProfile(int index) {
     if (searching || timer.isActive() || index<0 || index>=profiles.size()) return;
@@ -348,7 +412,7 @@ void Studio::connectProfile(int index) {
         if(!uri.isEmpty())profile=visnexo::completePtzProfile(std::move(profile));
         QMetaObject::invokeMethod(this,[this,uri,profile]{
             searching=false;
-            emit connectionDone();
+            emit connectionDone(!uri.isEmpty());
             if (uri.isEmpty()) { emit notice("Transmissão indisponível ou protegida"); return; }
             visnexo::Source s;
             s.streamUrl=uri;

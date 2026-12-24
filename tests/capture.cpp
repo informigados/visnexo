@@ -3,8 +3,114 @@
 #include <QTemporaryDir>
 #include <QFile>
 #include <QRegularExpression>
+#include <QNetworkInterface>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <iostream>
 using namespace visnexo;
+
+TEST(Capture, CameraAddressPresets) {
+    const QUrl address("rtsp://192.168.1.20:8554");
+    const CameraLogin login{"viewer","p@ss:/+#%?"};
+    const auto tapo=cameraStream(address,"tapo",1,true,login);
+    const QUrl decoded(tapo.toString(QUrl::FullyEncoded),QUrl::StrictMode);
+    EXPECT_EQ(decoded.host(),address.host());
+    EXPECT_EQ(decoded.port(),8554);
+    EXPECT_EQ(decoded.path(),"/stream2");
+    EXPECT_EQ(decoded.userName(QUrl::FullyDecoded),login.user);
+    EXPECT_EQ(decoded.password(QUrl::FullyDecoded),login.password);
+    EXPECT_EQ(cameraStream(address,"hikvision",17,false,{}).path(),"/Streaming/channels/1701");
+    const auto realmonitor=cameraStream(address,"realmonitor",4,true,{});
+    EXPECT_EQ(realmonitor.path(),"/cam/realmonitor");
+    EXPECT_EQ(realmonitor.query(),"channel=4&subtype=1");
+    EXPECT_EQ(cameraStream(address,"ezviz",1,false,{}).path(),"/ch1/main");
+    EXPECT_TRUE(cameraStream(address,"ezviz",1,true,{}).isEmpty());
+    EXPECT_TRUE(cameraStream(address,"hikvision",0,false,{}).isEmpty());
+    EXPECT_TRUE(cameraStream(address,"unknown",1,false,{}).isEmpty());
+    EXPECT_EQ(cameraStream(QUrl("rtsp://192.168.1.20/a?channel=4"),"",1,false,{}).query(),"channel=4");
+    EXPECT_TRUE(cameraStream(QUrl("http://192.168.1.20/a?channel=4"),"",1,false,{}).isEmpty());
+    EXPECT_EQ(cameraStream(address,"tapo-telephoto",1,false,{}).path(),"/stream6");
+    EXPECT_EQ(cameraStream(address,"tapo-telephoto",1,true,{}).path(),"/stream7");
+    EXPECT_TRUE(cameraStream(QUrl("rtsp://user@192.168.1.20/a"),"",1,false,{}).isEmpty());
+    EXPECT_TRUE(cameraStream(QUrl("https://192.168.1.20/a"),"",1,false,login).isEmpty());
+    EXPECT_TRUE(cameraStream(QUrl("rtsp://8.8.8.8/a"),"",1,false,login).isEmpty());
+    EXPECT_TRUE(cameraStream(address,"tapo",1,false,{"viewer",{}}).isEmpty());
+    EXPECT_TRUE(onvifEndpoint(QUrl("http://192.168.1.20:2020/onvif/device_service")));
+    EXPECT_TRUE(onvifEndpoint(QUrl("https://192.168.1.20/onvif/device_service")));
+    EXPECT_FALSE(onvifEndpoint(QUrl("http://192.168.1.20/onvif?token=test")));
+    EXPECT_FALSE(onvifEndpoint(QUrl("http://user@192.168.1.20/onvif")));
+    EXPECT_EQ(cameraServiceAddress("192.168.1.20:2020"),QUrl("http://192.168.1.20:2020/onvif/device_service"));
+    EXPECT_EQ(cameraServiceAddress("https://192.168.1.20/device"),QUrl("https://192.168.1.20/device"));
+    EXPECT_TRUE(cameraServiceAddress("camera.test:80").isEmpty());
+}
+
+TEST(Capture, OnvifLocalAccount) {
+    QTcpServer camera;
+    for(const auto& ip:QNetworkInterface::allAddresses()){
+        if(ip.protocol()==QAbstractSocket::IPv4Protocol && ip.isPrivateUse() && camera.listen(ip))break;
+    }
+    if(!camera.isListening())GTEST_SKIP()<<"No private IPv4 interface for the local camera fixture";
+    const auto host=camera.serverAddress().toString();
+    const auto base=QString("http://%1:%2").arg(host).arg(camera.serverPort());
+    const auto video=QString("rtsp://%1/stream1").arg(host);
+    int authorized=0;
+    QObject::connect(&camera,&QTcpServer::newConnection,&camera,[&]{
+        auto* client=camera.nextPendingConnection();
+        const auto receive=[&,client,buffer=QByteArray{}]() mutable {
+            buffer+=client->readAll();
+            const auto eoh=buffer.indexOf("\r\n\r\n");
+            if(eoh<0)return;
+            const auto headers=buffer.left(eoh);
+            const auto length=QRegularExpression("Content-Length: (\\d+)",QRegularExpression::CaseInsensitiveOption)
+                .match(QString::fromLatin1(headers)).captured(1).toInt();
+            if(buffer.size()<eoh+4+length)return;
+            const auto body=buffer.mid(eoh+4,length);
+            EXPECT_TRUE(body.contains("<wsse:Username>viewer</wsse:Username>"));
+            EXPECT_TRUE(body.contains("#PasswordDigest"));
+            EXPECT_TRUE(body.contains("<wsu:Created>"));
+            EXPECT_FALSE(body.contains("fixture-secret"));
+            if(!headers.toLower().contains("\r\nauthorization: digest ")){
+                client->write("HTTP/1.1 401 Unauthorized\r\n"
+                              "WWW-Authenticate: Digest realm=\"fixture\", nonce=\"testnonce\", qop=\"auth\"\r\n"
+                              "Content-Length: 0\r\nConnection: close\r\n\r\n");
+            } else {
+                ++authorized;
+                const auto xml=body.contains("GetCapabilities") ? "<Capabilities><Media><XAddr>"+base+"/media</XAddr></Media></Capabilities>" :
+                    body.contains("GetProfiles") ? QString("<GetProfilesResponse><Profiles token='main'><Name>Main stream</Name>"
+                        "<VideoEncoderConfiguration><Encoding>H264</Encoding><Resolution><Width>1920</Width><Height>1080</Height></Resolution>"
+                        "<RateControl><FrameRateLimit>25</FrameRateLimit></RateControl></VideoEncoderConfiguration>"
+                        "</Profiles></GetProfilesResponse>") :
+                    body.contains("GetDeviceInformation") ? QString("<GetDeviceInformationResponse><Manufacturer>Example Camera</Manufacturer>"
+                        "<Model>VC-01</Model><FirmwareVersion>2.7</FirmwareVersion><SerialNumber>1234</SerialNumber>"
+                        "<HardwareId>A1</HardwareId></GetDeviceInformationResponse>") :
+                    "<GetStreamUriResponse><Uri>"+video+"</Uri></GetStreamUriResponse>";
+                const auto bytes=xml.toUtf8();
+                client->write("HTTP/1.1 200 OK\r\nContent-Type: application/soap+xml\r\nContent-Length: "+
+                              QByteArray::number(bytes.size())+"\r\nConnection: close\r\n\r\n"+bytes);
+            }
+            client->disconnectFromHost();
+        };
+        QObject::connect(client,&QTcpSocket::readyRead,client,receive);
+        QObject::connect(client,&QTcpSocket::disconnected,client,&QObject::deleteLater);
+    });
+    const auto cameras=deviceProfiles(QUrl(base+"/onvif/device_service"),{"viewer","fixture-secret"});
+    ASSERT_EQ(cameras.size(),1);
+    EXPECT_EQ(cameras.first().identity.value("manufacturer").toString(),"Example Camera");
+    EXPECT_EQ(cameras.first().identity.value("model").toString(),"VC-01");
+    EXPECT_EQ(cameras.first().identity.value("firmware").toString(),"2.7");
+    EXPECT_EQ(cameras.first().identity.value("serial").toString(),"1234");
+    EXPECT_EQ(cameras.first().identity.value("hardware").toString(),"A1");
+    EXPECT_EQ(cameras.first().identity.value("encoding").toString(),"H264");
+    EXPECT_EQ(cameras.first().identity.value("profile").toString(),"Main stream");
+    EXPECT_EQ(cameras.first().identity.value("profileFps").toInt(),25);
+    EXPECT_EQ(cameras.first().width,1920);
+    const QUrl stream(resolveStream(cameras.first()));
+    EXPECT_EQ(stream.host(),host);
+    EXPECT_EQ(stream.path(),"/stream1");
+    EXPECT_EQ(stream.userName(QUrl::FullyDecoded),"viewer");
+    EXPECT_EQ(stream.password(QUrl::FullyDecoded),"fixture-secret");
+    EXPECT_EQ(authorized,4);
+}
 
 TEST(Capture, LocalVideo) {
     QTemporaryDir temp;

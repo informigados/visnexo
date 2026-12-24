@@ -18,9 +18,9 @@ Visnexo running in English with a local demo video and an optional AI detector. 
 
 ## 📥 Install on Windows
 
-Open the [1.4.0 release](https://github.com/informigados/visnexo/releases/tag/v1.4.0) and download `Visnexo-1.4.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
+Open the [1.5.0 release](https://github.com/informigados/visnexo/releases/tag/v1.5.0) and download `Visnexo-1.5.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
 
-For portable use, extract `Visnexo-1.4.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
+For portable use, extract `Visnexo-1.5.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
 
 ## 🖥️ What you can do
 
@@ -44,7 +44,9 @@ In **Mosaic**, open **Sets** to save and switch between named groups of channels
 
 In **Media → Recordings**, use **Record clip** for durations from 5 seconds to 10 minutes, or start a continuous recording with file segmentation. Under **Destinations**, choose a primary folder and an optional secondary folder. For cloud storage, select a folder synced by OneDrive, Google Drive, or another Windows client. Visnexo reports the local copy result. The sync client handles cloud delivery.
 
-Use **Local network** to discover compatible ONVIF cameras on the local network. In **Mosaic → Source**, you can also enter an RTSP, HTTP, or HTTPS URL using the device's private IP. Manual URLs omit credentials, query parameters, and fragments.
+Use **Local network** to discover compatible ONVIF cameras. Select **Source → Connect by address** to enter the private ONVIF IP and port, use a vendor RTSP preset, or provide a custom RTSP URL with device-specific stream parameters. Enter local credentials in the separate fields. ONVIF discovery lists detected endpoints even when a login is required. **Source identification** shows the manufacturer, model, firmware, and stream details when the device reports them. Rename channels independently of saved source names.
+
+In **Monitoring → Maps**, draw areas, walls, doors, and gates or import a floor plan image. Group plans by property or building and label each floor or sector. Enter the overall width and height in meters to place and size elements precisely. Zoom into large plans and open live channels directly from their markers. The legend distinguishes inactive cameras, live video, reconnection, and errors.
 
 Open **Controls** in the Monitor's **Original** view or in a Mosaic tile to manage the source, image settings, snapshots, and recording. Original, Processed, and AI support digital zoom, drag, fill, and reset in the window and in full screen. A compatible ONVIF profile enables the **PTZ** button in each view. **Invert left and right** is saved per channel and is off by default. A direct stream URL carries video only.
 

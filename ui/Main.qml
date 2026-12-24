@@ -78,7 +78,7 @@ ApplicationWindow {
     property int page: 0
     readonly property bool helping:page===9
     readonly property var navigationSections:[
-        {title:"Monitoramento", glyph:"Monitor", tabs:[{page:0,title:"Monitor"},{page:5,title:"Mosaico"}]},
+        {title:"Monitoramento", glyph:"Monitor", tabs:[{page:0,title:"Monitor"},{page:5,title:"Mosaico"},{page:10,title:"Mapas"}]},
         {title:"Mídias", glyph:"Pasta", tabs:[{page:6,title:"Gravações"},{page:8,title:"Capturas"},{page:4,title:"Lixeira"}]},
         {title:"Atividades", glyph:"Eventos", tabs:[{page:1,title:"Eventos"},{page:3,title:"Histórico"},{page:2,title:"Registros"}]},
         {title:"Mais", glyph:"Mais", tabs:[{page:7,title:"Sobre"},{page:9,title:"Ajuda"}]}
@@ -520,7 +520,6 @@ ApplicationWindow {
                 gallery:root.photoGallery
                 picture:viewportView
                 processed:!pane.original && !pane.ai
-                onOpened:monitorCamera.title=studio.aliasName()
                 onConfigureSource:wall.openSource(0)
                 onConfigureAnalysis:analysis.open()
             }
@@ -534,8 +533,7 @@ ApplicationWindow {
         readonly property bool masked:analysis.masked
         readonly property bool filtering:analysis.filtering
         readonly property bool ai:root.aiOn
-        property string title:studio.aliasName()
-        property string registered:studio.registeredName()
+        property string title:studio.channelName()
         property var streamInfo:studio.streamOptions()
         property bool canPan:false
         property bool canZoom:false
@@ -561,7 +559,7 @@ ApplicationWindow {
                 monitorCamera.motorBusy=busy
             }
             function onQualityChanged(){monitorCamera.streamInfo=studio.streamOptions()}
-            function onRegistrationChanged(name){monitorCamera.registered=name}
+            function onChannelNameChanged(){monitorCamera.title=studio.channelName()}
             function onRecording(text,active){monitorCamera.recordStatus=text;monitorCamera.active=active}
         }
     }
@@ -588,11 +586,6 @@ ApplicationWindow {
             MouseArea { anchors.fill:parent; onClicked:enlarged.close() }
         }
     }
-    property bool busyNetwork: false
-    property bool resolving: false
-    property bool remote: false
-    property var profiles: []
-    property string selectedCamera: ""
     function reloadEvents() { eventRows=studio.events() }
     Connections {
         target:languages
@@ -608,61 +601,7 @@ ApplicationWindow {
         if(page===6) library.reload()
         if(page===8) gallery.reload()
     }
-    Dialog {
-        id: networkDialog
-        anchors.centerIn: parent
-        modal: true
-        width: 500
-        title: qsTr("Câmeras na rede local")
-        closePolicy: root.busyNetwork ? Popup.NoAutoClose : Popup.CloseOnEscape
-        contentItem: ColumnLayout {
-            spacing: 14
-            Txt {
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                text: root.busyNetwork ? (root.resolving ? qsTr("Obtendo transmissão…") : qsTr("Procurando câmeras ONVIF…")) :
-                      root.profiles.length ? qsTr("Escolha um perfil autorizado. A resolução anunciada pode variar.") :
-                      qsTr("Nenhum perfil acessível. Confira a rede e o suporte a ONVIF.")
-            }
-            Pick {
-                id: streams
-                Layout.fillWidth: true
-                visible: count>0
-                translateOptions:false
-                model: root.profiles
-                enabled: !root.busyNetwork
-            }
-            RowLayout {
-                enabled: !root.busyNetwork
-                ActionButton { text:"Fechar"; onClicked:networkDialog.close() }
-                Item { Layout.fillWidth:true }
-                ActionButton { text:"Buscar"; onClicked:{root.busyNetwork=true; studio.discover()} }
-                ActionButton {
-                    primary:true
-                    enabled: streams.currentIndex>=0
-                    text:"Conectar"; glyph:"Wi-Fi"
-                    onClicked:{
-                        root.selectedCamera=streams.currentText
-                        root.busyNetwork=true
-                        root.resolving=true
-                        studio.connectProfile(streams.currentIndex)
-                    }
-                }
-            }
-        }
-    }
     Connections {
-        function onDiscovered(names) {
-            root.busyNetwork=false
-            root.profiles=names
-            streams.currentIndex=names.length>1 && names[0].split(" ")[0]===names[1].split(" ")[0] ? 1 : Math.min(0,names.length-1)
-        }
-        function onConnectionDone() {
-            root.busyNetwork=false
-            root.resolving=false
-            root.remote=true
-            networkDialog.close()
-        }
         target: studio
         function onAiResult(data) {
             root.result=data
@@ -674,7 +613,6 @@ ApplicationWindow {
         function onUpdateView(state) {
             if (state.eventCount!==root.dataState.eventCount && root.page===1) root.reloadEvents()
             root.dataState = state
-            if (!state.running) root.remote=false
             if (!state.running) root.sessionRows = studio.history()
         }
         function onNotice(message) { root.alert(message) }
@@ -784,7 +722,7 @@ ApplicationWindow {
             }
         }
         StackLayout {
-            currentIndex: root.helping ? 7:root.page
+            currentIndex: root.helping ? 7:root.page===10 ? 9:root.page
             Layout.fillHeight: true
             Layout.fillWidth: true
             Layout.margins: root.presenting ? 0:root.availableWidth<1050 ? 14:24
@@ -855,7 +793,9 @@ ApplicationWindow {
                             Layout.minimumWidth: 80
                             translateOptions:false
                             model: studio.devices()
-                            displayText: root.remote ? root.selectedCamera : root.activeSource && root.dataState.meta && String(root.dataState.meta.source).endsWith("Arquivo") ? qsTr("Arquivo local") : count ? currentText : qsTr("Sem câmera")
+                            displayText: root.activeSource && root.dataState.meta?.source?.startsWith("C1 · Rede") ? monitorCamera.title :
+                                         root.activeSource && root.dataState.meta?.source?.startsWith("C1 · Arquivo") ? qsTr("Arquivo local") :
+                                         count ? currentText : qsTr("Sem câmera")
                             enabled: !root.activeSource
                         }
                         ActionButton {
@@ -881,11 +821,7 @@ ApplicationWindow {
                         ActionButton {
                             text:"Rede local"; glyph:"Wi-Fi"; compact:root.availableWidth<1020
                             enabled: !root.activeSource
-                            onClicked:{
-                                root.busyNetwork=true
-                                networkDialog.open()
-                                studio.discover()
-                            }
+                            onClicked:wall.searchNetwork()
                         }
                         ActionButton { text:"Abrir vídeo"; compact:root.availableWidth<950; enabled:!root.activeSource; onClicked:video.open() }
                         ActionButton { text:"Salvar par"; compact:root.availableWidth<950; enabled:root.hasFrame && analysis.filtering; onClicked:saveFolder.open() }
@@ -1292,6 +1228,7 @@ ApplicationWindow {
                 }
             }
             Photos { id:gallery; host:root; objectName:"gallery" }
+            Maps {host:root;mosaic:wall}
         }
     }
     Item {

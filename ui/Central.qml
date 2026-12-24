@@ -31,6 +31,7 @@ Dialog {
     function reload(){devices=studio.savedDevices();refresh()}
     function select(i){slot=i;nameEdit.text=channels[i].registeredName();status=""}
     onOpened:{select(slot);reload()}
+    CameraDetails {id:identity;theme:hub.host}
     Timer { interval:1000; repeat:true; running:hub.visible; onTriggered:hub.refresh() }
     component Btn:AppButton {theme:hub.host}
     component Txt:Label {color:hub.host.ink; elide:Text.ElideRight; textFormat:Text.PlainText}
@@ -118,6 +119,8 @@ Dialog {
         Rectangle {Layout.fillWidth:true;height:1;color:hub.host.line}
         RowLayout {
             Txt {text:qsTr("Fonte de C")+(hub.slot+1);font.bold:true}
+            Btn {text:"Identificação da fonte";glyph:"Sobre";compact:true;enabled:!!hub.current.ready
+                onClicked:identity.inspect(channels[hub.slot].cameraDetails())}
             TextField {id:nameEdit;Layout.fillWidth:true; maximumLength:48;placeholderText:hub.current.ready ? qsTr("Nome para salvar a fonte e seus ajustes"):qsTr("Abra uma fonte no mosaico e aguarde a imagem");enabled:!!hub.current.ready}
             Btn {
                 text:hub.current.registered ? "Atualizar cadastro":"Cadastrar"

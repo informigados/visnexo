@@ -4,7 +4,7 @@ Visnexo processes video, motion, and detector results on the device where the ap
 
 When you open a network camera or start ONVIF discovery, Visnexo communicates with cameras and recorders on your local network. The app accesses a local camera when you choose it. The operating system may request permission for this access.
 
-Visnexo stores settings, saved camera profiles, event records, and captures in the application data location for your operating-system account. Recordings, exports, and secondary copies use the folders you choose. If you choose a folder synced by another provider, that provider may upload the files under its own privacy terms. Diagnostic exports omit camera names and addresses.
+Visnexo stores settings, saved camera profiles, event records, captures, and site plans in the application data location for your operating-system account. Imported plan images are copied into this local storage along with drawn areas and camera positions. Recordings, exports, and secondary copies use the folders you choose. If you choose a folder synced by another provider, that provider may upload the files under its own privacy terms. Diagnostic exports omit camera names and addresses.
 
 Use the application's media and activity controls to move supported records to the trash or delete them. You can also delete exported files and recordings from their destination folders. Retention of a copy in a shared or synced location depends on that service and your settings.
 

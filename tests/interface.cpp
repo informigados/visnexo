@@ -23,6 +23,7 @@ QSqlDatabase database();
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QJSValue>
 
 static QQuickItem* findItem(QQuickItem* parent,QString name) {
     if (parent->objectName()==name) return parent;
@@ -590,6 +591,92 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
        wall->property("stalledOnly").toBool() || !card(0)->isVisible())return 258;
     wall->setProperty("runningChannels",normalChannels);
     wall->setProperty("recordingChannels",normalRecording);
+    if(!QMetaObject::invokeMethod(wall,"openSource",Q_ARG(QVariant,1)))return 264;
+    QTest::qWait(130);
+    if(!clickMosaic("manualCameraNetwork"))return 265;
+    auto address=findItem(window->contentItem(),"cameraNetworkAddress");
+    auto feedback=findItem(window->contentItem(),"cameraNetworkFeedback");
+    if(!address || !address->isVisible() || !feedback)return 266;
+    address->setProperty("text","http://8.8.8.8/onvif/device_service");
+    if(!clickMosaic("openCameraNetwork") || !feedback->isVisible() ||
+       channel(1)->health()["running"].toBool())return 267;
+    auto sourceDialog=card(1)->findChild<QObject*>("mosaicSource1");
+    if(!sourceDialog || !QMetaObject::invokeMethod(sourceDialog,"close"))return 268;
+    auto identity=wall->findChild<QObject*>("mosaicCameraIdentity");
+    const QVariant details=QVariantMap{{"manufacturer","Fixture"},{"model","VC-01"},{"firmware","2.7"}};
+    if(!identity || !QMetaObject::invokeMethod(identity,"inspect",Q_ARG(QVariant,details)) ||
+       !identity->property("visible").toBool())return 269;
+    QTest::qWait(80);
+    auto model=findItem(window->contentItem(),"cameraDetail_model");
+    if(!model || !model->isVisible() || model->property("text").toString()!="VC-01" ||
+       !QMetaObject::invokeMethod(identity,"close"))return 272;
+    auto mapStudio=channel(0);
+    QImage samplePlan(700,450,QImage::Format_RGB32);
+    samplePlan.fill(Qt::white);
+    const auto imagePath=dir+"/floor-plan-test.png";
+    if(!samplePlan.save(imagePath))return 273;
+    const auto imported=mapStudio->importFloorPlan(QUrl::fromLocalFile(imagePath),"Residência");
+    const auto drawn=mapStudio->createFloorPlan("Sítio",2);
+    if(imported.isEmpty() || drawn.isEmpty() || !QFile::remove(imagePath) ||
+       floorPlanImage(imported).size()!=samplePlan.size() ||
+       !mapStudio->renameFloorPlan(imported,"Empresa") || !mapStudio->createFloorPlan("empresa",0).isEmpty() ||
+       mapStudio->placeFloorPlanPin(drawn,1,1.1,0.5) || !mapStudio->placeFloorPlanPin(drawn,1,0.5,0.5))return 274;
+    window->setProperty("page",10);
+    QTest::qWait(150);
+    auto maps=findItem(window->contentItem(),"floorMaps");
+    if(!maps || !maps->isVisible() || !maps->setProperty("planId",drawn))return 275;
+    auto paper=findItem(window->contentItem(),"floorMapPaper");
+    auto pin=findItem(window->contentItem(),"floorPin1");
+    if(!paper || !paper->isVisible() || !pin || !pin->isVisible() || paper->width()<100)return 276;
+    auto drag=[&](QPoint from,QPoint to){
+        QTest::mousePress(window,Qt::LeftButton,{},from);
+        QTest::mouseMove(window,to,40);
+        QTest::mouseRelease(window,Qt::LeftButton,{},to);
+    };
+    const auto pinCenter=pin->mapToScene(pin->boundingRect().center()).toPoint();
+    drag(pinCenter,pinCenter+QPoint(38,20));
+    const auto moved=mapStudio->floorPlanPins(drawn).first().toMap();
+    if(moved["x"].toDouble()<=0.5 || moved["y"].toDouble()<=0.5)return 277;
+    maps->setProperty("editingAreas",true);
+    QTest::qWait(100);
+    if(!clickMosaic("floorMapDrawArea"))return 278;
+    const auto areaStart=paper->mapToScene(QPointF(paper->width()*0.12,paper->height()*0.14)).toPoint();
+    const auto areaEnd=paper->mapToScene(QPointF(paper->width()*0.45,paper->height()*0.36)).toPoint();
+    drag(areaStart,areaEnd);
+    QTest::qWait(130);
+    auto areaName=findItem(window->contentItem(),"floorMapAreaName");
+    if(!areaName || !areaName->isVisible())return 279;
+    areaName->setProperty("text","Frente");
+    if(!clickMosaic("floorMapSaveArea") || mapStudio->floorPlanAreas(drawn).size()!=1)return 280;
+    const auto area=mapStudio->floorPlanAreas(drawn).first().toMap();
+    if(area["name"].toString()!="Frente" || area["w"].toDouble()<0.3 ||
+       mapStudio->floorPlanPins(drawn).first().toMap()!=moved)return 281;
+    if(mapStudio->setFloorPlanScale(drawn,0.01,40) ||
+       !mapStudio->setFloorPlanScale(drawn,120,60) ||
+       !mapStudio->setFloorPlanLocation(drawn,"Edifício","2") ||
+       !mapStudio->setFloorPlanLocation(imported,"Edifício","1"))return 286;
+    const auto landmark=mapStudio->saveFloorPlanArea(drawn,{},"Portão",0.1,0.7,0.06,0.01,3);
+    if(landmark.isEmpty() || mapStudio->floorPlanAreas(drawn).last().toMap()["kind"].toInt()!=3 ||
+       !QMetaObject::invokeMethod(maps,"reload"))return 287;
+    if(mapStudio->floorPlanPins(drawn).first().toMap()!=moved || !clickMosaic("floorMapZoomIn"))return 288;
+    if(maps->property("zoom").toDouble()<=1 || mapStudio->floorPlanPins(drawn).first().toMap()!=moved)return 289;
+    if(!QMetaObject::invokeMethod(maps,"setZoom",Q_ARG(QVariant,1.0)) ||
+       !QMetaObject::invokeMethod(maps,"selectSite",Q_ARG(QVariant,QString("Edifício"))))return 290;
+    const auto visiblePlans=maps->property("visiblePlans").value<QJSValue>().toVariant().toList();
+    if(visiblePlans.size()!=2 || visiblePlans.first().toMap()["id"].toString()!=imported)return 291;
+    QTest::qWait(120);
+    if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW"))window->grabWindow().save("maps.png");
+    QTest::keyClick(window,Qt::Key_F1);
+    QTest::qWait(130);
+    if(window->property("page").toInt()!=9 || !clickMosaic("helpOpenPage") || window->property("page").toInt()!=10)return 282;
+    pin=findItem(window->contentItem(),"floorPin1");
+    if(!pin || !pin->isVisible())return 284;
+    pin->forceActiveFocus();
+    QTest::keyClick(window,Qt::Key_Return);
+    if(window->property("page").toInt()!=5 || wall->property("solo").toInt()!=1)return 285;
+    wall->setProperty("solo",-1);
+    if(!mapStudio->removeFloorPlan(drawn) || !mapStudio->floorPlanAreas(drawn).isEmpty() ||
+       !mapStudio->floorPlanPins(drawn).isEmpty() || !mapStudio->removeFloorPlan(imported))return 283;
     auto library=window->findChild<QObject*>("library");
     library->setProperty("folder",QUrl::fromLocalFile(dir));
     window->setProperty("page",6);
@@ -654,6 +741,10 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     targetChannel->stop();
     if(!QTest::qWaitFor([&]{return !targetChannel->health()["running"].toBool();},3000)) return 94;
     if(!targetChannel->saveDevice("Renomeada") || targetChannel->savedDevices().size()!=1) return 95;
+    targetChannel->renameChannel("Entrada");
+    if(targetChannel->channelName()!="Entrada" || targetChannel->registeredName()!="Renomeada")return 270;
+    targetChannel->renameChannel({});
+    if(targetChannel->channelName()!="Renomeada")return 271;
     if(QProcess::execute(QCoreApplication::applicationFilePath(),{"--verify-profile",dir,id})!=0) return 99;
     QSqlQuery query(database());
     if(!query.exec("SELECT payload FROM devices") || !query.next() || query.value(0).toByteArray().contains("negative.avi")) return 96;
@@ -757,7 +848,7 @@ int main(int argc, char** argv) {
             click(option);
             if(menu->property("currentIndex").toInt()!=i || about->property("currentIndex").toInt()!=i ||
                 QSettings().value("language").toString()!=codes[i])return 183;
-            for(int page:{7,9,8,5,0,6,1,2,3,4}){
+            for(int page:{7,9,8,5,10,0,6,1,2,3,4}){
                 window->setProperty("page",page);
                 QTest::qWait(65);
                 if(page==4){
@@ -819,7 +910,7 @@ int main(int argc, char** argv) {
                 auto tabs=findItem(window->contentItem(),"sectionTabs");
                 if(!tabs)return 163;
                 const auto tabsBounds=tabs->mapRectToScene(tabs->boundingRect());
-                for(int page=0;page<10;++page){
+                for(int page=0;page<11;++page){
                     window->setProperty("page",page);
                     QTest::qWait(55);
                     auto active=findItem(window->contentItem(),"navigation"+QString::number(page));

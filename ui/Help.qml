@@ -30,12 +30,30 @@ ColumnLayout {
              body:qsTr("Escolha o tamanho da grade e o primeiro canal. O Mosaico organiza até 32 canais, com até 16 por página. Use as setas, Page Up ou Page Down para navegar. Somente canais ativos reúne as fontes em execução e preenche a grade em ordem. Em tela cheia, o botão Controles alterna os comandos sobre as imagens. Clique duas vezes para isolar um canal e pressione Esc para voltar à grade.")+" "+qsTr("Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, buscar câmeras ONVIF, abrir um arquivo ou informar uma URL RTSP, HTTP ou HTTPS. Para uma URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmeras, salve fontes e ajustes e acompanhe CPU, memória e perdas de quadros.")},
             {heading:qsTr("Controles da câmera"),
              body:qsTr("Abra a mira para tirar uma foto, gravar ou iniciar um clipe de 15 s. A prévia SD, HD ou UHD altera apenas a exibição. A resolução da fonte afeta a análise e a gravação. O PTZ depende de suporte ONVIF e fica bloqueado com a máscara ativa.")},
+            {heading:qsTr("Câmera ou gravador por endereço"),
+             body:qsTr("Em Fonte, selecione Conexão por endereço. Para ONVIF, informe o endereço do serviço, use a conta local do dispositivo e clique em Buscar perfis. Para um perfil RTSP de fabricante, informe o IP privado e a porta. Use o canal do gravador e o fluxo secundário quando disponíveis. A URL de vídeo aceita um endereço fornecido pelo fabricante. Preencha a senha no campo separado. A disponibilidade depende do modelo e do firmware.")},
+            {heading:qsTr("Identificação da fonte"),
+             body:qsTr("Use Buscar ONVIF para encontrar equipamentos. Se a câmera pedir login, escolha seu endereço em Dispositivos encontrados na rede e informe a conta local. Também é possível informar apenas o IP e a porta ONVIF. Abra Identificação da fonte para ver os dados anunciados pelo equipamento e a resolução recebida. Em Nome do canal, grave um nome como Entrada ou Estoque. Use Renomear com o campo vazio para voltar ao nome do cadastro ou do canal.")},
             {heading:qsTr("Conjuntos do mosaico"),
              body:qsTr("Abra Conjuntos no Mosaico para salvar canais na ordem desejada e alternar entre grupos. Escolha Todos os canais para voltar à grade geral. O conjunto selecionado é lembrado ao reabrir o Visnexo.")},
             {heading:qsTr("Estado dos canais"),
              body:qsTr("O resumo do Mosaico conta os canais com vídeo, as gravações ativas e as fontes que pararam de receber quadros em todas as páginas do conjunto. Use Sem novos quadros para localizar esses canais e clique novamente para voltar à grade.")},
             {heading:qsTr("Tela cheia"),
              body:qsTr("Dê dois cliques para ampliar e repita para ocupar a tela inteira. F11 projeta a grade. Esc volta uma etapa. Use a roda para zoom e arraste para reposicionar a imagem.")+" "+qsTr("Em tela cheia, ative a rotação automática para alternar as páginas a cada 15 segundos. A rotação pausa ao ampliar um canal ou filtrar fontes sem novos quadros. Ao sair da tela cheia, a rotação é desativada.")}
+        ]},
+        {page:10,name:"Mapas",title:qsTr("Mapas"),sections:[
+            {heading:qsTr("Criar ou importar uma planta"),
+             body:qsTr("Em Monitoramento → Mapas, selecione Adicionar planta. Para desenhar, escolha Criar planta e selecione o formato horizontal, vertical ou panorâmico. Para usar uma planta existente, importe uma imagem PNG, JPEG ou BMP. A imagem é copiada para o acervo local. Use o seletor para alternar entre plantas de andares, imóveis ou instalações diferentes.")},
+            {heading:qsTr("Desenhar e organizar áreas"),
+             body:qsTr("Em Áreas, arraste na planta e escolha o tipo do elemento: área, parede, porta ou portão. Você pode editar o nome, o tipo e os limites ou remover o elemento. Com a escala definida, use Inserir por medidas ou Edite o elemento para informar posição, largura e altura em metros.")},
+            {heading:qsTr("Escala, zoom e andares"),
+             body:qsTr("Em Dimensões da planta, digite a largura e a altura reais de toda a planta. A escala usa a borda esquerda e o topo como origem. A grade das plantas desenhadas acompanha as medidas. Em plantas importadas, informe as medidas correspondentes às bordas da imagem. Use os botões de zoom ou Ctrl e a roda para ampliar, arraste o fundo ou use as barras para navegar e clique em Ajustar à tela para voltar à visão geral.")+" "+
+                 qsTr("Use Local e andar para associar plantas a um mesmo prédio, residência ou propriedade. Escolha um local existente ao cadastrar outros andares e use o filtro de locais para ver apenas suas plantas. Subsolos, térreos e áreas externas também podem receber nomes próprios.")},
+            {heading:qsTr("Posicionar e abrir câmeras"),
+             body:qsTr("Em Câmeras, escolha um canal e clique em Adicionar câmera. Arraste o marcador ou use as setas do teclado quando ele estiver em foco. Dê dois cliques no marcador ou selecione Abrir canal para ampliar o canal no Mosaico. Cada posição fica salva proporcionalmente à planta. Use Remover marcador para retirar só a marcação.")+" "+
+                 qsTr("Se a escala estiver definida, abra Posição da câmera para digitar as distâncias da esquerda e do topo em metros.")},
+            {heading:qsTr("Estados dos canais"),
+             body:qsTr("Verde indica vídeo ativo, cinza indica canal inativo e azul indica uma fonte abrindo. Amarelo indica falta de quadros ou reconexão. Vermelho indica erro da fonte ou da gravação. A lista e o marcador identificam o estado, e a planta pode ser renomeada ou excluída mantendo as câmeras e as gravações.")}
         ]},
         {page:6,name:"Gravações",title:qsTr("Gravações"),sections:[
             {heading:qsTr("Escolher o destino"),

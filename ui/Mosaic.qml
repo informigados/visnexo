@@ -14,6 +14,13 @@ ColumnLayout {
         const card=cards.itemAt(index)
         if(card)card.openSource()
     }
+    function searchNetwork(){
+        const card=cards.itemAt(0)
+        if(card){
+            card.openSource()
+            card.searchNetwork()
+        }
+    }
     function captureVisible(){
         let indices=[]
         for(let i=0;i<cards.count;i++){
@@ -60,8 +67,23 @@ ColumnLayout {
     }
     function channelLabel(index){
         const card=cards.itemAt(index)
-        const label=card ? card.registered || card.title:""
+        const label=card ? card.title:""
         return host.channelCodes[index]+(label && label!==host.channelNames[index] ? " · "+label:"")
+    }
+    function channelHealth(index){
+        const card=cards.itemAt(index)
+        if(!card)return 0
+        if(!runningChannels[index] && host.severity(card.state.message)==="error")return 4
+        if(card.state.storageError)return 5
+        if(!runningChannels[index])return 0
+        if(String(card.state.message).startsWith("Reconectando"))return 6
+        if(card?.stalled)return 3
+        return card?.hasVideo ? 1:2
+    }
+    function showChannel(index){
+        stalledOnly=false
+        solo=index
+        host.selectTab(5)
     }
     Settings {
         category:"Mosaic"
@@ -120,7 +142,7 @@ ColumnLayout {
     }
     Timer {
         interval:1000;repeat:true;triggeredOnStart:true
-        running:wall.visible && Object.keys(wall.runningChannels).length>0
+        running:(wall.visible || wall.host.page===10) && Object.keys(wall.runningChannels).length>0
         onTriggered:{
             for(const index of Object.keys(wall.runningChannels)){
                 const card=cards.itemAt(Number(index))
@@ -173,6 +195,7 @@ ColumnLayout {
     }
     component Btn:AppButton {theme:wall.host}
     Central {id:hub;host:wall.host}
+    CameraDetails {id:identity;objectName:"mosaicCameraIdentity";theme:wall.host}
     MosaicGroups {id:groups;host:wall.host;mosaic:wall;objectName:"mosaicGroupsDialog"}
     RowLayout {
         visible:!wall.clean
@@ -231,7 +254,7 @@ ColumnLayout {
                 readonly property var channel:channels[index]
                 property var state:({frames:0,running:false,message:"Sem fonte"})
                 property var result:({})
-                property string title:channel.aliasName()
+                property string title:channel.channelName()
                 property bool ai:index===0 ? wall.host.aiOn : false
                 property bool busy:false
                 property bool active:false
@@ -253,7 +276,16 @@ ColumnLayout {
                 property bool motorBusy:false
                 function openSource(){
                     usb.model=channel.devices()
+                    aliasField.text=channel.aliasName()===wall.host.channelNames[index] ? "" : channel.aliasName()
                     setup.open()
+                }
+                function searchNetwork(){
+                    if(state.running || busy)return
+                    networkMode.checked=false
+                    card.profiles=[]
+                    card.endpoints=[]
+                    busy=true
+                    channel.discover()
                 }
                 readonly property bool masked:index ? settings.masked:wall.primaryAnalysis.masked
                 readonly property bool filtering:index ? settings.filtering:wall.primaryAnalysis.filtering
@@ -267,8 +299,8 @@ ColumnLayout {
                     function onPresentationToolsChanged(){if(wall.clean && !wall.presentationTools && tools.opened)tools.close()}
                 }
                 property var profiles:[]
+                property var endpoints:[]
                 objectName:"mosaicCard"+index
-                property string registered:channel.registeredName()
                 property bool stalled:false
                 readonly property bool hasVideo:!!state.frames
                 readonly property rect cell:wall.bounds(index,grid.width,grid.height)
@@ -281,7 +313,7 @@ ColumnLayout {
                 color:wall.clean ? "black":wall.host.surface; radius:wall.clean ? 0:10; border.width:wall.clean ? 0:1; border.color:wall.host.line
                 Connections {
                     target:card.channel
-                    function onRegistrationChanged(name){card.registered=name}
+                    function onChannelNameChanged(){card.title=card.channel.channelName()}
                     function onProfileLoaded(v){
                         if(card.index){
                             card.ai=false
@@ -311,8 +343,18 @@ ColumnLayout {
                         }
                     }
                     function onNotice(text){if(card.index>0) wall.host.alert(text)}
-                    function onDiscovered(names){card.profiles=names; card.busy=false}
-                    function onConnectionDone(){card.busy=false; setup.close()}
+                    function onDiscovered(names){
+                        card.profiles=names
+                        card.endpoints=card.channel.discoveredEndpoints()
+                        card.busy=false
+                        if(networkMode.checked && !names.length)
+                            networkFeedback.text=qsTr("Nenhum perfil retornado. Confira o endereço, a conta local e se o ONVIF está ativo.")
+                    }
+                    function onConnectionDone(resolved){
+                        card.busy=false
+                        if(resolved)setup.close()
+                        else if(networkMode.checked)networkFeedback.text=qsTr("Transmissão indisponível ou protegida")
+                    }
                 }
                 ColumnLayout {
                     anchors.fill:parent; anchors.margins:wall.clean ? 0:card.small ? 3:9;spacing:wall.clean ? 0:3
@@ -321,7 +363,7 @@ ColumnLayout {
                         spacing:card.small ? 1:4
                         Label {
                             Layout.fillWidth:true; elide:Text.ElideRight; font.bold:true
-                            readonly property string channelName:card.registered || card.title
+                            readonly property string channelName:card.title
                             text:"C"+(card.index+1)+(card.active ? "  ● REC":"")+
                                  (card.width<220 || !channelName || channelName==="Canal "+(card.index+1) ? "" : "  ·  "+channelName)
                             textFormat:Text.PlainText
@@ -442,17 +484,23 @@ ColumnLayout {
                 }
                 Dialog {
                     id:setup
+                    objectName:"mosaicSource"+card.index
                     parent:Overlay.overlay; anchors.centerIn:parent; modal:true
-                    width:660; title:qsTr("Fonte  ·  C")+(card.index+1)
+                    width:Math.min(660,parent.width-24); title:qsTr("Fonte  ·  C")+(card.index+1)
+                    onClosed:{
+                        localPassword.clear()
+                        networkFeedback.text=""
+                    }
                     contentItem:ColumnLayout {
                         spacing:12
                         RowLayout {
-                            TextField { id:aliasField; text:card.title; maximumLength:30; Layout.fillWidth:true; placeholderText:qsTr("Nome do canal") }
-                            Btn { text:"Renomear"; glyph:"Revisar"; onClicked:{card.channel.renameChannel(aliasField.text);card.title=card.channel.aliasName()} }
+                            TextField { id:aliasField; maximumLength:30; Layout.fillWidth:true; placeholderText:qsTr("Nome do canal");Accessible.name:placeholderText;onAccepted:card.channel.renameChannel(text) }
+                            Btn { text:"Renomear"; glyph:"Revisar"; onClicked:card.channel.renameChannel(aliasField.text) }
                         }
                         ColumnLayout {
                             enabled:!card.state.running && !card.busy
                             RowLayout {
+                                visible:!networkMode.checked
                                 Choice { id:usb; translateOptions:false; Layout.fillWidth:true;Layout.minimumWidth:80;implicitWidth:120 }
                                 Choice { id:size; model:wall.host.usbSizes; implicitWidth:211 }
                                 Choice { id:rate; model:["FPS auto","10","15","25","30"]; implicitWidth:110 }
@@ -462,15 +510,110 @@ ColumnLayout {
                                 }
                             }
                             RowLayout {
-                                Btn { text:"Buscar ONVIF"; glyph:"Wi-Fi"; onClicked:{card.busy=true;card.channel.discover()} }
-                                Choice { id:profiles; translateOptions:false; model:card.profiles; Layout.fillWidth:true;implicitWidth:210; displayText:card.busy ? qsTr("Buscando…") : count ? currentText : qsTr("Sem perfil") }
-                                Btn { text:"Conectar"; glyph:"Link"; enabled:profiles.currentIndex>=0; onClicked:{card.busy=true;card.channel.connectProfile(profiles.currentIndex)} }
+                                Btn { visible:!networkMode.checked; text:"Buscar ONVIF"; glyph:"Wi-Fi";compact:profiles.currentIndex>=0;onClicked:card.searchNetwork() }
+                                Choice { id:profiles; visible:!networkMode.checked || method.currentIndex===0; translateOptions:false; model:card.profiles; Layout.fillWidth:true;implicitWidth:140; displayText:card.busy ? qsTr("Buscando…") : count ? currentText : qsTr("Sem perfil") }
+                                Btn {visible:profiles.visible && profiles.currentIndex>=0;text:"Identificação da fonte";glyph:"Sobre";compact:true;onClicked:identity.inspect(card.channel.cameraDetails(profiles.currentIndex))}
+                                Btn { visible:profiles.visible; text:"Conectar"; glyph:"Link"; enabled:profiles.currentIndex>=0; onClicked:{card.busy=true;card.channel.connectProfile(profiles.currentIndex)} }
+                                Btn {
+                                    id:networkMode
+                                    objectName:"manualCameraNetwork"
+                                    text:"Conexão por endereço";glyph:"Wi-Fi";compact:profiles.visible && profiles.currentIndex>=0;checkable:true;selected:checked
+                                    onClicked:{
+                                        localPassword.clear()
+                                        networkFeedback.text=""
+                                    }
+                                }
                             }
-                            RowLayout {
-                                TextField { id:url; placeholderText:qsTr("RTSP, HTTP ou HTTPS · IP privado sem credenciais"); Layout.fillWidth:true }
-                                Btn { text:"Abrir URL"; glyph:"Link"; enabled:url.text.length>0; onClicked:{card.channel.stream(url.text);url.clear();setup.close()} }
+                            Choice {
+                                id:detected
+                                visible:count>0
+                                model:card.endpoints
+                                currentIndex:-1
+                                translateOptions:false
+                                Layout.fillWidth:true
+                                Accessible.name:qsTr("Dispositivos encontrados na rede")
+                                displayText:qsTr("Dispositivos encontrados na rede")+" ("+count+")"
+                                onActivated:{
+                                    networkMode.checked=true
+                                    method.currentIndex=0
+                                    card.profiles=[]
+                                    address.text=currentText
+                                    localUser.clear()
+                                    localPassword.clear()
+                                    networkFeedback.text=""
+                                }
                             }
-                            Btn { text:"Abrir vídeo"; onClicked:file.open() }
+                            ColumnLayout {
+                                visible:networkMode.checked
+                                Layout.fillWidth:true
+                                Choice {
+                                    id:method
+                                    objectName:"cameraNetworkMethod"
+                                    model:["ONVIF","URL de vídeo","TP-Link Tapo · RTSP","Hikvision / HiLook · RTSP",
+                                           "Intelbras / Dahua · RTSP","EZVIZ · RTSP","TP-Link Tapo · Lente teleobjetiva"]
+                                    Layout.fillWidth:true
+                                    Accessible.name:qsTr("Método de conexão")
+                                    onActivated:{address.clear();card.profiles=[];networkFeedback.text=""}
+                                }
+                                TextField {
+                                    id:address
+                                    objectName:"cameraNetworkAddress"
+                                    Layout.fillWidth:true
+                                    maximumLength:512
+                                    placeholderText:method.currentIndex===0 ? "192.168.1.20:2020" :
+                                                    method.currentIndex===1 ? qsTr("RTSP, HTTP ou HTTPS · IP privado sem credenciais") :
+                                                    "192.168.1.20:554"
+                                    Accessible.name:qsTr("Endereço da câmera ou do gravador")
+                                }
+                                RowLayout {
+                                    TextField {
+                                        id:localUser
+                                        Layout.fillWidth:true; maximumLength:128
+                                        placeholderText:qsTr("Usuário local"); Accessible.name:placeholderText
+                                    }
+                                    TextField {
+                                        id:localPassword
+                                        Layout.fillWidth:true; maximumLength:128;echoMode:TextInput.Password
+                                        placeholderText:qsTr("Senha local"); Accessible.name:placeholderText
+                                    }
+                                }
+                                RowLayout {
+                                    visible:(method.currentIndex>=2 && method.currentIndex<=4) || method.currentIndex===6
+                                    Label { visible:channelField.visible; text:qsTr("Canal do gravador") }
+                                    SpinBox { id:channelField; visible:method.currentIndex===3 || method.currentIndex===4; from:1;to:256;Accessible.name:qsTr("Canal do gravador") }
+                                    CheckField { id:secondaryStream;text:qsTr("Fluxo secundário") }
+                                }
+                                Label {
+                                    id:networkFeedback
+                                    objectName:"cameraNetworkFeedback"
+                                    visible:text.length>0; Layout.fillWidth:true; wrapMode:Text.WordWrap
+                                    color:wall.host.ink
+                                    Accessible.role:Accessible.StaticText
+                                }
+                                Btn {
+                                    objectName:"openCameraNetwork"
+                                    text:method.currentIndex===0 ? "Buscar perfis":"Abrir transmissão"
+                                    glyph:"Link";enabled:address.text.trim().length>0
+                                    onClicked:{
+                                        networkFeedback.text=""
+                                        if(method.currentIndex===0){
+                                            if(card.channel.findCameraProfiles(address.text,localUser.text,localPassword.text)){
+                                                card.profiles=[]
+                                                card.busy=true
+                                                localPassword.clear()
+                                            } else networkFeedback.text=qsTr("Confira o endereço local e preencha usuário e senha juntos.")
+                                            return
+                                        }
+                                        const preset=["","","tapo","hikvision","realmonitor","ezviz","tapo-telephoto"][method.currentIndex]
+                                        if(card.channel.openCameraStream(address.text,preset,channelField.value,
+                                                                         method.currentIndex!==5 && secondaryStream.checked,
+                                                                         localUser.text,localPassword.text)){
+                                            setup.close()
+                                        } else networkFeedback.text=qsTr("Confira o endereço local e preencha usuário e senha juntos.")
+                                    }
+                                }
+                            }
+                            Btn { visible:!networkMode.checked; text:"Abrir vídeo"; onClicked:file.open() }
                         }
                         RowLayout {
                             visible:card.index>0
@@ -480,6 +623,7 @@ ColumnLayout {
                         Label { visible:card.index===0; text:qsTr("Ajuste o filtro visual do canal 1 no Monitor.") }
                         RowLayout {
                             Btn { text:"Parar fonte"; glyph:"Fechar"; enabled:card.state.running; onClicked:card.channel.stop() }
+                            Btn { text:"Identificação da fonte";glyph:"Sobre"; enabled:!!card.state.frames || card.state.running;onClicked:identity.inspect(card.channel.cameraDetails()) }
                             Item { Layout.fillWidth:true }
                             Btn { text:"Fechar"; onClicked:setup.close() }
                         }

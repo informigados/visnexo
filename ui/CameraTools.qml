@@ -74,7 +74,7 @@ Popup {
         RowLayout {
             Label {
                 text:tools.ptzOnly ? qsTr("Controles de PTZ físico")+" · C"+(tools.tile.index+1) :
-                     "C"+(tools.tile.index+1)+"  ·  "+(tools.tile.registered || tools.tile.title)
+                     "C"+(tools.tile.index+1)+"  ·  "+tools.tile.title
                 font.bold:true;font.pixelSize:16;Layout.fillWidth:true;elide:Text.ElideRight;textFormat:Text.PlainText
                 Layout.preferredHeight:34
                 verticalAlignment:Text.AlignVCenter
