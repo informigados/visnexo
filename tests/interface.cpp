@@ -1033,7 +1033,8 @@ int main(int argc, char** argv) {
             return true;
         };
         auto policy=studio.eventPolicy;
-        if(!policy->enabled() || policy->interval()!=0 || !click("eventInterval") ||
+        if(!policy->enabled() || policy->interval()!=30 || !click("eventInterval") ||
+           !click("eventIntervalOption1") || policy->interval()!=10 || !click("eventInterval") ||
            !click("eventIntervalOption2") || policy->interval()!=30)return 191;
         if(!policy->accepts(0,-1) || policy->accepts(30099,100) || !policy->accepts(30100,100))return 192;
         if(!click("logEvents") || policy->enabled() || EventPolicy().enabled() || EventPolicy().interval()!=30)return 193;
@@ -1043,7 +1044,7 @@ int main(int argc, char** argv) {
         if(!window->property("helping").toBool() || !window->grabWindow().save(output.filePath("guide.png")))return 194;
         auto search=findItem(window->contentItem(),"helpSearch");
         if(!search)return 195;
-        search->setProperty("text","resolucao PTZ");
+        search->setProperty("text","conjuntos mosaico");
         QTest::qWait(100);
         if(!click("helpOpenPage") || window->property("page").toInt()!=5)return 196;
         window->setProperty("page",1);
@@ -1058,8 +1059,15 @@ int main(int argc, char** argv) {
         if(!QTest::qWaitFor([&]{return done;},6000) || !motionSeen || !studio.events().isEmpty())return 198;
         QObject::disconnect(connection);
         if(!click("logEvents") || !policy->enabled())return 199;
+        studio.renameChannel("Entrada de teste");
+        studio.observe(1,true);
         studio.file(QUrl::fromLocalFile(path));
         if(!QTest::qWaitFor([&]{return studio.events().size()==1;},5000))return 200;
+        const auto event=studio.events().first().toMap();
+        if(event["source"].toString()!=QStringLiteral("C1 · Entrada de teste") || !event["picture"].toBool())return 292;
+        const auto space=studio.recordingSpace(QUrl::fromLocalFile(tmp.path()));
+        if(space["total"].toLongLong()<=0 || space["free"].toLongLong()<0 ||
+           !studio.recordingSpace(QUrl("https://example.com")).isEmpty())return 293;
         studio.stop();
         QTest::qWait(200);
         window->grabWindow().save(output.filePath("events.png"));

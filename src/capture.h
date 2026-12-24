@@ -23,13 +23,15 @@ struct Frame {
     int count = 0;
     double fps = 0;
     qint64 positionMs = -1;
+    double bitrateKbps = 0;
 };
+struct CaptureFormat { double playbackFps=0, bitrateKbps=0; };
 QStringList cameras(QStringList* ids=nullptr);
 using Reader = std::function<bool(cv::Mat&)>;
-using Open = std::function<Reader(const Source&, double&)>;
-using ChangeReader = std::function<bool(Source&,Reader&,cv::Mat&)>;
-bool replaceReader(Source& active,Reader& read,Source candidate,cv::Mat& first,const Open& open);
-Reader openDevice(const Source&, double&);
+using Open = std::function<Reader(const Source&,CaptureFormat&)>;
+using ChangeReader = std::function<bool(Source&,Reader&,cv::Mat&,CaptureFormat&)>;
+bool replaceReader(Source& active,Reader& read,Source candidate,cv::Mat& first,const Open& open,CaptureFormat* format=nullptr);
+Reader openDevice(const Source&,CaptureFormat&);
 QString run(Source source, std::stop_token stop, std::function<void(Frame)> publish,
             std::function<void(QString)> status, Open open = openDevice, ChangeReader change = {});
 }

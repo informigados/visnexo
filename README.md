@@ -18,9 +18,9 @@ Visnexo running in English with a local demo video and an optional AI detector. 
 
 ## 📥 Install on Windows
 
-Open the [1.5.0 release](https://github.com/informigados/visnexo/releases/tag/v1.5.0) and download `Visnexo-1.5.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
+Open the [1.6.0 release](https://github.com/informigados/visnexo/releases/tag/v1.6.0) and download `Visnexo-1.6.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
 
-For portable use, extract `Visnexo-1.5.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
+For portable use, extract `Visnexo-1.6.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
 
 ## 🖥️ What you can do
 

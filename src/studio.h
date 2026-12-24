@@ -92,6 +92,7 @@ public:
     Q_INVOKABLE bool findCameraProfiles(QString address,QString user,QString password);
     Q_INVOKABLE bool record(QUrl folder,QVariantMap options);
     Q_INVOKABLE QUrl recordingFolder(bool secondary) const;
+    Q_INVOKABLE QVariantMap recordingSpace(QUrl folder) const;
     Q_INVOKABLE bool saveRecordingFolder(QUrl folder,bool secondary);
     Q_INVOKABLE void pauseRecording(bool value) { recorder.pause(value); }
     Q_INVOKABLE void endRecording() { recorder.finish(); }
@@ -128,6 +129,7 @@ public:
     Q_INVOKABLE bool trashFile(QUrl url);
     Q_INVOKABLE bool changeTrash(int key,bool permanent);
     Q_INVOKABLE void observe(int level, bool previews);
+    Q_INVOKABLE QVariantMap eventOptions();
     Q_INVOKABLE void setMotionMode(int value);
     Q_INVOKABLE QVariantMap freeze(int eventId);
     Q_INVOKABLE QVariantMap loadSample(int id);
@@ -202,7 +204,7 @@ private:
     bool switching=false;
     int requestedQuality=-1;
     quint64 sourceGeneration=0;
-    bool applyQuality(visnexo::Source&,visnexo::Reader&,cv::Mat&,quint64);
+    bool applyQuality(visnexo::Source&,visnexo::Reader&,cv::Mat&,visnexo::CaptureFormat&,quint64);
     void finishQuality(quint64 generation,bool ok,visnexo::Source source);
     QString deviceId,deviceName;
     QElapsedTimer clock;
@@ -225,6 +227,8 @@ private:
     int motionMode=0;
     int level=1, eventCount=0;
     bool thumbnails=false, motion=false, storageError=false, searching=false;
+    QString eventSourceName;
+    void updateEventSourceName();
     QList<visnexo::StreamProfile> profiles;
     QList<QUrl> networkEndpoints;
     void finishDiscovery(QList<visnexo::StreamProfile> list);

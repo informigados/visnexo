@@ -14,6 +14,8 @@ ColumnLayout {
              body:qsTr("Escolha uma câmera USB ou outro dispositivo de vídeo reconhecido pelo sistema e clique em Iniciar. Para câmeras IP ligadas por cabo Ethernet, com ou sem PoE, ou por Wi-Fi, abra Rede local e escolha um perfil ONVIF autorizado. O computador e a câmera devem estar acessíveis na rede local. Abrir vídeo reproduz um arquivo local. O Monitor usa o canal C1 do Mosaico.")},
             {heading:qsTr("Imagem e movimento"),
              body:qsTr("Compare Original e Processada. Experimente um filtro e ajuste brilho, contraste e limiar. Salvar par exporta as duas imagens. Se houver muitos alertas, reduza a sensibilidade ou limite a região de interesse.")},
+            {heading:qsTr("Entender as métricas"),
+             body:qsTr("Resolução é a largura e a altura recebidas em pixels. FPS medido é a média de quadros recebidos por segundo no fluxo atual. Quadros lidos é o total decodificado na sessão. Prévia pulada conta quadros substituídos antes de aparecerem na tela. Processamento mede em milissegundos os filtros e a preparação do último quadro. A taxa do fluxo em kb/s vem do leitor de vídeo quando disponível e não mede o tráfego instantâneo da rede.")},
             {heading:qsTr("IA e privacidade"),
              body:qsTr("Em Configurações, escolha modelo, confiança mínima e classes. Ative a IA e revise as sugestões em Marcar. A região de interesse limita a análise. Para ocultar uma área nas próximas imagens, use a máscara de privacidade e confira o resultado.")},
             {heading:qsTr("Efeitos da imagem processada"),
@@ -60,10 +62,14 @@ ColumnLayout {
              body:qsTr("Abra a fonte no Mosaico. Em Pasta, escolha onde guardar os vídeos. Selecione o canal, a imagem, os FPS, a resolução e a duração de cada arquivo. Inicie a gravação e confira o estado do canal.")},
             {heading:qsTr("Quando gravar"),
              body:qsTr("Contínua grava até você parar. Diária usa o horário local e exige o aplicativo aberto e a fonte ativa. Para Movimento ou Detecção IA, ligue o módulo correspondente e ajuste o tempo antes e depois do evento.")},
+            {heading:qsTr("Gravar continuamente"),
+             body:qsTr("Escolha o canal, selecione Contínua e clique em Gravar continuamente. Se precisar, escolha a pasta principal. 1, 5, 15 ou 30 min é a duração de cada AVI. Ao fechar um arquivo, a gravação continua em outro. Pausar interrompe temporariamente, e Finalizar encerra a sessão. Para um vídeo que para sozinho, use Gravar clipe.")},
             {heading:qsTr("Reproduzir e exportar"),
              body:qsTr("Filtre por canal ou data. Libere C1 para reproduzir. Exporte o vídeo inteiro ou use Selecionar trecho para definir início e fim. O formato AVI não inclui áudio. Verifique o espaço livre regularmente.")},
             {heading:qsTr("Clipes e segunda cópia"),
-             body:qsTr("Escolha de 5 segundos a 10 minutos e use Gravar clipe. Em Destinos, escolha a pasta principal e, se quiser, uma pasta secundária. Cada segmento finalizado é copiado. Para usar a nuvem, escolha uma pasta sincronizada pelo serviço no Windows.")}
+             body:qsTr("Escolha de 5 segundos a 10 minutos e use Gravar clipe. Em Destinos, escolha a pasta principal e, se quiser, uma pasta secundária. Cada segmento finalizado é copiado. Para usar a nuvem, escolha uma pasta sincronizada pelo serviço no Windows.")},
+            {heading:qsTr("Espaço no disco e na nuvem"),
+             body:qsTr("Destinos mostra o espaço disponível no volume da pasta principal e da secundária. Durante a gravação, o Visnexo verifica o volume periodicamente e avisa quando há pouco espaço. Em pastas sincronizadas, confira a cota da conta, o envio e os erros no OneDrive, Google Drive ou outro serviço. Uma cópia local concluída pode ainda estar aguardando sincronização.")}
         ]},
         {page:8,name:"Capturas",title:qsTr("Capturas"),sections:[
             {heading:qsTr("Salvar uma imagem"),
@@ -74,16 +80,18 @@ ColumnLayout {
              body:qsTr("Exportar cria um PNG independente. Mover ou apagar a captura na galeria não altera essa cópia.")}
         ]},
         {page:1,name:"Eventos",title:qsTr("Eventos"),sections:[
+            {heading:qsTr("O que é um evento"),
+             body:qsTr("Um evento registra o início de um episódio detectado por mudanças entre quadros. Pessoas, animais, faróis, chuva e sombras podem dispará-lo. Quadro é o número da imagem na sessão. A porcentagem indica quanto da área analisada mudou. Se houver uma região de interesse, a porcentagem é calculada dentro dela. A porcentagem não é confiança da IA.")},
             {heading:qsTr("Reduzir o volume"),
-             body:qsTr("Comece com 30 s em Intervalo por canal. Depois de salvar um evento, esse canal ignora novos episódios durante 30 segundos. Outras câmeras continuam independentes. Sem limite registra cada novo episódio.")},
+             body:qsTr("Em uma instalação nova, o intervalo inicial é de 30 segundos por canal. Aumente o intervalo para guardar menos eventos ou reduza a sensibilidade em Ajustar canal. Use Sem limite para registrar cada novo episódio detectado. Aumentar o intervalo não muda o gatilho das gravações por movimento.")},
             {heading:qsTr("Pausar o registro"),
              body:qsTr("Desmarque Registrar eventos em todos os canais para interromper novos registros e miniaturas. O vídeo e as gravações por movimento continuam. Ao reativar, apenas novos episódios elegíveis entram na lista. A preferência fica salva.")},
-            {heading:qsTr("Revisar um episódio"),
-             body:qsTr("Ative Miniaturas antes da observação em C1 para ampliar e marcar a imagem depois. Sem imagem, ainda é possível classificar o evento. Acima de 200 eventos ativos, os mais antigos vão para a lixeira, inclusive os revisados.")}
+            {heading:qsTr("Câmera, miniaturas e revisão"),
+             body:qsTr("Cada evento novo guarda o canal e o nome que ele tinha na hora, com preferência pelo nome do canal. Filtre a lista por canal. Em Ajustar canal, ligue Salvar miniaturas para guardar uma imagem nos próximos eventos. Classificar evento atribui um rótulo ao episódio inteiro. Anotar imagem abre a miniatura para desenhar caixas em objetos. Use a Lixeira para retirar registros existentes. Acima de 200 eventos ativos, os mais antigos vão para a lixeira.")}
         ]},
         {page:2,name:"Registros",title:qsTr("Registros"),sections:[
             {heading:qsTr("Marcar observações"),
-             body:qsTr("Use Marcar no Monitor ou em um evento com miniatura. Arraste para desenhar uma caixa por objeto e escolha a categoria. Confira as sugestões da IA. Para uma imagem sem objetos de interesse, selecione a opção de exemplo negativo.")},
+             body:qsTr("Use Marcar no Monitor ou Anotar imagem em um evento com miniatura. Arraste para desenhar uma caixa por objeto e escolha a categoria. Confira as sugestões da IA. Para uma imagem sem objetos de interesse, selecione a opção de exemplo negativo.")},
             {heading:qsTr("Preparar dados"),
              body:qsTr("Informe local e notas. Use Pendente se ainda não escolheu entre Treino, Validação e Teste. Mantenha a mesma sessão ou local no mesmo conjunto. Salvar registro guarda uma imagem mesmo com Miniaturas desligadas.")},
             {heading:qsTr("Exportar resultados"),

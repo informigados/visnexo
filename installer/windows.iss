@@ -1,7 +1,7 @@
 [Setup]
 AppId=INformigados.INsectGuardAI.Preview
 AppName=Visnexo
-AppVersion=1.5.0
+AppVersion=1.6.0
 AppPublisher=INformigados
 AppPublisherURL=https://informigados.com.br/
 DefaultDirName={localappdata}\Programs\Visnexo
@@ -9,7 +9,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\out
-OutputBaseFilename=Visnexo-1.5.0-windows-x64-setup
+OutputBaseFilename=Visnexo-1.6.0-windows-x64-setup
 Compression=lzma2/fast
 SolidCompression=yes
 UninstallDisplayIcon={app}\Visnexo.exe
@@ -32,7 +32,7 @@ Root: HKCU; Subkey: "Software\INformigados\Visnexo"; ValueType: string; ValueNam
 Root: HKCU; Subkey: "Software\INformigados\Visnexo"; ValueType: string; ValueName: "language"; ValueData: "en"; Languages: english
 
 [Files]
-Source: "..\out\Visnexo-1.5.0\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
+Source: "..\out\Visnexo-1.6.0\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
 Name: "{autoprograms}\Visnexo"; Filename: "{app}\Visnexo.exe"; WorkingDir: "{app}"; AppUserModelID: "INformigados.Visnexo"

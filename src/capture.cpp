@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QCryptographicHash>
 #include <chrono>
+#include <cmath>
 #include <thread>
 #ifdef _WIN32
 #include <dshow.h>
@@ -73,7 +74,8 @@ QStringList cameras(QStringList* ids) {
     return names;
 }
 
-Reader openDevice(const Source& s, double& rate) {
+Reader openDevice(const Source& s,CaptureFormat& format) {
+    format={};
     auto stream = std::make_shared<cv::VideoCapture>();
     if (!s.streamUrl.isEmpty()) {
         if (!stream->open(s.streamUrl.toStdString(),cv::CAP_FFMPEG,
@@ -105,7 +107,11 @@ Reader openDevice(const Source& s, double& rate) {
     } else {
         if (!QFileInfo(s.path).isFile() || !stream->open(s.path.toStdString(), cv::CAP_FFMPEG))
             return {};
-        rate = stream->get(cv::CAP_PROP_FPS);
+        format.playbackFps=stream->get(cv::CAP_PROP_FPS);
+    }
+    if(!s.path.isEmpty() || !s.streamUrl.isEmpty()){
+        const auto kbps=stream->get(cv::CAP_PROP_BITRATE);
+        if(std::isfinite(kbps) && kbps>0)format.bitrateKbps=kbps;
     }
     return [stream](cv::Mat& mat) { return stream->read(mat) && !mat.empty(); };
 }
@@ -116,7 +122,7 @@ static void waitUntil(std::stop_token stop, steady_clock::time_point deadline) {
 }
 
 // Called only on the capture thread. Never publish a probe frame to the UI directly.
-bool replaceReader(Source& active,Reader& read,Source candidate,cv::Mat& first,const Open& open) {
+bool replaceReader(Source& active,Reader& read,Source candidate,cv::Mat& first,const Open& open,CaptureFormat* format) {
     if(!active.live() || !candidate.live())return false;
     const bool usb=active.streamUrl.isEmpty();
     if(usb) {
@@ -128,19 +134,23 @@ bool replaceReader(Source& active,Reader& read,Source candidate,cv::Mat& first,c
            !localStream(QUrl(candidate.streamUrl)) ||
            QUrl(candidate.streamUrl).host()!=active.onvif.media.host())return false;
     }
-    double rate=0;
+    CaptureFormat nextFormat;
     try {
-        auto next=open(candidate,rate);
+        auto next=open(candidate,nextFormat);
         cv::Mat probe;
         if(next && next(probe) && !probe.empty() &&
            (!candidate.width || (probe.cols==candidate.width && probe.rows==candidate.height))) {
             read=std::move(next);
             active=std::move(candidate);
             first=std::move(probe);
+            if(format)*format=nextFormat;
             return true;
         }
     } catch(const cv::Exception&) {}
-    if(usb)read=open(active,rate);
+    if(usb){
+        read=open(active,nextFormat);
+        if(format)*format=nextFormat;
+    }
     return false;
 }
 
@@ -148,18 +158,19 @@ QString run(Source source, std::stop_token stop, std::function<void(Frame)> publ
             std::function<void(QString)> status, Open open, ChangeReader change) {
     int total = 0, failures = 0;
     while (!stop.stop_requested()) {
-        double rate = 0;
+        CaptureFormat format;
         try {
-            auto read = open(source, rate);
+            auto read = open(source, format);
             auto start = steady_clock::now();
             int n = 0;
             while (read && !stop.stop_requested()) {
                 cv::Mat mat;
-                if(change && change(source,read,mat)) {
+                if(change && change(source,read,mat,format)) {
                     n=0;
                     start=steady_clock::now();
                 }
                 if (stop.stop_requested() || (mat.empty() && (!read || !read(mat)))) break;
+                const auto rate=format.playbackFps;
                 if (!source.live() && rate >= 1 && rate <= 500)
                     waitUntil(stop, start + duration_cast<steady_clock::duration>(duration<double>(n / rate)));
                 if (stop.stop_requested()) break;
@@ -167,7 +178,7 @@ QString run(Source source, std::stop_token stop, std::function<void(Frame)> publ
                 if (!n) start = now;
                 double elapsed = duration<double>(now - start).count();
                 auto position=!source.live() && rate>=1 && rate<=500 ? qRound64(n*1000./rate) : -1;
-                publish({std::move(mat), ++total, elapsed > 0 ? n / elapsed : 0,position});
+                publish({std::move(mat), ++total, elapsed > 0 ? n / elapsed : 0,position,format.bitrateKbps});
                 ++n;
                 failures = 0;
             }

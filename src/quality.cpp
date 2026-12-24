@@ -39,7 +39,7 @@ bool Studio::switchQuality(int index) {
     return true;
 }
 
-bool Studio::applyQuality(visnexo::Source& source,visnexo::Reader& reader,cv::Mat& first,quint64 generation) {
+bool Studio::applyQuality(visnexo::Source& source,visnexo::Reader& reader,cv::Mat& first,visnexo::CaptureFormat& format,quint64 generation) {
     int index;
     {
         std::lock_guard guard(lock);
@@ -57,7 +57,7 @@ bool Studio::applyQuality(visnexo::Source& source,visnexo::Reader& reader,cv::Ma
         next.width=next.onvif.width;
         next.height=next.onvif.height;
     }
-    bool ok=visnexo::replaceReader(source,reader,std::move(next),first,visnexo::openDevice);
+    bool ok=visnexo::replaceReader(source,reader,std::move(next),first,visnexo::openDevice,&format);
     QMetaObject::invokeMethod(this,[this,generation,ok,source]{finishQuality(generation,ok,source);});
     return ok;
 }

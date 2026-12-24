@@ -34,6 +34,39 @@ ColumnLayout {
     property url folder:studio.recordingFolder(false)
     property url secondaryFolder:studio.recordingFolder(true)
     property int copyStatus:0
+    property var spaceByFolder:({})
+    property var warnedVolumes:({})
+    property int activeCount:0
+    function spaceText(folder){
+        const data=spaceByFolder[folder.toString()]
+        if(!data || data.free===undefined)return qsTr("Espaço disponível desconhecido")
+        const locale=Qt.locale(languages.code.replace("-","_"))
+        return qsTr("%1 GiB livres de %2 GiB neste volume")
+            .arg((data.free/1073741824).toLocaleString(locale,"f",1))
+            .arg((data.total/1073741824).toLocaleString(locale,"f",1))
+    }
+    function refreshSpace(){
+        const next={}
+        const warned={}
+        const destinations=[folder,secondaryFolder]
+        for(let i=0;i<recorders.count;i++){
+            const control=recorders.itemAt(i)
+            if(control?.active)destinations.push(control.writingTo,control.writingSecondary)
+        }
+        for(const dest of destinations){
+            const key=dest.toString()
+            if(!key || next[key])continue
+            const data=studio.recordingSpace(dest)
+            next[key]=data
+            if(data.low && !warned[data.volume]){
+                warned[data.volume]=true
+                if(!warnedVolumes[data.volume])host.alert(qsTr("Pouco espaço para gravações no volume %1.").arg(data.volume),"warning")
+            }
+        }
+        spaceByFolder=next
+        warnedVolumes=warned
+    }
+    Timer {interval:15000;repeat:true;triggeredOnStart:true;running:library.visible || library.activeCount>0;onTriggered:library.refreshSpace()}
     function chooseFolder(value,secondary){
         if(!studio.saveRecordingFolder(value,secondary)){
             host.alert("Escolha uma pasta existente e diferente do outro destino.","warning")
@@ -47,19 +80,25 @@ ColumnLayout {
             files=[]
             reload()
         }
+        refreshSpace()
         return true
     }
     property bool busy:false
     property int pendingChannel:-1
     property string pendingSession:""
     property bool pendingShort:false
+    property bool pendingManual:true
     function quick(index,shortClip){
         const control=recorders.itemAt(index)
         if(!control || pendingChannel>=0)return
         if(control.active){control.finish();return}
         if(!control.live || !control.session){host.alert("Aguarde uma imagem da fonte.");return}
         if(folder.toString()){control.start(true,shortClip);return}
-        pendingChannel=index;pendingShort=shortClip;pendingSession=control.session
+        chooseStartFolder(control,true,shortClip)
+    }
+    function chooseStartFolder(control,manual,shortClip){
+        if(pendingChannel>=0)return
+        pendingChannel=control.index;pendingShort=shortClip;pendingManual=manual;pendingSession=control.session
         quickFolder.open()
     }
     FolderDialog {
@@ -73,7 +112,7 @@ ColumnLayout {
                 library.host.alert("A fonte mudou. Confira o canal antes de gravar.")
                 return
             }
-            if(library.chooseFolder(selectedFolder,false))control.start(true,library.pendingShort)
+            if(library.chooseFolder(selectedFolder,false))control.start(library.pendingManual,library.pendingShort)
         }
     }
     property bool again:false
@@ -110,6 +149,7 @@ ColumnLayout {
         width:Math.min(640,library.host.width-48)
         modal:true
         title:qsTr("Destinos de gravação")
+        onOpened:library.refreshSpace()
         footer:DialogButtonBox {
             Btn {text:"Fechar";glyph:"Fechar";DialogButtonBox.buttonRole:DialogButtonBox.RejectRole}
         }
@@ -120,17 +160,21 @@ ColumnLayout {
                 Label {text:library.folder.toString() || qsTr("Escolha uma pasta");Layout.fillWidth:true;elide:Text.ElideMiddle}
                 Btn {text:"Pasta";onClicked:destination.open()}
             }
+            Label {visible:!!library.folder.toString();text:library.spaceText(library.folder)
+                color:library.spaceByFolder[library.folder.toString()]?.low ? library.host.warning:library.host.muted}
             Label {text:qsTr("Destino secundário");font.bold:true}
             RowLayout {
                 Label {text:library.secondaryFolder.toString() || qsTr("Desativado");Layout.fillWidth:true;elide:Text.ElideMiddle}
                 Btn {text:"Pasta";onClicked:secondaryDestination.open()}
                 Btn {text:"Desativar cópia";glyph:"Fechar";enabled:!!library.secondaryFolder.toString();onClicked:library.chooseFolder("",true)}
             }
+            Label {visible:!!library.secondaryFolder.toString();text:library.spaceText(library.secondaryFolder)
+                color:library.spaceByFolder[library.secondaryFolder.toString()]?.low ? library.host.warning:library.host.muted}
             Label {
                 Layout.fillWidth:true
                 wrapMode:Text.WordWrap
                 color:library.host.muted
-                text:qsTr("Para OneDrive, Google Drive ou outro serviço, selecione uma pasta sincronizada no Windows. O Visnexo confirma a cópia na pasta. O serviço controla o envio para a nuvem.")
+                text:qsTr("O destino principal recebe a gravação. O secundário recebe uma cópia quando cada arquivo é fechado. Para OneDrive ou Google Drive, escolha uma pasta sincronizada. O espaço mostrado é o do volume local. Veja a cota e o envio na aplicação de sincronização.")
             }
             Label {
                 visible:library.copyStatus!==0
@@ -149,6 +193,7 @@ ColumnLayout {
         Btn { text:"Pasta"; glyph:"Pasta"; onClicked:destination.open() }
         Btn { text:"Destinos"; onClicked:destinations.open() }
         Btn { text:"Localizar"; glyph:"Link"; enabled:!!library.folder.toString(); onClicked:Qt.openUrlExternally(library.folder) }
+        Btn { text:"Ajuda";compact:true;onClicked:library.host.openHelp(6) }
     }
     Rectangle {
         color:library.host.surface; radius:12; border.color:library.host.line; Layout.fillWidth:true
@@ -158,8 +203,9 @@ ColumnLayout {
             anchors.fill:parent; anchors.margins:10
             RowLayout {
                 Choice { id:channelBox; model:library.host.channelNames; implicitWidth:125 }
-                Label { text:qsTr("AVI  ·  MJPEG sem áudio"); color:library.host.muted }
-                Item {Layout.fillWidth:true}
+                Label {text:library.folder.toString() ? library.spaceText(library.folder):qsTr("AVI  ·  MJPEG sem áudio")
+                    Layout.fillWidth:true;elide:Text.ElideRight
+                    color:library.spaceByFolder[library.folder.toString()]?.low ? library.host.warning:library.host.muted}
                 Btn { text:"Mosaico"; onClicked:library.host.page=5 }
             }
             StackLayout {
@@ -177,6 +223,7 @@ ColumnLayout {
                         property bool live:false
                         property string message:"Pronto"
                         property url writingTo
+                        property url writingSecondary
                         property string session:""
                         property bool finiteClip:false
                         function finish(){
@@ -196,14 +243,17 @@ ColumnLayout {
                                 library.host.alert("Confira a fonte, a pasta e os módulos selecionados")
                                 return
                             }
-                            writingTo=library.folder;active=true;paused=false;message="Abrindo…"
+                            writingTo=library.folder;writingSecondary=library.secondaryFolder
+                            if(!active)library.activeCount++
+                            active=true;paused=false;message="Abrindo…"
                             finiteClip=opts.clipSeconds>0
+                            library.refreshSpace()
                         }
                         property string registered:channel.registeredName()
                         function preferences(){
                             return {mode:mode.currentIndex,processed:variant.currentIndex===1,
                                 fps:parseInt(fps.currentText),side:[0,1280,640][resolution.currentIndex],
-                                seconds:parseInt(segment.currentText)*60,pre:pre.value,post:post.value,
+                                seconds:[60,300,900,1800][segment.currentIndex] || 300,pre:pre.value,post:post.value,
                                 from:startH.value*60+startM.value,to:endH.value*60+endM.value}
                         }
                         function restore(v){
@@ -226,6 +276,7 @@ ColumnLayout {
                             function onRegistrationChanged(name){control.registered=name}
                             function onUpdateView(state){control.live=state.running;control.session=state.meta && state.meta.session || ""}
                             function onRecording(text,running){
+                                if(control.active!==running)library.activeCount+=running ? 1:-1
                                 control.message=text; control.active=running
                                 if(!running){
                                     control.finiteClip=false
@@ -245,7 +296,14 @@ ColumnLayout {
                             Choice {id:variant; Accessible.name:qsTr("Imagem a gravar");model:["Original","Processada"]; implicitWidth:132}
                             Choice {id:fps; Accessible.name:qsTr("Taxa de quadros de gravação");model:["5 FPS","10 FPS","15 FPS","25 FPS","30 FPS"]; currentIndex:1; implicitWidth:100}
                             Choice {id:resolution; Accessible.name:qsTr("Resolução da gravação");model:["Nativa","Até 1280 px","Até 640 px"]; implicitWidth:136}
-                            Choice {id:segment; Accessible.name:qsTr("Duração por arquivo");model:["1 min","5 min","15 min","30 min"]; currentIndex:1; Layout.fillWidth:true}
+                            Choice {id:segment; Accessible.name:qsTr("Duração por arquivo");model:["1 min","5 min","15 min","30 min"]; currentIndex:1; Layout.fillWidth:true
+                                displayText:qsTr("%1 por arquivo").arg(qsTr(currentText))}
+                        }
+                        Label {
+                            Layout.fillWidth:true;wrapMode:Text.WordWrap;color:library.host.muted
+                            text:mode.currentIndex===0 ?
+                                qsTr("Contínua grava até você finalizar. O tempo por arquivo só define quando um novo AVI começa.") :
+                                qsTr("O tempo por arquivo divide a gravação em partes. O modo escolhido define quando gravar.")
                         }
                         RowLayout {
                             enabled:!control.active
@@ -283,9 +341,9 @@ ColumnLayout {
                                 }
                             }
                             Btn {
-                                visible:!control.active; text:"Iniciar gravação"; glyph:"Gravações"; primary:true
-                                enabled:control.live && !!library.folder.toString()
-                                onClicked:control.start(false,false)
+                                visible:!control.active; text:mode.currentIndex===0 ? "Gravar continuamente":"Iniciar gravação"; glyph:"Gravações"; primary:true
+                                enabled:control.live && !!control.session
+                                onClicked:library.folder.toString() ? control.start(false,false):library.chooseStartFolder(control,false,false)
                             }
                             Choice {
                                 id:clipDuration

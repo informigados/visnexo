@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.6.0
+
+- Make motion events easier to review with camera names, channel filtering, per-channel preview settings, and a 30-second default interval for new profiles.
+- Clarify continuous recording and segment duration and show available local volume space for primary and secondary destinations.
+- Explain Monitor metrics and show the stream bitrate reported by the capture backend when available.
+
 ## 1.5.0
 
 - Create or import site plans in Monitoring → Maps and group them by property, building, floor, or sector. Set real dimensions, draw areas, walls, doors, and gates, and place cameras by dragging or entering measurements in meters. Zoom and pan large plans. Camera markers distinguish live video, inactivity, reconnection, stalled video, and source or recording errors.

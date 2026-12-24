@@ -107,6 +107,7 @@ bool Studio::saveDevice(QString name) {
     if (!writeDevice(v,deviceId.isEmpty())) return false;
     deviceName=name;
     deviceId=id;
+    updateEventSourceName();
     emit registrationChanged(name);
     emit channelNameChanged();
     return true;
@@ -143,7 +144,8 @@ bool Studio::forgetDevice(QString id) {
     auto list=root->findChildren<Studio*>();
     list.append(root);
     for(auto c:list) if(c->deviceId==id) {
-        c->deviceId.clear(); c->deviceName.clear(); emit c->registrationChanged({}); emit c->channelNameChanged();
+        c->deviceId.clear(); c->deviceName.clear(); c->updateEventSourceName();
+        emit c->registrationChanged({}); emit c->channelNameChanged();
     }
     return true;
 }

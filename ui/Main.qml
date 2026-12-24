@@ -12,10 +12,13 @@ ApplicationWindow {
     minimumHeight: 600
     title: "Visnexo · INformigados"
     property bool dark: studio.dark()
-    property int sense:1
-    property bool keepPhotos:false
-    onSenseChanged:studio.observe(sense,keepPhotos)
-    onKeepPhotosChanged:studio.observe(sense,keepPhotos)
+    readonly property var initialEventOptions:studio.eventOptions()
+    property int sense:initialEventOptions.sensitivity
+    property bool keepPhotos:initialEventOptions.preview
+    property bool eventControlsReady:false
+    Component.onCompleted:eventControlsReady=true
+    onSenseChanged:if(eventControlsReady)studio.observe(sense,keepPhotos)
+    onKeepPhotosChanged:if(eventControlsReady)studio.observe(sense,keepPhotos)
     property int focusPane:0
     readonly property bool expanded:focusPane>0
     readonly property var usbSizes:["Automática","SD · 640 × 480","HD · 1280 × 720","Full HD · 1920 × 1080","UHD · 3840 × 2160"]
@@ -898,31 +901,57 @@ ApplicationWindow {
                         anchors.leftMargin: 16
                         anchors.rightMargin: 12
                         Repeater {
-                            model:[qsTr("Resolução"),qsTr("FPS medido"),qsTr("Quadros lidos"),qsTr("Prévia pulada"),qsTr("Conversão")]
+                            model:[
+                                {title:qsTr("Resolução"),icon:"Tela cheia",hint:qsTr("Largura × altura em pixels recebidos da fonte.")},
+                                {title:qsTr("FPS medido"),icon:"Fluxo",hint:qsTr("Média de quadros recebidos por segundo desde o início do fluxo atual.")},
+                                {title:qsTr("Quadros lidos"),icon:"Quadros",hint:qsTr("Total de quadros decodificados nesta sessão, incluindo os que não chegaram à prévia.")},
+                                {title:qsTr("Prévia pulada"),icon:"Pular",hint:qsTr("Quadros substituídos na tela porque outro mais recente chegou. A gravação tem contadores próprios.")},
+                                {title:qsTr("Processamento"),icon:"Tempo",hint:qsTr("Tempo para aplicar os filtros e preparar as imagens do último quadro, em milissegundos.")},
+                                {title:qsTr("Taxa do fluxo"),icon:"Fluxo",hint:qsTr("Taxa em kb/s informada pelo leitor de vídeo, quando disponível. Não mede o tráfego instantâneo da rede.")}
+                            ]
                             Column {
+                                id:metric
                                 Layout.fillWidth:true
                                 Layout.preferredWidth:1
+                                Layout.minimumWidth:0
                                 spacing: 4
                                 Row {
                                     spacing:6
-                                    SymbolIcon { glyph:["Tela cheia","Fluxo","Quadros","Pular","Tempo"][index];side:16;ink:index===3 && root.dataState.skipped>0 ? root.warning:root.muted }
-                                    Txt {text:modelData;color:root.muted;font.pixelSize:13}
+                                    SymbolIcon { glyph:modelData.icon;side:16;ink:index===3 && root.dataState.skipped>0 ? root.warning:root.muted }
+                                    Txt {width:Math.max(0,metric.width-22);elide:Text.ElideRight;text:modelData.title;color:root.muted;font.pixelSize:13}
                                 }
                                 Txt {
+                                    width:metric.width;elide:Text.ElideRight
                                     font.pixelSize:root.availableWidth<1000 ? 16:19
                                     color:index===3 && root.dataState.skipped>0 ? root.warning:root.ink
                                     font.weight:Font.DemiBold
-                                    text: !root.hasFrame ? "—" : [root.dataState.resolution,
+                                    text: !root.hasFrame ? "—" : [root.dataState.inputResolution,
                                         root.dataState.fps.toFixed(2),root.dataState.frames,
-                                        root.dataState.skipped,root.dataState.ms.toFixed(3)+" ms"][index]
+                                        root.dataState.skipped,root.dataState.ms.toFixed(2)+" ms",
+                                        root.dataState.bitrateKbps>0 ? Math.round(root.dataState.bitrateKbps)+" kb/s":"—"][index]
                                 }
+                                HoverHandler {id:metricHover}
+                                ToolTip.visible:metricHover.hovered
+                                ToolTip.delay:350
+                                ToolTip.text:modelData.hint
                             }
                         }
+                        ActionButton {text:"Ajuda";compact:true;onClicked:root.openHelp(0)}
                     }
                 }
             }
             ColumnLayout {
+                id:eventsPage
                 spacing:12
+                property int configChannel:0
+                property var options:studio.eventOptions()
+                function selectChannel(index){configChannel=index;options=channels[index].eventOptions()}
+                function updateOptions(level,preview){
+                    if(configChannel===0){root.sense=level;root.keepPhotos=preview}
+                    else channels[configChannel].observe(level,preview)
+                    options=channels[configChannel].eventOptions()
+                }
+                onVisibleChanged:if(visible)selectChannel(configChannel)
                 RowLayout {
                     Txt { text:qsTr("Eventos de movimento"); font.pixelSize:23; font.bold:true; Layout.fillWidth:true }
                     CheckField {
@@ -936,8 +965,7 @@ ApplicationWindow {
                 Txt {
                     Layout.fillWidth:true; wrapMode:Text.WordWrap
                     text:!eventPolicy.enabled ? qsTr("Eventos pausados. A análise e as gravações continuam. Os eventos anteriores ficam disponíveis.") :
-                         eventPolicy.interval ? qsTr("Cada canal salva no máximo um novo evento por intervalo. Episódios ignorados não são recuperados.") :
-                         qsTr("Até 200 eventos ativos. Os mais antigos vão para a lixeira.")
+                         qsTr("Um evento marca o início de um movimento detectado na imagem. Luz, chuva e sombras também podem gerar eventos. Aumente o intervalo para reduzir a quantidade de registros.")
                     color:eventPolicy.enabled ? root.info:root.warning
                 }
                 RowLayout {
@@ -953,22 +981,39 @@ ApplicationWindow {
                         onActivated:eventPolicy.interval=durations[currentIndex]
                     }
                     Item {Layout.fillWidth:true}
-                    Txt { text:qsTr("Sensibilidade")+" · C1" }
+                    Pick {
+                        model:[qsTr("Todos os canais")].concat(root.channelCodes);translateOptions:false
+                        implicitWidth:172;Accessible.name:qsTr("Filtrar por canal")
+                        onActivated:{eventPager.page=0;eventsViewChannel=currentIndex}
+                        property int eventsViewChannel:0
+                        id:eventFilter
+                    }
+                }
+                RowLayout {
+                    Txt {text:qsTr("Ajustar canal")}
+                    Pick {
+                        model:root.channelCodes.map((_,index)=>wall.channelLabel(index));translateOptions:false
+                        implicitWidth:Math.min(176,root.availableWidth*0.23);Accessible.name:qsTr("Ajustar canal")
+                        onActivated:eventsPage.selectChannel(currentIndex)
+                    }
+                    Item {Layout.fillWidth:true}
+                    Txt { text:qsTr("Sensibilidade") }
                     Pick {
                         id: sensitivity
                         model:["Baixa","Média","Alta"]
-                        currentIndex:root.sense
+                        currentIndex:eventsPage.options.sensitivity
                         implicitWidth:110
-                        onActivated:root.sense=currentIndex
+                        onActivated:eventsPage.updateOptions(currentIndex,eventsPage.options.preview)
                     }
                     CheckField {
                         id:snapshots
                         enabled:eventPolicy.enabled
-                        text:qsTr("Miniaturas")+" · C1"
-                        checked:root.keepPhotos
-                        onToggled:root.keepPhotos=checked
+                        text:qsTr("Salvar miniaturas")
+                        checked:eventsPage.options.preview
+                        onToggled:eventsPage.updateOptions(eventsPage.options.sensitivity,checked)
                     }
                 }
+                Txt {text:qsTr("Miniaturas são opcionais e valem para novos eventos do canal escolhido.");color:root.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap}
                 Batch {id:eventSelection;pager:eventPager;kind:"events";onCompleted:root.reloadEvents()}
                 ListView {
                     id:activity
@@ -983,7 +1028,7 @@ ApplicationWindow {
                         color:eventSelection.has(activityRow) ? root.wash:root.surface
                         border.color:eventSelection.has(activityRow) ? root.green:root.line
                         width:activity.width-12
-                        height:Math.max(122,eventInfo.implicitHeight+24)
+                        height:Math.max(122,Math.max(eventInfo.implicitHeight,eventControls.implicitHeight)+24)
                         RowLayout {
                             anchors.fill:parent
                             anchors.margins:12
@@ -1024,29 +1069,33 @@ ApplicationWindow {
                                 Layout.minimumWidth:0;Layout.fillWidth:true
                                 Txt { Layout.fillWidth:true; text:activityRow.source; textFormat:Text.PlainText; font.pixelSize:16; font.bold:true }
                                 Txt { Layout.fillWidth:true; text:activityRow.time; color:root.muted }
-                                Txt { Layout.fillWidth:true; wrapMode:Text.WordWrap;text:qsTr("Quadro ")+activityRow.frame+"   ·   "+activityRow.percent.toFixed(3)+qsTr("% da imagem alterada"); color:root.muted }
+                                Txt { Layout.fillWidth:true; wrapMode:Text.WordWrap
+                                    text:qsTr("Quadro %1 · %2% da área analisada mudou").arg(activityRow.frame)
+                                        .arg(Number(activityRow.percent).toLocaleString(Qt.locale(languages.code.replace("-","_")),"f",2))
+                                    color:root.muted }
                             }
                             ColumnLayout {
-                            Layout.maximumWidth:188
-                            ActionButton {
-                                text:"Marcar"
-                                enabled:activityRow.picture && !journal.exporting
-                                Layout.fillWidth:true
-                                onClicked: editor.showRecord(studio.freeze(activityRow.key))
-                            }
-                            Pick {
-                                Layout.fillWidth:true
-                                implicitWidth:178
-                                model:["Pendente","Ave","Inseto","Outro movimento","Falso alarme","Inconclusivo","Inseto voador","Inseto rastejante"]
-                                property var row: activityRow
-                                currentIndex:row.label
-                                onActivated:{
-                                    if (!studio.review(row.key,currentIndex)) {
-                                        root.alert("Falha ao salvar revisão","error")
-                                    }
-                                    root.reloadEvents()
+                                id:eventControls
+                                Layout.maximumWidth:188
+                                ActionButton {
+                                    text:"Anotar imagem";glyph:"Marcar"
+                                    enabled:activityRow.picture && !journal.exporting
+                                    Layout.fillWidth:true
+                                    onClicked: editor.showRecord(studio.freeze(activityRow.key))
                                 }
-                            }
+                                Txt {text:qsTr("Classificar evento");color:root.muted;font.pixelSize:12}
+                                Pick {
+                                    Layout.fillWidth:true
+                                    implicitWidth:178
+                                    model:["Pendente","Ave","Inseto","Outro movimento","Falso alarme","Inconclusivo","Inseto voador","Inseto rastejante"]
+                                    Accessible.name:qsTr("Classificar evento")
+                                    property var row: activityRow
+                                    currentIndex:row.label
+                                    onActivated:{
+                                        if(!studio.review(row.key,currentIndex))root.alert("Falha ao salvar revisão","error")
+                                        root.reloadEvents()
+                                    }
+                                }
                             }
                             ActionButton {
                                 objectName:"eventTrash"+activityRow.key
@@ -1062,7 +1111,8 @@ ApplicationWindow {
                     EmptyState { theme:root;visible:!activity.count;glyph:eventPolicy.enabled ? "Eventos":"Pausar";heading:eventPolicy.enabled ? qsTr("Nenhum evento registrado"):qsTr("Eventos pausados");hint:eventPolicy.enabled ? qsTr("Inicie uma fonte com a detecção de movimento ligada. Os episódios aparecerão aqui."):qsTr("Ative o registro acima para salvar novos episódios de movimento.") }
                     ScrollBar.vertical: ScrollBar {}
                 }
-                Pager { id:eventPager; host:root; view:activity; records:root.eventRows }
+                Pager { id:eventPager; host:root; view:activity
+                    records:eventFilter.eventsViewChannel ? root.eventRows.filter(row=>String(row.source).startsWith("C"+eventFilter.eventsViewChannel+" · ")):root.eventRows }
             }
             Journal {
                 id:journal

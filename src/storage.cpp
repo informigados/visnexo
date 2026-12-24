@@ -114,15 +114,17 @@ bool recordEvent(const Pair& pair, double percent, bool preview) {
     if (!initEvents(q) || !db.transaction()) return false;
     q.prepare("INSERT INTO events(utc,source,frame,percent,preview) VALUES(?,?,?,?,?)");
     q.addBindValue(pair.metadata["utc"]);
-    q.addBindValue(pair.metadata["source"]);
+    q.addBindValue(pair.metadata.value("eventSource",pair.metadata["source"]));
     q.addBindValue(pair.frames);
     q.addBindValue(percent);
     q.addBindValue(bytes);
     if (!q.exec()) { db.rollback(); return false; }
     const auto id=q.lastInsertId();
+    auto details=pair.metadata;
+    if(details.contains("eventSource"))details["source"]=details.take("eventSource");
     q.prepare("INSERT INTO event_details VALUES(?,?)");
     q.addBindValue(id);
-    q.addBindValue(QJsonDocument::fromVariant(pair.metadata).toJson(QJsonDocument::Compact));
+    q.addBindValue(QJsonDocument::fromVariant(details).toJson(QJsonDocument::Compact));
     if (q.exec() && q.exec("INSERT OR IGNORE INTO trash(kind,ref,title,utc) SELECT 'events',id,source||' · '||utc,"
                            "strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM events WHERE id NOT IN "
                            "(SELECT ref FROM trash WHERE kind='events') ORDER BY id DESC LIMIT -1 OFFSET 200")

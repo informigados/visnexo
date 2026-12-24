@@ -53,7 +53,7 @@ static bool validEventInterval(int value) {
 EventPolicy::EventPolicy() {
     QSettings settings;
     logging=settings.value("events/enabled",true).toBool();
-    const int value=settings.value("events/intervalSeconds",0).toInt();
+    const int value=settings.value("events/intervalSeconds",30).toInt();
     if(validEventInterval(value)) seconds=value;
 }
 void EventPolicy::setEnabled(bool value) {
@@ -70,6 +70,9 @@ void EventPolicy::setInterval(int value) {
 Studio::Studio(Images* provider,int id,std::shared_ptr<EventPolicy> policy)
     : images(provider),eventPolicy(policy ? policy : std::make_shared<EventPolicy>()),channel(id) {
     modelIndex=availableDetectors().value(0,2).toInt();
+    const auto base=QString("channel/%1/events/").arg(channel);
+    level=std::clamp(QSettings().value(base+"sensitivity",1).toInt(),0,2);
+    thumbnails=QSettings().value(base+"preview",false).toBool();
     connect(&recorder,&visnexo::Recorder::status,this,&Studio::recording,Qt::QueuedConnection);
     connect(&recorder,&visnexo::Recorder::committed,this,&Studio::videoSaved,Qt::QueuedConnection);
     connect(&recorder,&visnexo::Recorder::secondaryCopyFinished,this,&Studio::secondaryCopyFinished,Qt::QueuedConnection);
@@ -147,6 +150,7 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
     emit ptzChanged(source.onvif.supportsPan(),source.onvif.supportsZoom(),ptzBusy);
     deviceId=id;
     deviceName=name;
+    updateEventSourceName();
     emit registrationChanged(name);
     emit channelNameChanged();
     if (id.isEmpty()) emit recordingProfileLoaded({});
@@ -189,8 +193,9 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
                 auto utc=QDateTime::currentDateTimeUtc();
                 int sensitivity,mode;
                 bool preview;
+                QString eventName;
                 visnexo::Pipeline config;
-                { std::lock_guard guard(lock); arrival=now; ++received; params=profile; config=pipeline; sensitivity=level; mode=motionMode; preview=thumbnails; }
+                { std::lock_guard guard(lock); arrival=now; ++received; params=profile; config=pipeline; sensitivity=level; mode=motionMode; preview=thumbnails; eventName=eventSourceName; }
                 if (lastEpoch!=config.epoch) {
                     lastEpoch=config.epoch;
                     detector={}; previous.release();
@@ -214,6 +219,7 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
                 if (samples.size()<10000) samples.push_back(last.ms);
                 else samples[(frame.count-1)%10000] = last.ms;
                 last.metadata={{"inputWidth",inputSize.width},{"inputHeight",inputSize.height},{"utc",utc.toString(Qt::ISODateWithMs)},{"source",kind},{"session",session},{"deviceId",id},
+                    {"bitrateKbps",frame.bitrateKbps},
                     {"frame",frame.count},{"position",frame.positionMs},{"mode",mode},{"level",sensitivity}};
                 for (const auto& region:change.regions) {
                     auto r=visnexo::project(region,area,size);
@@ -223,6 +229,7 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
                 recorder.push(last.original,config.filters ? last.processed : QImage{},elapsed.elapsed(),change.active,lastEpoch);
                 // Each channel throttles its own session. Recording still sees all motion.
                 const bool logEvent=change.newEvent && eventPolicy->accepts(now,lastSavedEvent);
+                if(logEvent)last.metadata.insert("eventSource",QString("C%1 · %2").arg(channel).arg(eventName));
                 const bool saved=logEvent && recordEvent(last,change.percent,preview);
                 if(saved)lastSavedEvent=now;
                 std::lock_guard guard(lock);
@@ -237,8 +244,8 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
                 message = !source.streamUrl.isEmpty() ? "Câmera de rede" : source.live() ? "Câmera ativa" : "Reproduzindo vídeo";
             }, [&](QString msg){ detector={}; previous.release();
                 std::lock_guard guard(lock); ++retries; motion=false; message=msg; },visnexo::openDevice,
-                [&](visnexo::Source& active,visnexo::Reader& reader,cv::Mat& probe){
-                    if(!applyQuality(active,reader,probe,generation))return false;
+                [&](visnexo::Source& active,visnexo::Reader& reader,cv::Mat& probe,visnexo::CaptureFormat& format){
+                    if(!applyQuality(active,reader,probe,format,generation))return false;
                     detector={};
                     previous.release();
                     return true;
@@ -275,7 +282,7 @@ void Studio::refresh() {
         }
         const auto& p = images->current;
         state = {{"regions",p.regions},{"meta",p.metadata},{"activity",motion},{"eventCount",eventCount},{"storageError",storageError},{"running",running},{"message",message},{"frames",p.frames},{"skipped",skipped},
-                 {"fps",p.fps},{"ms",p.ms},{"revision",revision},
+                 {"fps",p.fps},{"ms",p.ms},{"revision",revision},{"bitrateKbps",p.metadata.value("bitrateKbps",0)},
                  {"inputResolution",QString("%1 × %2").arg(p.metadata.value("inputWidth").toInt()).arg(p.metadata.value("inputHeight").toInt())},
                  {"width",p.original.width()},{"height",p.original.height()},
                  {"resolution",QString("%1 × %2").arg(p.original.width()).arg(p.original.height())}};
@@ -327,9 +334,35 @@ QVariantList Studio::importProfile(QUrl path) {
 }
 
 void Studio::observe(int sensitivity, bool preview) {
+    const auto base=QString("channel/%1/events/").arg(channel);
+    sensitivity=std::clamp(sensitivity,0,2);
+    QSettings settings;
+    settings.setValue(base+"sensitivity",sensitivity);
+    settings.setValue(base+"preview",preview);
     std::lock_guard guard(lock);
-    level=std::clamp(sensitivity,0,2);
+    level=sensitivity;
     thumbnails=preview;
+}
+
+QVariantMap Studio::eventOptions() {
+    std::lock_guard guard(lock);
+    return {{"sensitivity",level},{"preview",thumbnails}};
+}
+
+void Studio::updateEventSourceName() {
+    auto name=QSettings().value(QString("channel/%1").arg(channel)).toString();
+    if(name.isEmpty())name=deviceName;
+    if(name.isEmpty())name=currentSource.onvif.identity.value("model").toString();
+    if(name.isEmpty())name=currentSource.expectedName;
+    if(name.isEmpty() && !currentSource.path.isEmpty())name=QFileInfo(currentSource.path).fileName();
+    if(name.isEmpty() && !currentSource.streamUrl.isEmpty()){
+        const QUrl url(currentSource.streamUrl);
+        name=url.host();
+        if(url.port()>0)name+=":"+QString::number(url.port());
+    }
+    if(name.isEmpty())name=QString("Canal %1").arg(channel);
+    std::lock_guard guard(lock);
+    eventSourceName=name.simplified().left(128);
 }
 
 bool Studio::findCameraProfiles(QString address,QString user,QString password) {

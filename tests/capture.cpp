@@ -135,9 +135,13 @@ TEST(Capture, LocalVideo) {
 TEST(Capture, Reconnect) {
     std::stop_source stop;
     int attempts=0, retries=0;
-    run({}, stop.get_token(), [&](Frame){stop.request_stop();}, [&](QString){++retries;},
-        [&](const Source&, double&) -> Reader {
+    run({}, stop.get_token(), [&](Frame frame){
+            EXPECT_EQ(frame.bitrateKbps,2400);
+            stop.request_stop();
+        }, [&](QString){++retries;},
+        [&](const Source&, CaptureFormat& format) -> Reader {
             if (++attempts == 1) return {};
+            format.bitrateKbps=2400;
             return [](cv::Mat& m){m=cv::Mat::zeros(1,1,CV_8UC3); return true;};
         });
     EXPECT_EQ(attempts,2);
@@ -224,13 +228,13 @@ TEST(Capture, ResolutionChangeRollback) {
     usb.fingerprint="camera-id";
     usb.width=640; usb.height=480;
     int opens=0;
-    Open open=[&](const Source& src,double&)->Reader{
+    Open open=[&](const Source& src,CaptureFormat&)->Reader{
         ++opens;
         auto size=src.width>1280 ? cv::Size(320,240) : cv::Size(src.width,src.height);
         return [size](cv::Mat& m){m=cv::Mat::zeros(size,CV_8UC3);return true;};
     };
-    double rate=0;
-    auto read=open(usb,rate);
+    CaptureFormat format;
+    auto read=open(usb,format);
     auto target=usb;
     target.width=1280; target.height=720;
     cv::Mat frame;
@@ -268,10 +272,10 @@ TEST(Capture, ProfileIsolation) {
     next.streamUrl="rtsp://192.168.1.2/second";next.onvif=b;
     Reader read=[](cv::Mat& m){m=cv::Mat::zeros(360,640,CV_8UC3);return true;};
     cv::Mat frame;
-    EXPECT_FALSE(replaceReader(live,read,next,frame,[](const Source&,double&)->Reader{return {};}));
+    EXPECT_FALSE(replaceReader(live,read,next,frame,[](const Source&,CaptureFormat&)->Reader{return {};}));
     ASSERT_TRUE(read(frame));
     EXPECT_EQ(frame.cols,640);
     EXPECT_EQ(live.onvif.token,"a");
     next.streamUrl="rtsp://192.168.1.3/other";
-    EXPECT_FALSE(replaceReader(live,read,next,frame,[](const Source&,double&)->Reader{ADD_FAILURE();return {};}));
+    EXPECT_FALSE(replaceReader(live,read,next,frame,[](const Source&,CaptureFormat&)->Reader{ADD_FAILURE();return {};}));
 }

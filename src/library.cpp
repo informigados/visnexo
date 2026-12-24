@@ -3,6 +3,7 @@
 #include <QSettings>
 #include <QSaveFile>
 #include <QCryptographicHash>
+#include <QStorageInfo>
 
 void Studio::stream(QUrl url) {
     if (!visnexo::localStream(url) || !url.userInfo().isEmpty() || url.hasQuery()) {
@@ -38,7 +39,18 @@ void Studio::renameChannel(QString name) {
     name=name.simplified().left(30);
     if (name.isEmpty()) QSettings().remove(key);
     else QSettings().setValue(key,name);
+    updateEventSourceName();
     emit channelNameChanged();
+}
+
+QVariantMap Studio::recordingSpace(QUrl folder) const {
+    if(!folder.isLocalFile() || !folder.host().isEmpty() || !QFileInfo(folder.toLocalFile()).isDir())return {};
+    const QStorageInfo volume(folder.toLocalFile());
+    const auto free=volume.bytesAvailable(),total=volume.bytesTotal();
+    if(!volume.isValid() || !volume.isReady() || free<0 || total<=0)return {};
+    constexpr qint64 gib=1024ll*1024*1024;
+    const auto warning=std::clamp(total/20,gib,5*gib);
+    return {{"free",free},{"total",total},{"low",free<=warning},{"volume",volume.rootPath()}};
 }
 bool Studio::record(QUrl folder,QVariantMap opts) {
     const auto mode=opts["mode"].toInt();
