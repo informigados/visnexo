@@ -504,6 +504,17 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
        !clickMosaic("mosaicToggleTools") || !presented->isVisible())return 236;
     QTest::keyClick(window,Qt::Key_PageUp);
     if(wall->property("pageIndex").toInt()!=0 || !card(0)->isVisible() || card(16)->isVisible())return 237;
+    auto rotation=wall->findChild<QObject*>("mosaicPageRotation");
+    if(!rotation || rotation->property("running").toBool() ||
+       !clickMosaic("mosaicRotatePages") || !rotation->property("running").toBool())return 259;
+    rotation->setProperty("interval",100);
+    if(!QTest::qWaitFor([&]{return card(16)->isVisible();},700) ||
+       !QTest::qWaitFor([&]{return card(0)->isVisible();},700))return 260;
+    rotation->setProperty("interval",15000);
+    if(!QMetaObject::invokeMethod(wall,"advance",Q_ARG(QVariant,0)) ||
+       rotation->property("running").toBool())return 261;
+    QTest::keyClick(window,Qt::Key_Escape);
+    if(!wall->property("clean").toBool() || !rotation->property("running").toBool())return 262;
     wall->setProperty("arrangement",4);
     const auto running=wall->property("runningChannels");
     wall->setProperty("runningChannels",QVariantMap{{"1",true},{"2",true},{"3",true},{"4",true},
@@ -526,6 +537,59 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     wall->setProperty("runningChannels",running);
     QTest::keyClick(window,Qt::Key_Escape);
     QTest::qWait(80);
+    if(wall->property("rotatePages").toBool() || rotation->property("running").toBool())return 263;
+    auto& groupStore=*channel(0);
+    if(!groupStore.mosaicGroups().isEmpty() || !groupStore.saveMosaicGroup({},"Duplicado",{1,1}).isEmpty() ||
+       !groupStore.saveMosaicGroup({},"Inválido",{channelCount}).isEmpty())return 245;
+    channel(31)->file(QUrl::fromLocalFile(slowPath));
+    if(!QTest::qWaitFor([&]{return channel(31)->health()["ready"].toBool();},2000))return 246;
+    wall->setProperty("arrangement",0);
+    if(!clickMosaic("mosaicGroups"))return 247;
+    QTest::qWait(130);
+    if(!clickMosaic("mosaicGroupNew"))return 248;
+    QTest::qWait(80);
+    auto groupName=findItem(window->contentItem(),"mosaicGroupName");
+    if(!groupName || !groupName->isVisible())return 249;
+    groupName->setProperty("text","Entrada");
+    for(const auto& action:{"mosaicGroupAdd1","mosaicGroupAdd0","mosaicGroupMoveUp"}){
+        if(!clickMosaic(action)){
+            qWarning()<<"Mosaic set action unavailable"<<action;
+            if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW"))window->grabWindow().save("mosaic-groups-failure.png");
+            return 250;
+        }
+        QTest::qWait(80);
+    }
+    if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW"))window->grabWindow().save("mosaic-groups.png");
+    if(!clickMosaic("mosaicGroupSave"))return 251;
+    QTest::qWait(130);
+    const auto savedGroups=groupStore.mosaicGroups();
+    if(savedGroups.size()!=1)return 252;
+    const auto group=savedGroups.first().toMap();
+    const auto groupId=group.value("id").toString();
+    if(groupId.isEmpty() || group.value("members").toList()!=QVariantList{0,1} ||
+       !card(0)->isVisible() || !card(1)->isVisible() || card(2)->isVisible() ||
+       card(31)->isVisible() || card(0)->x()>=card(1)->x() || !channel(31)->health()["running"].toBool())return 253;
+    if(!QTest::qWaitFor([&]{return QSettings().value("Mosaic/activeGroupId").toString()==groupId;},1500))return 256;
+    if(!groupStore.saveMosaicGroup({},"entrada",{2}).isEmpty() ||
+       groupStore.saveMosaicGroup(groupId,"Portaria",{1,0})!=groupId ||
+       !QMetaObject::invokeMethod(wall,"reloadGroups") || card(1)->x()>=card(0)->x())return 254;
+    if(!groupStore.removeMosaicGroup(groupId) || !QMetaObject::invokeMethod(wall,"reloadGroups") ||
+       !groupStore.mosaicGroups().isEmpty() || !wall->property("activeGroupId").toString().isEmpty() ||
+       !card(1)->isVisible() || card(4)->isVisible())return 255;
+    channel(31)->stop();
+    const auto normalChannels=wall->property("runningChannels");
+    const auto normalRecording=wall->property("recordingChannels");
+    wall->setProperty("runningChannels",QVariantMap{{"30",true}});
+    wall->setProperty("recordingChannels",QVariantMap{{"30",true}});
+    card(30)->setProperty("stalled",true);
+    if(card(30)->isVisible() || wall->property("recordingCount").toInt()!=1 ||
+       !clickMosaic("mosaicStalledOnly") || !wall->property("stalledOnly").toBool() ||
+       !card(30)->isVisible() || card(0)->isVisible())return 257;
+    card(30)->setProperty("stalled",false);
+    if(card(30)->isVisible() || !clickMosaic("mosaicStalledOnly") ||
+       wall->property("stalledOnly").toBool() || !card(0)->isVisible())return 258;
+    wall->setProperty("runningChannels",normalChannels);
+    wall->setProperty("recordingChannels",normalRecording);
     auto library=window->findChild<QObject*>("library");
     library->setProperty("folder",QUrl::fromLocalFile(dir));
     window->setProperty("page",6);
@@ -610,7 +674,7 @@ int main(int argc, char** argv) {
 
     app.setOrganizationName("INformigados");
     app.setApplicationName(QUuid::createUuid().toString(QUuid::Id128));
-    app.setApplicationVersion("1.3.0");
+    app.setApplicationVersion("1.4.0");
     const int startupArgument=app.arguments().indexOf("--startup-language");
     const QString startupLanguage=startupArgument<0 ? QString{}:app.arguments().value(startupArgument+1);
     if(startupArgument>=0){

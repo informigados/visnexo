@@ -22,6 +22,7 @@
 QSqlDatabase database();
 QByteArray protectDeviceCatalog(QByteArray bytes,bool encrypt);
 namespace {
+constexpr qint64 stalledAfterMs=3000;
 QSqlQuery catalog() {
     QSqlQuery q(database());
     q.exec("CREATE TABLE IF NOT EXISTS devices(id TEXT PRIMARY KEY, payload BLOB NOT NULL)");
@@ -178,10 +179,19 @@ bool Studio::openDevice(QString id) {
     return true;
 }
 
+qint64 Studio::captureElapsedMs() const {
+    return ended>=0 ? ended : clock.isValid() ? clock.elapsed() : 0;
+}
+
+bool Studio::videoStalled() {
+    std::lock_guard guard(lock);
+    return running && captureElapsedMs()-std::max<qint64>(arrival,0)>=stalledAfterMs;
+}
+
 QVariantMap Studio::health() {
     std::lock_guard guard(lock);
     auto data=recorder.stats();
-    const qint64 elapsed=ended>=0 ? ended : clock.isValid() ? clock.elapsed() : 0;
+    const auto elapsed=captureElapsedMs();
     const auto gap=elapsed-std::max<qint64>(arrival,0);
     auto sorted=delays;
     std::sort(sorted.begin(),sorted.end());
@@ -190,7 +200,7 @@ QVariantMap Studio::health() {
     data.insert(QVariantMap{{"channel",channel},{"running",running},{"elapsedMs",elapsed},
         {"received",received},{"delivered",presented},{"skipped",skipped},{"retries",retries},
         {"captureFps",rate(received)},{"deliveryFps",rate(presented)},{"p50Ms",percentile(50)},{"p95Ms",percentile(95)},
-        {"gapMs",gap},{"stalled",running && gap>=3000},{"ai",aiEnabled},{"analyses",analyses},
+        {"gapMs",gap},{"stalled",running && gap>=stalledAfterMs},{"ai",aiEnabled},{"analyses",analyses},
         {"inferenceMs",inferenceMs},{"masked",pipeline.hide},{"storageError",storageError},
         {"ready",bool(images->current.frames)},{"registered",!deviceId.isEmpty()}});
     return data;

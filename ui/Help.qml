@@ -30,8 +30,12 @@ ColumnLayout {
              body:qsTr("Escolha o tamanho da grade e o primeiro canal. O Mosaico organiza até 32 canais, com até 16 por página. Use as setas, Page Up ou Page Down para navegar. Somente canais ativos reúne as fontes em execução e preenche a grade em ordem. Em tela cheia, o botão Controles alterna os comandos sobre as imagens. Clique duas vezes para isolar um canal e pressione Esc para voltar à grade.")+" "+qsTr("Em cada quadro, abra Fonte para selecionar um dispositivo de vídeo, buscar câmeras ONVIF, abrir um arquivo ou informar uma URL RTSP, HTTP ou HTTPS. Para uma URL manual, use o IP privado do dispositivo ou gravador, sem credenciais, parâmetros ou fragmento. Na Central de câmeras, salve fontes e ajustes e acompanhe CPU, memória e perdas de quadros.")},
             {heading:qsTr("Controles da câmera"),
              body:qsTr("Abra a mira para tirar uma foto, gravar ou iniciar um clipe de 15 s. A prévia SD, HD ou UHD altera apenas a exibição. A resolução da fonte afeta a análise e a gravação. O PTZ depende de suporte ONVIF e fica bloqueado com a máscara ativa.")},
+            {heading:qsTr("Conjuntos do mosaico"),
+             body:qsTr("Abra Conjuntos no Mosaico para salvar canais na ordem desejada e alternar entre grupos. Escolha Todos os canais para voltar à grade geral. O conjunto selecionado é lembrado ao reabrir o Visnexo.")},
+            {heading:qsTr("Estado dos canais"),
+             body:qsTr("O resumo do Mosaico conta os canais com vídeo, as gravações ativas e as fontes que pararam de receber quadros em todas as páginas do conjunto. Use Sem novos quadros para localizar esses canais e clique novamente para voltar à grade.")},
             {heading:qsTr("Tela cheia"),
-             body:qsTr("Dê dois cliques para ampliar e repita para ocupar a tela inteira. F11 projeta a grade. Esc volta uma etapa. Use a roda para zoom e arraste para reposicionar a imagem.")}
+             body:qsTr("Dê dois cliques para ampliar e repita para ocupar a tela inteira. F11 projeta a grade. Esc volta uma etapa. Use a roda para zoom e arraste para reposicionar a imagem.")+" "+qsTr("Em tela cheia, ative a rotação automática para alternar as páginas a cada 15 segundos. A rotação pausa ao ampliar um canal ou filtrar fontes sem novos quadros. Ao sair da tela cheia, a rotação é desativada.")}
         ]},
         {page:6,name:"Gravações",title:qsTr("Gravações"),sections:[
             {heading:qsTr("Escolher o destino"),

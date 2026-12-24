@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
     QGuiApplication app(argc,argv);
     app.setOrganizationName("INformigados");
     app.setApplicationName("Visnexo");
-    app.setApplicationVersion("1.3.0");
+    app.setApplicationVersion("1.4.0");
     app.setWindowIcon(QIcon(":/images/app/app.png"));
     QQuickStyle::setStyle("Basic");
     const auto dir=storageRoot();

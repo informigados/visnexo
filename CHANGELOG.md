@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.4.0
+
+- Save named Mosaic sets with channels in a custom order. Open, edit, or remove sets while sources and recordings continue, and restore the last selected set after restarting Visnexo.
+- See video, recording, and stalled-source counts across the current Mosaic set. Filter stalled sources across pages to find an interrupted feed quickly.
+- Start optional page rotation in full-screen Mosaic to cycle through the grid every 15 seconds. Rotation pauses while you enlarge a channel or filter stalled sources.
+
 ## 1.3.0
 
 - Added 32-channel Mosaic with up to 16 channels per page, active-channel filtering, and optional camera controls on the full-screen grid.

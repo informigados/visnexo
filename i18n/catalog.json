@@ -18,6 +18,31 @@
     }
   ],
   "messages": {
+    "Canais sem novos quadros: %1": {
+      "pt-PT": "Canais sem novos fotogramas: %1",
+      "es": "Canales sin nuevos fotogramas: %1",
+      "en": "Channels with no new frames: %1"
+    },
+    "Nenhum canal sem novos quadros": {
+      "pt-PT": "Nenhum canal sem novos fotogramas",
+      "es": "Ningún canal sin nuevos fotogramas",
+      "en": "No channels with stalled video"
+    },
+    "Vídeo %1 · Gravações %2 · Sem quadros %3": {
+      "pt-PT": "Vídeo %1 · Gravações %2 · Sem fotogramas %3",
+      "es": "Vídeo %1 · Grabaciones %2 · Sin fotogramas %3",
+      "en": "Video %1 · Recordings %2 · Stalled %3"
+    },
+    "Estado dos canais": {
+      "pt-PT": "Estado dos canais",
+      "es": "Estado de los canales",
+      "en": "Channel status"
+    },
+    "O resumo do Mosaico conta os canais com vídeo, as gravações ativas e as fontes que pararam de receber quadros em todas as páginas do conjunto. Use Sem novos quadros para localizar esses canais e clique novamente para voltar à grade.": {
+      "pt-PT": "O resumo do Mosaico conta os canais com vídeo, as gravações ativas e as fontes que deixaram de receber fotogramas em todas as páginas do conjunto. Use Sem novos fotogramas para localizar esses canais e clique novamente para voltar à grelha.",
+      "es": "El resumen del Mosaico cuenta los canales con vídeo, las grabaciones activas y las fuentes que dejaron de recibir fotogramas en todas las páginas del conjunto. Use Sin nuevos fotogramas para localizar esos canales y haga clic de nuevo para volver a la cuadrícula.",
+      "en": "The Mosaic summary counts video channels, active recordings, and stalled sources across all pages of the set. Select No new frames to find those channels and select it again to return to the grid."
+    },
     "Autores": {
       "pt-PT": "Autores",
       "es": "Autores",
@@ -3867,6 +3892,121 @@
       "pt-PT": "Original, Processada e IA usam a roda para ampliar, o arrasto para mover a imagem e os botões para preencher ou restaurar. Em IA, alterne o fundo para ver o efeito no mesmo fotograma que gerou as marcações. Em PTZ, use Inverter esquerda e direita se a instalação da câmara o exigir. A opção fica guardada por canal.",
       "es": "En Original, Procesada e IA, use la rueda para ampliar, arrastre para mover la imagen y use los botones para rellenar o restaurar. En IA, cambie el fondo para ver el efecto en el mismo fotograma que generó las marcas. En PTZ, use Invertir izquierda y derecha si la instalación de la cámara lo requiere. La opción se guarda por canal.",
       "en": "In Original, Processed, and AI, scroll to zoom, drag to pan, and use the controls to fill or reset the view. In AI, switch the background to see the effect on the same frame used for the detections. In PTZ, use Invert left and right if the camera installation calls for it. The preference is saved per channel."
+    },
+    "Conjuntos": {
+      "pt-PT": "Conjuntos",
+      "es": "Conjuntos",
+      "en": "Sets"
+    },
+    "Abrir": {
+      "pt-PT": "Abrir",
+      "es": "Abrir",
+      "en": "Open"
+    },
+    "Excluir": {
+      "pt-PT": "Eliminar",
+      "es": "Eliminar",
+      "en": "Delete"
+    },
+    "Conjuntos do mosaico": {
+      "pt-PT": "Conjuntos do mosaico",
+      "es": "Conjuntos del mosaico",
+      "en": "Mosaic sets"
+    },
+    "Novo conjunto": {
+      "pt-PT": "Novo conjunto",
+      "es": "Nuevo conjunto",
+      "en": "New set"
+    },
+    "Editar conjunto": {
+      "pt-PT": "Editar conjunto",
+      "es": "Editar conjunto",
+      "en": "Edit set"
+    },
+    "Todos os canais": {
+      "pt-PT": "Todos os canais",
+      "es": "Todos los canales",
+      "en": "All channels"
+    },
+    "Nome do conjunto": {
+      "pt-PT": "Nome do conjunto",
+      "es": "Nombre del conjunto",
+      "en": "Set name"
+    },
+    "Adicionar canais": {
+      "pt-PT": "Adicionar canais",
+      "es": "Añadir canales",
+      "en": "Add channels"
+    },
+    "Ativar rotação automática": {
+      "pt-PT": "Ativar rotação automática",
+      "es": "Activar rotación automática",
+      "en": "Start page rotation"
+    },
+    "Desativar rotação automática": {
+      "pt-PT": "Desativar rotação automática",
+      "es": "Desactivar rotación automática",
+      "en": "Stop page rotation"
+    },
+    "Alterna as páginas a cada %1 segundos": {
+      "pt-PT": "Alterna as páginas a cada %1 segundos",
+      "es": "Alterna las páginas cada %1 segundos",
+      "en": "Cycles through pages every %1 seconds"
+    },
+    "Em tela cheia, ative a rotação automática para alternar as páginas a cada 15 segundos. A rotação pausa ao ampliar um canal ou filtrar fontes sem novos quadros. Ao sair da tela cheia, a rotação é desativada.": {
+      "pt-PT": "Em ecrã inteiro, ative a rotação automática para alternar as páginas a cada 15 segundos. A rotação fica em pausa ao ampliar um canal ou filtrar fontes sem novos fotogramas. Ao sair do ecrã inteiro, a rotação é desativada.",
+      "es": "En pantalla completa, activa la rotación automática para alternar las páginas cada 15 segundos. La rotación se pausa al ampliar un canal o filtrar fuentes sin fotogramas nuevos. Al salir de la pantalla completa, la rotación se desactiva.",
+      "en": "In full screen, start page rotation to switch pages every 15 seconds. Rotation pauses while a channel is enlarged or while filtering stalled sources. Exiting full screen turns rotation off."
+    },
+    "Adicionar ao conjunto": {
+      "pt-PT": "Adicionar ao conjunto",
+      "es": "Añadir al conjunto",
+      "en": "Add to set"
+    },
+    "Ordem no conjunto": {
+      "pt-PT": "Ordem no conjunto",
+      "es": "Orden del conjunto",
+      "en": "Set order"
+    },
+    "Mover para cima": {
+      "pt-PT": "Mover para cima",
+      "es": "Mover hacia arriba",
+      "en": "Move up"
+    },
+    "Mover para baixo": {
+      "pt-PT": "Mover para baixo",
+      "es": "Mover hacia abajo",
+      "en": "Move down"
+    },
+    "Retirar canal": {
+      "pt-PT": "Retirar canal",
+      "es": "Quitar canal",
+      "en": "Remove channel"
+    },
+    "Editar": {
+      "pt-PT": "Editar",
+      "es": "Editar",
+      "en": "Edit"
+    },
+    "Excluir o conjunto “%1”? As câmeras e as gravações serão mantidas.": {
+      "pt-PT": "Eliminar o conjunto «%1»? As câmaras e as gravações serão mantidas.",
+      "es": "¿Eliminar el conjunto «%1»? Se conservarán las cámaras y las grabaciones.",
+      "en": "Delete the “%1” set? Cameras and recordings will be kept."
+    },
+    "Não foi possível salvar. Confira o nome e os canais do conjunto.": {
+      "pt-PT": "Não foi possível guardar. Verifique o nome e os canais do conjunto.",
+      "es": "No se pudo guardar. Compruebe el nombre y los canales del conjunto.",
+      "en": "Couldn't save the set. Check its name and channels."
+    },
+    "Não foi possível excluir o conjunto.": {
+      "pt-PT": "Não foi possível eliminar o conjunto.",
+      "es": "No se pudo eliminar el conjunto.",
+      "en": "Couldn't delete the set."
+    },
+    "Abra Conjuntos no Mosaico para salvar canais na ordem desejada e alternar entre grupos. Escolha Todos os canais para voltar à grade geral. O conjunto selecionado é lembrado ao reabrir o Visnexo.": {
+      "pt-PT": "Abra Conjuntos no Mosaico para guardar canais pela ordem pretendida e alternar entre grupos. Escolha Todos os canais para voltar à grelha geral. O conjunto selecionado é lembrado ao reabrir o Visnexo.",
+      "es": "Abra Conjuntos en Mosaico para guardar los canales en el orden deseado y alternar entre grupos. Elija Todos los canales para volver a la cuadrícula general. Al reabrir Visnexo se recuerda el conjunto seleccionado.",
+      "en": "Open Sets in Mosaic to save channels in your preferred order and switch between groups. Choose All channels to return to the full grid. Visnexo remembers the selected set when reopened."
     }
   }
 }

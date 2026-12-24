@@ -18,15 +18,15 @@ Visnexo running in English with a local demo video and an optional AI detector. 
 
 ## 📥 Install on Windows
 
-Open the [1.3.0 release](https://github.com/informigados/visnexo/releases/tag/v1.3.0) and download `Visnexo-1.3.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
+Open the [1.4.0 release](https://github.com/informigados/visnexo/releases/tag/v1.4.0) and download `Visnexo-1.4.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
 
-For portable use, extract `Visnexo-1.3.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
+For portable use, extract `Visnexo-1.4.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
 
 ## 🖥️ What you can do
 
 | Section | Tools |
 | --- | --- |
-| Monitoring | Open a local video device, an authorized IP camera over Ethernet or Wi-Fi, or a local video file. Mosaic supports 32 channels with up to 16 per page, an active-channel filter, and a full-screen grid with hideable camera controls. It remembers the layout and viewing preferences. |
+| Monitoring | Open a local camera, an authorized IP stream, or a video file. Mosaic supports 32 channels with up to 16 per page, named sets, video and recording counts, a stalled-feed filter, and optional full-screen page rotation. |
 | Media | Record video in segments, capture PNG images, organize albums, and restore or permanently delete items in Trash. |
 | Activity | Review movement events and session history, save observations, and export records. Event logging can be paused or limited per channel. |
 | More | Open About and search the built-in Help guide. Press F1 for help with the current page. |
@@ -39,6 +39,8 @@ For portable use, extract `Visnexo-1.3.0-windows-x64-portable.zip` and run `Visn
 4. Open **Activity → Events** to review motion or adjust how often events are saved.
 
 The processed view includes motion masks, optical flow, sharpening, shadow lift, green and cyan night-vision simulations, and a JPEG recompression difference view. In full screen, use the upper bar to switch between Original, Processed, and AI. The AI view can show the processed image from the same frame as its detections. In full-screen Mosaic, enlarge a channel to access its own controls. Visual differences in the JPEG view alone cannot establish whether footage was edited.
+
+In **Mosaic**, open **Sets** to save and switch between named groups of channels in a custom order. With two or more pages in full screen, select **Start page rotation** to advance every 15 seconds. Rotation pauses while a channel is enlarged or while filtering stalled sources and turns off when you leave full screen.
 
 In **Media → Recordings**, use **Record clip** for durations from 5 seconds to 10 minutes, or start a continuous recording with file segmentation. Under **Destinations**, choose a primary folder and an optional secondary folder. For cloud storage, select a folder synced by OneDrive, Google Drive, or another Windows client. Visnexo reports the local copy result. The sync client handles cloud delivery.
 

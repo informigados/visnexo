@@ -47,6 +47,22 @@ ColumnLayout {
     property int secondary:1
     property bool activeOnly:false
     property bool presentationTools:true
+    property string activeGroupId:""
+    property var savedGroups:studio.mosaicGroups()
+    readonly property var currentGroup:savedGroups.find(group=>group.id===activeGroupId) || null
+    function reloadGroups(){
+        savedGroups=studio.mosaicGroups()
+        if(activeGroupId && !currentGroup)activateGroup("")
+    }
+    function activateGroup(id){
+        activeGroupId=id
+        pageIndex=0
+    }
+    function channelLabel(index){
+        const card=cards.itemAt(index)
+        const label=card ? card.registered || card.title:""
+        return host.channelCodes[index]+(label && label!==host.channelNames[index] ? " · "+label:"")
+    }
     Settings {
         category:"Mosaic"
         property alias arrangement:wall.arrangement
@@ -54,30 +70,63 @@ ColumnLayout {
         property alias secondary:wall.secondary
         property alias activeOnly:wall.activeOnly
         property alias presentationTools:wall.presentationTools
+        property alias activeGroupId:wall.activeGroupId
     }
     property int pageIndex:0
+    property bool rotatePages:false
+    readonly property int rotationSeconds:15
     property var runningChannels:({})
-    readonly property var orderedChannels:{
-        const ordered=channels.map((channel,index)=>(index+primary)%channels.length)
-        if(arrangement===1 && secondary!==primary){
+    property var recordingChannels:({})
+    property bool stalledOnly:false
+    readonly property var scopeChannels:{
+        const ordered=currentGroup ? Array.from(currentGroup.members):channels.map((channel,index)=>(index+primary)%channels.length)
+        if(!currentGroup && arrangement===1 && secondary!==primary){
             ordered.splice(ordered.indexOf(secondary),1)
             ordered.splice(1,0,secondary)
         }
-        return activeOnly ? ordered.filter(index=>runningChannels[index]):ordered
+        return ordered
     }
+    readonly property var stalledChannels:scopeChannels.filter(index=>runningChannels[index] && cards.itemAt(index)?.stalled)
+    readonly property int videoCount:scopeChannels.filter(index=>runningChannels[index] && cards.itemAt(index)?.hasVideo &&
+                                                                 !cards.itemAt(index)?.stalled).length
+    readonly property int recordingCount:scopeChannels.filter(index=>recordingChannels[index]).length
+    readonly property var orderedChannels:stalledOnly ? stalledChannels :
+        activeOnly ? scopeChannels.filter(index=>runningChannels[index]):scopeChannels
     readonly property int pageCount:Math.max(1,Math.ceil(orderedChannels.length/capacity))
     readonly property var pageChannels:orderedChannels.slice(pageIndex*capacity,(pageIndex+1)*capacity)
     onPageCountChanged:pageIndex=Math.min(pageIndex,pageCount-1)
+    onPageIndexChanged:if(pageRotation?.running)pageRotation.restart()
+    onCleanChanged:if(!clean)rotatePages=false
     onArrangementChanged:pageIndex=0
     onActiveOnlyChanged:pageIndex=0
+    onStalledOnlyChanged:pageIndex=0
     onPrimaryChanged:pageIndex=0
     onSecondaryChanged:pageIndex=0
-    function setRunning(index,running){
-        if(!!runningChannels[index]===running)return
-        const next=Object.assign({},runningChannels)
-        if(running) next[index]=true
+    function channelFlags(flags,index,enabled){
+        if(!!flags[index]===enabled)return flags
+        const next=Object.assign({},flags)
+        if(enabled) next[index]=true
         else delete next[index]
-        runningChannels=next
+        return next
+    }
+    Timer {
+        id:pageRotation
+        objectName:"mosaicPageRotation"
+        interval:wall.rotationSeconds*1000
+        repeat:true
+        running:wall.rotatePages && wall.visible && wall.clean && wall.isolated<0 &&
+                !wall.stalledOnly && wall.pageCount>1
+        onTriggered:wall.pageIndex=(wall.pageIndex+1)%wall.pageCount
+    }
+    Timer {
+        interval:1000;repeat:true;triggeredOnStart:true
+        running:wall.visible && Object.keys(wall.runningChannels).length>0
+        onTriggered:{
+            for(const index of Object.keys(wall.runningChannels)){
+                const card=cards.itemAt(Number(index))
+                if(card)card.stalled=card.channel.videoStalled()
+            }
+        }
     }
     Shortcut { sequence:"PgUp"; enabled:wall.visible && wall.isolated<0 && wall.pageIndex>0; onActivated:--wall.pageIndex }
     Shortcut { sequence:"PgDown"; enabled:wall.visible && wall.isolated<0 && wall.pageIndex+1<wall.pageCount; onActivated:++wall.pageIndex }
@@ -124,6 +173,7 @@ ColumnLayout {
     }
     component Btn:AppButton {theme:wall.host}
     Central {id:hub;host:wall.host}
+    MosaicGroups {id:groups;host:wall.host;mosaic:wall;objectName:"mosaicGroupsDialog"}
     RowLayout {
         visible:!wall.clean
         Label { elide:Text.ElideRight; text:qsTr("Mosaico"); font.pixelSize:24; font.bold:true; Layout.fillWidth:true }
@@ -137,7 +187,7 @@ ColumnLayout {
         }
         Choice {
             model:wall.host.channelCodes; implicitWidth:82
-            visible:wall.solo<0
+            visible:wall.solo<0 && !wall.currentGroup
             currentIndex:wall.primary
             Accessible.name:qsTr("Primeiro canal da grade")
             ToolTip.visible:hovered;ToolTip.text:qsTr("Primeiro canal da grade")
@@ -145,10 +195,16 @@ ColumnLayout {
         }
         Choice {
             model:wall.host.channelCodes; implicitWidth:82
-            visible:wall.solo<0 && wall.arrangement===1
+            visible:wall.solo<0 && wall.arrangement===1 && !wall.currentGroup
             currentIndex:wall.secondary
             Accessible.name:qsTr("Segundo canal")
             onActivated:wall.chooseSecond(currentIndex)
+        }
+        Btn {
+            objectName:"mosaicGroups"
+            text:"Conjuntos";glyph:"Mosaico";compact:wall.width<1150
+            visible:wall.solo<0;selected:!!wall.currentGroup
+            onClicked:groups.open()
         }
         Btn {text:"Voltar ao mosaico"; glyph:"Mosaico";visible:wall.solo>=0;onClicked:wall.solo=-1}
         Btn {text:"Tela cheia";compact:true;onClicked:wall.host.present(wall.solo)}
@@ -162,8 +218,8 @@ ColumnLayout {
         Rectangle { anchors.fill:parent; color:wall.clean ? "black":wall.host.bg }
         Label {
             anchors.centerIn:parent
-            visible:wall.activeOnly && wall.isolated<0 && wall.orderedChannels.length===0
-            text:qsTr("Nenhum canal ativo")
+            visible:(wall.stalledOnly || wall.activeOnly) && wall.isolated<0 && wall.orderedChannels.length===0
+            text:wall.stalledOnly ? qsTr("Nenhum canal sem novos quadros"):qsTr("Nenhum canal ativo")
             color:wall.clean ? "#e1e9ef":wall.host.muted
         }
         Repeater {
@@ -214,6 +270,7 @@ ColumnLayout {
                 objectName:"mosaicCard"+index
                 property string registered:channel.registeredName()
                 property bool stalled:false
+                readonly property bool hasVideo:!!state.frames
                 readonly property rect cell:wall.bounds(index,grid.width,grid.height)
                 readonly property bool small:wall.isolated<0 && ((wall.capacity>=6 && wall.host.width<wall.layoutSpec.cols*380) || (wall.arrangement===2 && wall.primary!==index))
                 visible:cell.width>0 && cell.height>0
@@ -221,12 +278,6 @@ ColumnLayout {
                 x:cell.x;y:cell.y
                 width:Math.max(0,cell.width)
                 height:cell.height>0 ? cell.height:200
-                Timer {
-                    interval:1000;repeat:true
-                    running:card.visible && card.state.running
-                    onRunningChanged:if(!running) card.stalled=false
-                    onTriggered:card.stalled=card.channel.health().stalled
-                }
                 color:wall.clean ? "black":wall.host.surface; radius:wall.clean ? 0:10; border.width:wall.clean ? 0:1; border.color:wall.host.line
                 Connections {
                     target:card.channel
@@ -241,11 +292,15 @@ ColumnLayout {
                     function onUpdateView(data){
                         if(card.index && wall.host.page===1 && card.state.eventCount!==data.eventCount) wall.host.reloadEvents()
                         if(card.index && wall.host.page===3 && !data.running) wall.host.sessionRows=studio.history()
-                        if(data.frames!==card.state.frames) card.stalled=false
-                        wall.setRunning(card.index,!!data.running)
+                        if(!data.running || data.revision!==card.state.revision)card.stalled=false
+                        wall.runningChannels=wall.channelFlags(wall.runningChannels,card.index,!!data.running)
                         card.state=data
                     }
-                    function onRecording(text,active){card.active=active;card.recordStatus=text}
+                    function onRecording(text,active){
+                        card.active=active
+                        card.recordStatus=text
+                        wall.recordingChannels=wall.channelFlags(wall.recordingChannels,card.index,active)
+                    }
                     function onQualityChanged(){card.streamInfo=card.channel.streamOptions()}
                     function onPtzChanged(pan,zoom,busy){card.canPan=pan;card.canZoom=zoom;card.motorBusy=busy}
                     function onAiResult(data){
@@ -463,10 +518,34 @@ ColumnLayout {
             objectName:"mosaicActiveOnly"
             visible:wall.isolated<0
             text:"Somente canais ativos";glyph:"Olho";compact:wall.width<740
-            selected:wall.activeOnly;checkable:true;checked:wall.activeOnly
-            onClicked:wall.activeOnly=checked
+            selected:wall.activeOnly && !wall.stalledOnly;checkable:true;checked:selected
+            onClicked:{wall.activeOnly=checked;wall.stalledOnly=false}
         }
-        Item {Layout.fillWidth:true}
+        Btn {
+            objectName:"mosaicStalledOnly"
+            text:"Sem novos quadros";glyph:"Aviso";compact:wall.clean || wall.width<1000
+            selected:wall.stalledOnly
+            enabled:wall.stalledOnly || wall.stalledChannels.length>0
+            Accessible.description:qsTr("Canais sem novos quadros: %1").arg(wall.stalledChannels.length)
+            onClicked:wall.stalledOnly=!wall.stalledOnly
+        }
+        Label {
+            visible:!!wall.currentGroup && !wall.clean
+            Layout.maximumWidth:Math.max(110,wall.width*0.22)
+            text:wall.currentGroup?.name || ""
+            elide:Text.ElideRight;textFormat:Text.PlainText;color:wall.host.ink
+        }
+        Label {
+            objectName:"mosaicHealthSummary"
+            visible:!wall.clean
+            Layout.fillWidth:true;Layout.minimumWidth:0;elide:Text.ElideRight;color:wall.host.ink
+            text:qsTr("Vídeo %1 · Gravações %2 · Sem quadros %3")
+                    .arg(wall.videoCount).arg(wall.recordingCount).arg(wall.stalledChannels.length)
+            ToolTip.visible:summaryHover.hovered && truncated
+            ToolTip.text:text
+            HoverHandler {id:summaryHover}
+        }
+        Item {Layout.fillWidth:true;visible:wall.clean}
         Btn {
             objectName:"mosaicPreviousPage"
             visible:wall.isolated<0 && wall.pageCount>1
@@ -484,6 +563,16 @@ ColumnLayout {
             visible:wall.isolated<0 && wall.pageCount>1
             text:"Próxima página";glyph:"Próxima";compact:true
             enabled:wall.pageIndex+1<wall.pageCount;onClicked:++wall.pageIndex
+        }
+        Btn {
+            objectName:"mosaicRotatePages"
+            visible:wall.clean && (wall.rotatePages || (!wall.stalledOnly && wall.pageCount>1))
+            text:wall.rotatePages ? "Desativar rotação automática":"Ativar rotação automática"
+            glyph:wall.rotatePages ? "Pausar":"Atualizar"
+            compact:true
+            selected:wall.rotatePages
+            Accessible.description:qsTr("Alterna as páginas a cada %1 segundos").arg(wall.rotationSeconds)
+            onClicked:wall.rotatePages=!wall.rotatePages
         }
         Item {Layout.fillWidth:true;visible:wall.clean}
         Btn {

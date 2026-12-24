@@ -62,8 +62,12 @@ public:
     const std::shared_ptr<EventPolicy> eventPolicy;
     explicit Studio(Images* provider,int id=1,std::shared_ptr<EventPolicy> policy={});
     Q_INVOKABLE QVariantMap health();
+    Q_INVOKABLE bool videoStalled();
     Q_INVOKABLE QVariantMap resources();
     Q_INVOKABLE bool report(QUrl file,QVariantList channels);
+    Q_INVOKABLE QVariantList mosaicGroups() const;
+    Q_INVOKABLE QString saveMosaicGroup(QString id,QString name,QVariantList members);
+    Q_INVOKABLE bool removeMosaicGroup(QString id);
     Q_INVOKABLE bool saveRecordingProfile(QVariantMap values);
     Q_INVOKABLE QString registeredName() const { return deviceName; }
     Q_INVOKABLE QVariantList savedDevices();
@@ -194,6 +198,7 @@ private:
     bool running = false;
     QString message = "Aguardando fonte";
     int skipped = 0, revision = 0;
+    qint64 captureElapsedMs() const;
     QTimer timer;
     QVariantMap draft;
     std::jthread writer;
