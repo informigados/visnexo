@@ -66,6 +66,8 @@ public:
     Q_INVOKABLE QVariantMap resources();
     Q_INVOKABLE bool report(QUrl file,QVariantList channels);
     Q_INVOKABLE QVariantList mosaicGroups() const;
+    Q_INVOKABLE int defaultMosaicRotationSeconds() const;
+    Q_INVOKABLE bool saveMosaicRotationSeconds(const QString& groupId,int seconds);
     Q_INVOKABLE QString saveMosaicGroup(QString id,QString name,QVariantList members);
     Q_INVOKABLE bool removeMosaicGroup(QString id);
     Q_INVOKABLE QVariantList floorPlans() const;
@@ -92,6 +94,7 @@ public:
     Q_INVOKABLE bool findCameraProfiles(QString address,QString user,QString password);
     Q_INVOKABLE bool record(QUrl folder,QVariantMap options);
     Q_INVOKABLE QVariantMap recordingForEvent(int id);
+    Q_INVOKABLE void scanRecordingDay(const QString& date,int channel);
     Q_INVOKABLE bool retryRecordingCopy(QUrl file);
     Q_INVOKABLE QUrl recordingFolder(bool secondary) const;
     Q_INVOKABLE QVariantMap recordingSpace(QUrl folder) const;
@@ -169,6 +172,7 @@ signals:
     void previewReady(QUrl file,int index,int count,double fps);
     void trimmed(QUrl file);
     void listing(QVariantList files);
+    void recordingDayListed(QVariantMap day);
     void videoSaved(QUrl file);
     void aiResult(QVariantMap result);
     void updateView(QVariantMap state);
@@ -182,7 +186,7 @@ signals:
 private:
     int channel,requestedRate=0;
     visnexo::Recorder recorder;
-    std::jthread scanner,exporter,seeker;
+    std::jthread scanner,timelineScanner,exporter,seeker;
     bool seeking=false;
     QUrl requestedFile;
     int requestedIndex=0;

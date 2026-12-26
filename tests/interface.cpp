@@ -540,6 +540,17 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     QTest::qWait(80);
     if(wall->property("rotatePages").toBool() || rotation->property("running").toBool())return 263;
     auto& groupStore=*channel(0);
+    if(!clickMosaic("mosaicRotatePages") || !rotation->property("running").toBool() ||
+       !clickMosaic("mosaicRotationSettings"))return 301;
+    auto setRotation=[&](int seconds){
+        auto field=findItem(window->contentItem(),"mosaicRotationSeconds");
+        return field && field->isVisible() && field->setProperty("value",seconds) &&
+               clickMosaic("mosaicSaveRotation");
+    };
+    if(rotation->property("running").toBool() || !setRotation(35) ||
+       !QTest::qWaitFor([&]{return rotation->property("running").toBool();},700) ||
+       wall->property("rotationSeconds").toInt()!=35 || groupStore.defaultMosaicRotationSeconds()!=35 ||
+       !clickMosaic("mosaicRotatePages") || rotation->property("running").toBool())return 302;
     if(!groupStore.mosaicGroups().isEmpty() || !groupStore.saveMosaicGroup({},"Duplicado",{1,1}).isEmpty() ||
        !groupStore.saveMosaicGroup({},"Inválido",{channelCount}).isEmpty())return 245;
     channel(31)->file(QUrl::fromLocalFile(slowPath));
@@ -571,12 +582,16 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
        !card(0)->isVisible() || !card(1)->isVisible() || card(2)->isVisible() ||
        card(31)->isVisible() || card(0)->x()>=card(1)->x() || !channel(31)->health()["running"].toBool())return 253;
     if(!QTest::qWaitFor([&]{return QSettings().value("Mosaic/activeGroupId").toString()==groupId;},1500))return 256;
+    if(wall->property("rotationSeconds").toInt()!=15 || !clickMosaic("mosaicRotationSettings") ||
+       !setRotation(70) || wall->property("rotationSeconds").toInt()!=70 ||
+       groupStore.saveMosaicRotationSeconds(groupId,121))return 303;
     if(!groupStore.saveMosaicGroup({},"entrada",{2}).isEmpty() ||
        groupStore.saveMosaicGroup(groupId,"Portaria",{1,0})!=groupId ||
-       !QMetaObject::invokeMethod(wall,"reloadGroups") || card(1)->x()>=card(0)->x())return 254;
+       !QMetaObject::invokeMethod(wall,"reloadGroups") || card(1)->x()>=card(0)->x() ||
+       wall->property("rotationSeconds").toInt()!=70)return 254;
     if(!groupStore.removeMosaicGroup(groupId) || !QMetaObject::invokeMethod(wall,"reloadGroups") ||
        !groupStore.mosaicGroups().isEmpty() || !wall->property("activeGroupId").toString().isEmpty() ||
-       !card(1)->isVisible() || card(4)->isVisible())return 255;
+       !card(1)->isVisible() || card(4)->isVisible() || wall->property("rotationSeconds").toInt()!=35)return 255;
     channel(31)->stop();
     const auto normalChannels=wall->property("runningChannels");
     const auto normalRecording=wall->property("recordingChannels");
@@ -1080,6 +1095,14 @@ int main(int argc, char** argv) {
            !QMetaObject::invokeMethod(viewer,"close"))return 296;
         QTest::qWait(200);
         window->grabWindow().save(output.filePath("events.png"));
+        window->setProperty("page",6);
+        QTest::qWait(120);
+        if(!click("openRecordingTimeline"))return 304;
+        if(!QTest::qWaitFor([&]{return findItem(window->contentItem(),"recordingTimelineSegment0");},3500))return 305;
+        window->grabWindow().save(output.filePath("recording-timeline.png"));
+        if(!click("recordingTimelineSegment0") ||
+           !QTest::qWaitFor([&]{return viewer->property("frames").toInt()>0;},3000) ||
+           viewer->property("current").toInt()!=0)return 306;
         return warnings ? 201:0;
     }
     if (qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) {

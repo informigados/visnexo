@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.8.0
+
+- Start and pause Mosaic patrols in the regular grid or in full screen. Set a duration of 5 to 120 seconds per page for each camera set and for All channels.
+- Browse finalized recordings by channel and local date in the new timeline. See gaps and unavailable files, and open a segment at the selected time when it covers that moment.
+
 ## 1.7.0
 
 - Filter events by registered camera, date range, or classification and open finalized recordings at the matching event frame.

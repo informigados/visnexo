@@ -70,6 +70,18 @@ QVariantMap Studio::recordingForEvent(int id) {
     return visnexo::indexedRecording(session,metadata.value("captureMs").toLongLong());
 }
 
+void Studio::scanRecordingDay(const QString& date,int channel) {
+    if(timelineScanner.joinable())return;
+    timelineScanner=std::jthread([this,date,channel]{
+        const auto result=visnexo::recordingDay(date,channel);
+        releaseDatabase();
+        QMetaObject::invokeMethod(this,[this,result]{
+            timelineScanner.join();
+            emit recordingDayListed(result);
+        });
+    });
+}
+
 bool Studio::retryRecordingCopy(QUrl file) {
     if(exportingVideo || !file.isLocalFile() || !file.host().isEmpty() || !QFileInfo(file.toLocalFile()).isFile())
         return false;

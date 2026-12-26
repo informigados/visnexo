@@ -22,7 +22,7 @@ public:
     bool start(QUrl destination,int channel,QVariantMap options);
     void pause(bool value);
     void finish();
-    void push(const QImage& original,const QImage& processed,qint64 ms,bool movement,int epoch);
+    void push(const QImage& original,const QImage& processed,qint64 ms,bool movement,int epoch,qint64 utcMs=0);
     void detection();
     static bool scheduled(int minute,int from,int until);
 signals:
@@ -34,6 +34,7 @@ private:
         QImage image;
         qint64 ms=0;
         int epoch=0;
+        qint64 utcMs=0;
     };
     void write();
     void enqueueCopy(const QString& file,bool indexed);

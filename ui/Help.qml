@@ -41,7 +41,7 @@ ColumnLayout {
             {heading:qsTr("Estado dos canais"),
              body:qsTr("O resumo do Mosaico conta os canais com vídeo, as gravações ativas e as fontes que pararam de receber quadros em todas as páginas do conjunto. Use Sem novos quadros para localizar esses canais e clique novamente para voltar à grade.")},
             {heading:qsTr("Tela cheia"),
-             body:qsTr("Dê dois cliques para ampliar e repita para ocupar a tela inteira. F11 projeta a grade. Esc volta uma etapa. Use a roda para zoom e arraste para reposicionar a imagem.")+" "+qsTr("Em tela cheia, ative a rotação automática para alternar as páginas a cada 15 segundos. A rotação pausa ao ampliar um canal ou filtrar fontes sem novos quadros. Ao sair da tela cheia, a rotação é desativada.")}
+             body:qsTr("Dê dois cliques para ampliar e repita para ocupar a tela inteira. F11 projeta a grade. Esc volta uma etapa. Use a roda para zoom e arraste para reposicionar a imagem.")+" "+qsTr("Use Configurar ronda para salvar de 5 a 120 segundos por página para o conjunto aberto ou para Todos os canais. Com duas ou mais páginas, selecione Iniciar ronda. A ronda pausa ao ampliar um canal, durante a configuração ou ao filtrar fontes sem novos quadros. Ao trocar de conjunto, sair do Mosaico ou sair da tela cheia, a ronda para.")}
         ]},
         {page:10,name:"Mapas",title:qsTr("Mapas"),sections:[
             {heading:qsTr("Criar ou importar uma planta"),
@@ -58,6 +58,8 @@ ColumnLayout {
              body:qsTr("Verde indica vídeo ativo, cinza indica canal inativo e azul indica uma fonte abrindo. Amarelo indica falta de quadros ou reconexão. Vermelho indica erro da fonte ou da gravação. A lista e o marcador identificam o estado, e a planta pode ser renomeada ou excluída mantendo as câmeras e as gravações.")}
         ]},
         {page:6,name:"Gravações",title:qsTr("Gravações"),sections:[
+            {heading:qsTr("Linha do tempo"),
+             body:qsTr("Escolha um canal e o dia, depois mova o cursor para ver se há vídeo naquele horário. Clique em um trecho para abrir o visor. Os espaços entre trechos indicam períodos sem vídeo indexado. A linha do tempo usa a hora local do computador e inclui gravações finalizadas com horário de captura.")},
             {heading:qsTr("Acompanhar e repetir cópias"),
              body:qsTr("A lista de gravações novas mostra o estado da cópia secundária. Use Repetir cópia quando ela falhar e o vídeo original e o destino estiverem disponíveis. A tentativa usa a pasta secundária registrada na gravação. Em pastas sincronizadas, o estado mostra a cópia local.")},
             {heading:qsTr("Escolher o destino"),

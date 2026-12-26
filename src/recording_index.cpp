@@ -1,6 +1,7 @@
 #include "recording_index.h"
-#include "studio.h"
+#include "channels.h"
 #include <QDir>
+#include <QDateTime>
 #include <QFileInfo>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -20,16 +21,68 @@ static bool prepare(QSqlQuery& query,const QString& sql) {
 bool indexRecording(const RecordingSegment& s) {
     bool saved=false;
     {
-        QSqlQuery q(database());
-        if(prepare(q,"INSERT INTO recording_segments VALUES(?,?,?,?,?,?,?,?,?,?)")){
+        auto db=database();
+        QSqlQuery q(db);
+        const bool timed=s.utcStart>0 && s.channel>0;
+        const bool timeSchema=!timed || (q.exec("CREATE TABLE IF NOT EXISTS recording_times("
+                           "path TEXT PRIMARY KEY,channel INTEGER NOT NULL,start_utc INTEGER NOT NULL,end_utc INTEGER NOT NULL)") &&
+                     q.exec("CREATE INDEX IF NOT EXISTS recording_time_channel ON recording_times(channel,end_utc)"));
+        if(timeSchema && prepare(q,"INSERT INTO recording_segments VALUES(?,?,?,?,?,?,?,?,?,?)") && (!timed || db.transaction())){
             for(const auto& value:QVariantList{QDir::cleanPath(s.path),QFileInfo(s.path).absolutePath(),s.session,s.device,
                 s.firstMs,s.lastMs,s.fps,s.frames,s.destination,s.destination.isEmpty() ? NoCopy:CopyPending})
                 q.addBindValue(value);
             saved=q.exec();
+            if(timed){
+                if(saved && q.prepare("INSERT INTO recording_times VALUES(?,?,?,?)")){
+                    q.addBindValue(QDir::cleanPath(s.path));
+                    q.addBindValue(s.channel);
+                    q.addBindValue(s.utcStart);
+                    q.addBindValue(s.utcStart+s.lastMs-s.firstMs+1);
+                    saved=q.exec();
+                }else saved=false;
+                if(saved) saved=db.commit();
+                if(!saved) db.rollback();
+            }
         }
     }
     releaseDatabase();
     return saved;
+}
+
+QVariantMap recordingDay(const QString& date,int channel) {
+    const auto day=QDate::fromString(date,Qt::ISODate);
+    const auto start=day.startOfDay();
+    const auto end=day.addDays(1).startOfDay();
+    if(!start.isValid() || !end.isValid() || end<=start || channel<1 || channel>channelCount)return {{"state","invalid"}};
+    auto db=database();
+    const auto from=start.toMSecsSinceEpoch(),to=end.toMSecsSinceEpoch();
+    QVariantList segments;
+    QVariantMap result{{"state","ready"},{"from",from},{"to",to},{"segments",segments}};
+    if(!db.isOpen())return {{"state","unavailable"}};
+    if(!db.tables().contains("recording_times"))return result;
+    QSqlQuery q(db);
+    if(!q.prepare("SELECT t.path,t.start_utc,t.end_utc,s.fps,s.frames FROM recording_times t "
+                  "JOIN recording_segments s ON s.path=t.path WHERE t.channel=? AND t.end_utc>? "
+                  "AND t.start_utc<? ORDER BY t.start_utc,t.path LIMIT 2001"))return {{"state","unavailable"}};
+    q.addBindValue(channel);
+    q.addBindValue(from);
+    q.addBindValue(to);
+    if(!q.exec())return {{"state","unavailable"}};
+    while(q.next()){
+        if(segments.size()==2000){result["limited"]=true;break;}
+        segments.append(QVariantMap{{"url",QUrl::fromLocalFile(q.value(0).toString())},
+            {"start",q.value(1)},{"end",q.value(2)},{"fps",q.value(3)},{"frames",q.value(4)}});
+    }
+    q.finish();
+    for(auto& item:segments){
+        auto segment=item.toMap();
+        const QFileInfo file(segment.value("url").toUrl().toLocalFile());
+        segment["name"]=file.fileName();
+        segment["online"]=file.isFile();
+        item=segment;
+    }
+    result["segments"]=segments;
+    return result;
 }
 void finishRecordingCopy(const QString& path,bool copied) {
     {

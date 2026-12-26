@@ -8,6 +8,13 @@ ColumnLayout {
     id:library
     required property var host
     Clip { id:clip; parent:Overlay.overlay; host:library.host; objectName:"clipDialog" }
+    RecordingTimeline {
+        id:timeline
+        objectName:"recordingTimeline"
+        parent:Overlay.overlay
+        host:library.host
+        onPlaySegment:(file,frame)=>clip.showAt(file,frame)
+    }
     Dialog {
         id:calendar
         parent:Overlay.overlay
@@ -387,6 +394,7 @@ ColumnLayout {
     RowLayout {
         Visnexo.SearchField { id:search; Layout.fillWidth:true; placeholderText:qsTr("Pesquisar por data (AAAA-MM-DD), hora (HH-mm) ou nome"); onTextChanged:pager.page=0 }
         Btn { text:"Calendário"; compact:true; onClicked:calendar.open() }
+        Btn { objectName:"openRecordingTimeline";text:"Linha do tempo";glyph:"Histórico";compact:library.width<920;onClicked:timeline.showChannel(filter.currentIndex-1) }
         Choice {id:filter;implicitWidth:110;Accessible.name:qsTr("Filtrar por canal"); model:["Todos"].concat(library.host.channelCodes); onActivated:pager.page=0}
         Btn {text:library.busy ? "Buscando…" : "Atualizar"; glyph:"Atualizar"; enabled:!library.busy; onClicked:library.reload()}
     }

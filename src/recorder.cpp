@@ -6,6 +6,7 @@
 #include <QTemporaryFile>
 #include <QCryptographicHash>
 #include <QUuid>
+#include <cstdlib>
 #include <opencv2/videoio.hpp>
 #include <opencv2/imgproc.hpp>
 
@@ -144,7 +145,7 @@ void Recorder::detection() {
     std::lock_guard g(mutex);
     if (armed && !paused && !ending) hit=true;
 }
-void Recorder::push(const QImage& a,const QImage& b,qint64 ms,bool movement,int generation) {
+void Recorder::push(const QImage& a,const QImage& b,qint64 ms,bool movement,int generation,qint64 utcMs) {
     std::lock_guard g(mutex);
     if (!armed || paused || ending) return;
     if(clipStart>=0 && ms-clipStart>=clipSeconds*1000LL){
@@ -171,7 +172,7 @@ void Recorder::push(const QImage& a,const QImage& b,qint64 ms,bool movement,int 
         ready.notify_one();
         return;
     }
-    Sample sample{processed ? b : a,ms,generation};
+    Sample sample{processed ? b : a,ms,generation,utcMs};
     auto bytes=sample.image.sizeInBytes();
     if (bytes<=0) return;
     if(clipSeconds && clipStart<0)clipStart=ms;
@@ -205,7 +206,7 @@ void Recorder::write() {
     QString temp,final;
     QDir folder(path);
     int count=0;
-    qint64 first=0,previous=0;
+    qint64 first=0,previous=0,utcStart=0;
     cv::Size size;
     auto checkDisk=[&] {
         QStorageInfo disk(path);
@@ -221,7 +222,7 @@ void Recorder::write() {
             throw std::runtime_error("Vídeo incompleto. Confira o arquivo parcial");
         check.release();
         if (!QFile::rename(temp,final)) throw std::runtime_error("Falha ao finalizar arquivo parcial");
-        const bool indexed=!session.isEmpty() && indexRecording({final,session,device,secondaryPath,first,previous,fps,count});
+        const bool indexed=!session.isEmpty() && indexRecording({final,session,device,secondaryPath,first,previous,fps,count,channel,utcStart});
         enqueueCopy(final,indexed);
         emit committed(QUrl::fromLocalFile(final));
         emit status("Aguardando quadros",true);
@@ -247,7 +248,9 @@ void Recorder::write() {
             cv::Size target(int(bgr.cols*factor)&~1,int(bgr.rows*factor)&~1);
             if (target.width<2 || target.height<2) throw std::runtime_error("Resolução insuficiente");
             if (target!=bgr.size()) cv::resize(bgr,bgr,target,0,0,cv::INTER_AREA);
-            if (size!=target || sample.ms-previous>2000 || sample.ms-first>=seconds*1000) close();
+            const bool clockChanged=utcStart>0 && sample.utcMs>0 &&
+                std::abs((sample.utcMs-utcStart)-(sample.ms-first))>1000;
+            if (size!=target || sample.ms-previous>2000 || sample.ms-first>=seconds*1000 || clockChanged) close();
             if (!video.isOpened()) {
                 checkDisk();
                 auto stamp=QDateTime::currentDateTime().toString("yyyy-MM-dd_HH-mm-ss-zzz");
@@ -256,7 +259,7 @@ void Recorder::write() {
                 size=target;
                 if (!video.open(temp.toStdString(),cv::CAP_FFMPEG,cv::VideoWriter::fourcc('M','J','P','G'),fps,size))
                     throw std::runtime_error("Falha ao criar AVI");
-                count=0; first=sample.ms;
+                count=0; first=sample.ms; utcStart=sample.utcMs;
                 emit status("Gravando",true);
             }
             previous=sample.ms;

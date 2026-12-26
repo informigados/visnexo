@@ -90,6 +90,7 @@ Studio::~Studio() {
     if (writer.joinable()) writer.join();
     if (exporter.joinable()) exporter.join();
     if (scanner.joinable()) scanner.join();
+    if (timelineScanner.joinable()) timelineScanner.join();
     if (seeker.joinable()) seeker.join();
     const auto name = QString::number(quintptr(QThread::currentThreadId()));
     if (QSqlDatabase::contains(name)) QSqlDatabase::removeDatabase(name);
@@ -237,7 +238,7 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
                     last.regions.append(QVariantMap{{"x",r.x},{"y",r.y},{"w",r.width},{"h",r.height}});
                 }
                 { std::lock_guard guard(lock); if (pipeline.epoch!=config.epoch) return; }
-                recorder.push(last.original,config.filters ? last.processed : QImage{},now,change.active,lastEpoch);
+                recorder.push(last.original,config.filters ? last.processed : QImage{},now,change.active,lastEpoch,utc.toMSecsSinceEpoch());
                 // Each channel throttles its own session. Recording still sees all motion.
                 const bool logEvent=!source.reviewPlayback && change.newEvent && eventPolicy->accepts(now,lastSavedEvent);
                 if(logEvent)last.metadata.insert("eventSource",QString("C%1 · %2").arg(channel).arg(eventName));

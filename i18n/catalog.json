@@ -4149,6 +4149,91 @@
       "es": "Desactivar rotación automática",
       "en": "Stop page rotation"
     },
+    "Linha do tempo": {
+      "pt-PT": "Linha temporal",
+      "es": "Línea de tiempo",
+      "en": "Timeline"
+    },
+    "Data (AAAA-MM-DD)": {
+      "pt-PT": "Data (AAAA-MM-DD)",
+      "es": "Fecha (AAAA-MM-DD)",
+      "en": "Date (YYYY-MM-DD)"
+    },
+    "A linha do tempo mostra gravações finalizadas com horário de captura. Arquivos antigos continuam na lista de Gravações.": {
+      "pt-PT": "A linha temporal mostra gravações concluídas com hora de captura. Os ficheiros antigos continuam na lista de Gravações.",
+      "es": "La línea de tiempo muestra grabaciones finalizadas con hora de captura. Los archivos antiguos siguen en la lista de Grabaciones.",
+      "en": "The timeline shows finalized recordings with capture timestamps. Older files remain in the Recordings list."
+    },
+    "Horário selecionado": {
+      "pt-PT": "Hora selecionada",
+      "es": "Hora seleccionada",
+      "en": "Selected time"
+    },
+    "Informe uma data válida (AAAA-MM-DD).": {
+      "pt-PT": "Introduza uma data válida (AAAA-MM-DD).",
+      "es": "Introduce una fecha válida (AAAA-MM-DD).",
+      "en": "Enter a valid date (YYYY-MM-DD)."
+    },
+    "Não foi possível consultar o índice de gravações.": {
+      "pt-PT": "Não foi possível consultar o índice de gravações.",
+      "es": "No se pudo consultar el índice de grabaciones.",
+      "en": "Could not read the recordings index."
+    },
+    "A lista mostra os primeiros 2.000 trechos deste canal no dia.": {
+      "pt-PT": "A lista mostra os primeiros 2 000 excertos deste canal no dia.",
+      "es": "La lista muestra los primeros 2000 segmentos de este canal en el día.",
+      "en": "The list shows the first 2,000 segments for this channel on the selected day."
+    },
+    "Sem trecho indexado no horário selecionado.": {
+      "pt-PT": "Sem excertos indexados à hora selecionada.",
+      "es": "No hay segmentos indexados a la hora seleccionada.",
+      "en": "No indexed segment at the selected time."
+    },
+    "Trechos disponíveis em verde e arquivos indisponíveis em âmbar.": {
+      "pt-PT": "Excertos disponíveis a verde e ficheiros indisponíveis a âmbar.",
+      "es": "Los segmentos disponibles se muestran en verde y los archivos no disponibles en ámbar.",
+      "en": "Available segments appear in green and unavailable files in amber."
+    },
+    "Arquivo indisponível": {
+      "pt-PT": "Ficheiro indisponível",
+      "es": "Archivo no disponible",
+      "en": "File unavailable"
+    },
+    "Escolha um canal e o dia, depois mova o cursor para ver se há vídeo naquele horário. Clique em um trecho para abrir o visor. Os espaços entre trechos indicam períodos sem vídeo indexado. A linha do tempo usa a hora local do computador e inclui gravações finalizadas com horário de captura.": {
+      "pt-PT": "Escolha um canal e o dia, depois mova o cursor para ver se há vídeo à hora selecionada. Clique num excerto para abrir o visualizador. Os espaços entre excertos indicam períodos sem vídeo indexado. A linha temporal usa a hora local do computador e inclui gravações concluídas com hora de captura.",
+      "es": "Elige un canal y el día. Mueve el cursor para ver si hay vídeo a esa hora. Haz clic en un segmento para abrir el visor. Los espacios entre segmentos indican períodos sin vídeo indexado. La línea de tiempo usa la hora local del equipo e incluye grabaciones finalizadas con hora de captura.",
+      "en": "Choose a channel and day, then move the cursor to check for video at a particular time. Click a segment to open the viewer. Gaps between segments indicate periods with no indexed video. The timeline uses the computer's local time and includes finalized recordings with capture timestamps."
+    },
+    "Configurar ronda": {
+      "pt-PT": "Configurar ronda",
+      "es": "Configurar ronda",
+      "en": "Configure patrol"
+    },
+    "Segundos por página": {
+      "pt-PT": "Segundos por página",
+      "es": "Segundos por página",
+      "en": "Seconds per page"
+    },
+    "Não foi possível salvar o intervalo da ronda.": {
+      "pt-PT": "Não foi possível guardar o intervalo da ronda.",
+      "es": "No se pudo guardar el intervalo de la ronda.",
+      "en": "Could not save the patrol interval."
+    },
+    "Pausar ronda": {
+      "pt-PT": "Pausar ronda",
+      "es": "Pausar ronda",
+      "en": "Pause patrol"
+    },
+    "Iniciar ronda": {
+      "pt-PT": "Iniciar ronda",
+      "es": "Iniciar ronda",
+      "en": "Start patrol"
+    },
+    "Use Configurar ronda para salvar de 5 a 120 segundos por página para o conjunto aberto ou para Todos os canais. Com duas ou mais páginas, selecione Iniciar ronda. A ronda pausa ao ampliar um canal, durante a configuração ou ao filtrar fontes sem novos quadros. Ao trocar de conjunto, sair do Mosaico ou sair da tela cheia, a ronda para.": {
+      "pt-PT": "Use Configurar ronda para guardar de 5 a 120 segundos por página para o conjunto aberto ou para Todos os canais. Com duas ou mais páginas, selecione Iniciar ronda. A ronda é interrompida temporariamente ao ampliar um canal, durante a configuração ou ao filtrar fontes sem novos fotogramas. Ao mudar de conjunto, sair do Mosaico ou sair do ecrã inteiro, a ronda termina.",
+      "es": "Usa Configurar ronda para guardar de 5 a 120 segundos por página para el conjunto abierto o para Todos los canales. Con dos o más páginas, selecciona Iniciar ronda. La ronda se pausa al ampliar un canal, durante la configuración o al filtrar fuentes sin fotogramas nuevos. La ronda se detiene al cambiar de conjunto, salir del Mosaico o salir de la pantalla completa.",
+      "en": "Use Configure patrol to save a duration of 5 to 120 seconds per page for the current set or for All channels. With at least two pages, select Start patrol. The patrol pauses when you enlarge a channel, configure the patrol, or filter stalled feeds. It stops when you switch sets, leave Mosaic, or exit full screen."
+    },
     "Alterna as páginas a cada %1 segundos": {
       "pt-PT": "Alterna as páginas a cada %1 segundos",
       "es": "Alterna las páginas cada %1 segundos",

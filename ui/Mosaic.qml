@@ -96,7 +96,8 @@ ColumnLayout {
     }
     property int pageIndex:0
     property bool rotatePages:false
-    readonly property int rotationSeconds:15
+    property int defaultRotationSeconds:studio.defaultMosaicRotationSeconds()
+    readonly property int rotationSeconds:currentGroup?.rotationSeconds ?? defaultRotationSeconds
     property var runningChannels:({})
     property var recordingChannels:({})
     property bool stalledOnly:false
@@ -119,6 +120,8 @@ ColumnLayout {
     onPageCountChanged:pageIndex=Math.min(pageIndex,pageCount-1)
     onPageIndexChanged:if(pageRotation?.running)pageRotation.restart()
     onCleanChanged:if(!clean)rotatePages=false
+    onActiveGroupIdChanged:rotatePages=false
+    onVisibleChanged:if(!visible)rotatePages=false
     onArrangementChanged:pageIndex=0
     onActiveOnlyChanged:pageIndex=0
     onStalledOnlyChanged:pageIndex=0
@@ -136,8 +139,8 @@ ColumnLayout {
         objectName:"mosaicPageRotation"
         interval:wall.rotationSeconds*1000
         repeat:true
-        running:wall.rotatePages && wall.visible && wall.clean && wall.isolated<0 &&
-                !wall.stalledOnly && wall.pageCount>1
+        running:wall.rotatePages && wall.visible && wall.isolated<0 && !rotationSettings.visible &&
+                !groups.visible && !wall.stalledOnly && wall.pageCount>1
         onTriggered:wall.pageIndex=(wall.pageIndex+1)%wall.pageCount
     }
     Timer {
@@ -197,6 +200,65 @@ ColumnLayout {
     Central {id:hub;host:wall.host}
     CameraDetails {id:identity;objectName:"mosaicCameraIdentity";theme:wall.host}
     MosaicGroups {id:groups;host:wall.host;mosaic:wall;objectName:"mosaicGroupsDialog"}
+    Dialog {
+        id:rotationSettings
+        parent:Overlay.overlay
+        anchors.centerIn:parent
+        width:Math.min(410,wall.host.width-32)
+        modal:true
+        title:qsTr("Configurar ronda")
+        background:Rectangle {radius:12;color:wall.host.surface;border.color:wall.host.line}
+        property string groupId:""
+        property string groupName:""
+        property bool saveFailed:false
+        onAboutToShow:{
+            groupId=wall.activeGroupId
+            groupName=wall.currentGroup?.name || qsTr("Todos os canais")
+            duration.value=wall.rotationSeconds
+            saveFailed=false
+        }
+        contentItem:ColumnLayout {
+            spacing:12
+            Label {
+                Layout.fillWidth:true;wrapMode:Text.Wrap;textFormat:Text.PlainText
+                text:rotationSettings.groupName
+            }
+            RowLayout {
+                Layout.fillWidth:true
+                Label {Layout.fillWidth:true;wrapMode:Text.Wrap;text:qsTr("Segundos por página")}
+                SpinBox {
+                    id:duration
+                    objectName:"mosaicRotationSeconds"
+                    from:5;to:120
+                    Accessible.name:qsTr("Segundos por página")
+                }
+            }
+            Label {
+                visible:rotationSettings.saveFailed
+                Layout.fillWidth:true;wrapMode:Text.Wrap;color:wall.host.danger
+                text:qsTr("Não foi possível salvar o intervalo da ronda.")
+            }
+        }
+        footer:DialogButtonBox {
+            background:Item {}
+            Btn {text:"Cancelar";glyph:"Fechar";DialogButtonBox.buttonRole:DialogButtonBox.RejectRole}
+            Btn {
+                objectName:"mosaicSaveRotation"
+                text:"Salvar";glyph:"Salvar";primary:true
+                DialogButtonBox.buttonRole:DialogButtonBox.AcceptRole
+            }
+            onRejected:rotationSettings.close()
+            onAccepted:{
+                if(!studio.saveMosaicRotationSeconds(rotationSettings.groupId,duration.value)){
+                    rotationSettings.saveFailed=true
+                    return
+                }
+                wall.defaultRotationSeconds=studio.defaultMosaicRotationSeconds()
+                wall.reloadGroups()
+                rotationSettings.close()
+            }
+        }
+    }
     RowLayout {
         visible:!wall.clean
         Label { elide:Text.ElideRight; text:qsTr("Mosaico"); font.pixelSize:24; font.bold:true; Layout.fillWidth:true }
@@ -710,13 +772,18 @@ ColumnLayout {
         }
         Btn {
             objectName:"mosaicRotatePages"
-            visible:wall.clean && (wall.rotatePages || (!wall.stalledOnly && wall.pageCount>1))
-            text:wall.rotatePages ? "Desativar rotação automática":"Ativar rotação automática"
+            visible:wall.rotatePages || (!wall.stalledOnly && wall.pageCount>1)
+            text:wall.rotatePages ? "Pausar ronda":"Iniciar ronda"
             glyph:wall.rotatePages ? "Pausar":"Atualizar"
             compact:true
             selected:wall.rotatePages
             Accessible.description:qsTr("Alterna as páginas a cada %1 segundos").arg(wall.rotationSeconds)
             onClicked:wall.rotatePages=!wall.rotatePages
+        }
+        Btn {
+            objectName:"mosaicRotationSettings"
+            text:"Configurar ronda";glyph:"Configurações";compact:true
+            onClicked:rotationSettings.open()
         }
         Item {Layout.fillWidth:true;visible:wall.clean}
         Btn {

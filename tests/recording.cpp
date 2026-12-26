@@ -2,6 +2,7 @@
 #include "recording_index.h"
 #include "studio.h"
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QEventLoop>
 #include <QScopeGuard>
@@ -86,12 +87,15 @@ TEST(Video, IndexedEventAndCopyRetry) {
     ASSERT_TRUE(folder.mkdir("primary"));
     const auto primary=QUrl::fromLocalFile(folder.filePath("primary"));
     const auto replica=QUrl::fromLocalFile(folder.filePath("replica"));
+    const QDate day(2026,12,26);
+    const auto midnight=day.startOfDay().toMSecsSinceEpoch();
+    const auto recordedAt=midnight-400;
     {
         Recorder recorder;
         ASSERT_TRUE(recorder.start(primary,3,{{"captureSession","session-test"},{"captureDevice","camera-test"},{"secondary",replica}}));
         QImage image(80,60,QImage::Format_RGB32);
         image.fill(Qt::blue);
-        for(int i=0;i<10;++i)recorder.push(image,{},1000+i*100,false,1);
+        for(int i=0;i<10;++i)recorder.push(image,{},1000+i*100,false,1,recordedAt+i*100);
     }
     Images images;
     Studio studio(&images,2);
@@ -111,6 +115,18 @@ TEST(Video, IndexedEventAndCopyRetry) {
     EXPECT_EQ(visnexo::indexedRecording("session-test",2000).value("state").toString(),"missing");
     const auto file=match.value("url").toUrl();
     const auto path=file.toLocalFile();
+    const auto timeline=visnexo::recordingDay(day.toString(Qt::ISODate),3);
+    EXPECT_EQ(timeline.value("from").toLongLong(),midnight);
+    const auto segments=timeline.value("segments").toList();
+    ASSERT_EQ(segments.size(),1);
+    const auto span=segments.first().toMap();
+    EXPECT_EQ(span.value("url").toUrl(),file);
+    EXPECT_EQ(span.value("start").toLongLong(),recordedAt);
+    EXPECT_EQ(span.value("end").toLongLong(),midnight+501);
+    EXPECT_TRUE(span.value("online").toBool());
+    EXPECT_EQ(visnexo::recordingDay(day.addDays(-1).toString(Qt::ISODate),3).value("segments").toList().size(),1);
+    EXPECT_TRUE(visnexo::recordingDay(day.toString(Qt::ISODate),2).value("segments").toList().isEmpty());
+    EXPECT_EQ(visnexo::recordingDay("2026-02-30",3).value("state").toString(),"invalid");
     EXPECT_EQ(visnexo::recordingCopies(primary.toLocalFile()).value(path).toInt(),visnexo::CopyFailed);
     ASSERT_TRUE(folder.mkdir("replica"));
     QEventLoop wait;
@@ -126,4 +142,5 @@ TEST(Video, IndexedEventAndCopyRetry) {
     EXPECT_EQ(visnexo::recordingCopies(primary.toLocalFile()).value(path).toInt(),visnexo::CopyComplete);
     ASSERT_TRUE(QFile::remove(path));
     EXPECT_EQ(studio.recordingForEvent(row.value("key").toInt()).value("state").toString(),"offline");
+    EXPECT_FALSE(visnexo::recordingDay(day.toString(Qt::ISODate),3).value("segments").toList().first().toMap().value("online").toBool());
 }
