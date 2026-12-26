@@ -125,13 +125,22 @@ void Studio::camera(int index, int mode, QString name) {
     begin(s);
 }
 void Studio::file(QUrl url) {
+    openLocalVideo(url,0,false);
+}
+void Studio::fileAt(QUrl url,int frame) {
+    openLocalVideo(url,frame,true);
+}
+void Studio::openLocalVideo(QUrl url,int frame,bool review) {
     const auto path = url.toLocalFile();
-    if (!url.isLocalFile() || path.isEmpty() || !url.host().isEmpty() ||
+    if (frame<0 || !url.isLocalFile() || path.isEmpty() || !url.host().isEmpty() ||
         !QStringList{"mp4","avi","mov","mkv","webm","m4v"}.contains(QFileInfo(path).suffix().toLower())) {
         emit notice("Selecione um vídeo local compatível");
         return;
     }
-    begin({path});
+    visnexo::Source input{path};
+    input.startFrame=frame;
+    input.reviewPlayback=review;
+    begin(input);
 }
 
 static QImage wrapFrame(cv::Mat mat, QImage::Format format) {
@@ -171,11 +180,11 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
     message = "Abrindo fonte…";
     timer.start();
     refresh();
-    worker = std::jthread([this, source,id,name,generation](std::stop_token token) {
+    captureSession=QUuid::createUuid().toString(QUuid::Id128);
+    worker = std::jthread([this, source,id,name,generation,session=captureSession](std::stop_token token) {
         QString result;
         auto started = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
         const QString kind=QString("C%1 · ").arg(channel)+(!source.streamUrl.isEmpty() ? "Rede" : source.live() ? "Webcam" : "Arquivo")+(name.isEmpty() ? QString{} : " · "+name);
-        const auto session=QUuid::createUuid().toString(QUuid::Id128);
         visnexo::Motion detector;
         qint64 lastSavedEvent=-1;
         QElapsedTimer elapsed;
@@ -193,9 +202,10 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
                 auto utc=QDateTime::currentDateTimeUtc();
                 int sensitivity,mode;
                 bool preview;
-                QString eventName;
+                QString eventName,eventDevice;
                 visnexo::Pipeline config;
-                { std::lock_guard guard(lock); arrival=now; ++received; params=profile; config=pipeline; sensitivity=level; mode=motionMode; preview=thumbnails; eventName=eventSourceName; }
+                { std::lock_guard guard(lock); arrival=now; ++received; params=profile; config=pipeline; sensitivity=level; mode=motionMode; preview=thumbnails;
+                    eventName=eventSourceName; eventDevice=eventDeviceId; }
                 if (lastEpoch!=config.epoch) {
                     lastEpoch=config.epoch;
                     detector={}; previous.release();
@@ -218,7 +228,8 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
                 last.ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now()-t).count();
                 if (samples.size()<10000) samples.push_back(last.ms);
                 else samples[(frame.count-1)%10000] = last.ms;
-                last.metadata={{"inputWidth",inputSize.width},{"inputHeight",inputSize.height},{"utc",utc.toString(Qt::ISODateWithMs)},{"source",kind},{"session",session},{"deviceId",id},
+                last.metadata={{"inputWidth",inputSize.width},{"inputHeight",inputSize.height},{"utc",utc.toString(Qt::ISODateWithMs)},{"source",kind},{"session",session},{"deviceId",eventDevice},
+                    {"captureMs",now},
                     {"bitrateKbps",frame.bitrateKbps},
                     {"frame",frame.count},{"position",frame.positionMs},{"mode",mode},{"level",sensitivity}};
                 for (const auto& region:change.regions) {
@@ -226,9 +237,9 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
                     last.regions.append(QVariantMap{{"x",r.x},{"y",r.y},{"w",r.width},{"h",r.height}});
                 }
                 { std::lock_guard guard(lock); if (pipeline.epoch!=config.epoch) return; }
-                recorder.push(last.original,config.filters ? last.processed : QImage{},elapsed.elapsed(),change.active,lastEpoch);
+                recorder.push(last.original,config.filters ? last.processed : QImage{},now,change.active,lastEpoch);
                 // Each channel throttles its own session. Recording still sees all motion.
-                const bool logEvent=change.newEvent && eventPolicy->accepts(now,lastSavedEvent);
+                const bool logEvent=!source.reviewPlayback && change.newEvent && eventPolicy->accepts(now,lastSavedEvent);
                 if(logEvent)last.metadata.insert("eventSource",QString("C%1 · %2").arg(channel).arg(eventName));
                 const bool saved=logEvent && recordEvent(last,change.percent,preview);
                 if(saved)lastSavedEvent=now;
@@ -363,6 +374,7 @@ void Studio::updateEventSourceName() {
     if(name.isEmpty())name=QString("Canal %1").arg(channel);
     std::lock_guard guard(lock);
     eventSourceName=name.simplified().left(128);
+    eventDeviceId=deviceId;
 }
 
 bool Studio::findCameraProfiles(QString address,QString user,QString password) {

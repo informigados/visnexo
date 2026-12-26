@@ -10,7 +10,7 @@
 #include <condition_variable>
 
 namespace visnexo {
-bool copyRecording(const QString& source,const QString& folder);
+bool copyRecording(const QString& source,const QString& folder,bool acceptExisting=false);
 class Recorder : public QObject {
     Q_OBJECT
 public:
@@ -36,7 +36,7 @@ private:
         int epoch=0;
     };
     void write();
-    void enqueueCopy(const QString& file);
+    void enqueueCopy(const QString& file,bool indexed);
     void copyCompletedSegments();
     std::mutex mutex;
     std::condition_variable ready;
@@ -47,8 +47,8 @@ private:
     int epoch=-1,dropped=0;
     qint64 last=-10000,until=-1,clipStart=-1;
     int clipSeconds=0;
-    QString path,secondaryPath;
-    struct CopyJob { QString file,folder; };
+    QString path,secondaryPath,session,device;
+    struct CopyJob { QString file,folder; bool indexed; };
     std::mutex copyMutex;
     std::condition_variable copyReady;
     std::deque<CopyJob> copyJobs;

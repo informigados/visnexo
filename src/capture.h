@@ -16,6 +16,8 @@ struct Source {
     QString fingerprint;
     StreamProfile onvif;
     QList<StreamProfile> alternatives;
+    int startFrame=0;
+    bool reviewPlayback=false;
     bool live() const { return path.isEmpty(); }
 };
 struct Frame {

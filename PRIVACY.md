@@ -6,6 +6,8 @@ When you open a network camera or start ONVIF discovery, Visnexo communicates wi
 
 Visnexo stores settings, saved camera profiles, event records, captures, and site plans in the application data location for your operating-system account. Imported plan images are copied into this local storage along with drawn areas and camera positions. Recordings, exports, and secondary copies use the folders you choose. If you choose a folder synced by another provider, that provider may upload the files under its own privacy terms. Diagnostic exports omit camera names and addresses.
 
+The recording index keeps session references, capture positions, local file paths and copy status in application data so you can find and review matching recordings.
+
 Use the application's media and activity controls to move supported records to the trash or delete them. You can also delete exported files and recordings from their destination folders. Retention of a copy in a shared or synced location depends on that service and your settings.
 
 Publisher and contact information are available on the [INformigados website](https://informigados.com.br/).

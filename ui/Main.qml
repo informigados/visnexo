@@ -945,6 +945,22 @@ ApplicationWindow {
                 spacing:12
                 property int configChannel:0
                 property var options:studio.eventOptions()
+                property string filterDevice:""
+                property string since:""
+                property string until:""
+                property int filterLabel:-1
+                readonly property var labels:["Pendente","Ave","Inseto","Outro movimento","Falso alarme","Inconclusivo","Inseto voador","Inseto rastejante"]
+                readonly property bool filtered:!!filterDevice || !!since || !!until || filterLabel>=0
+                readonly property var filteredRows:root.eventRows.filter(row=>
+                    (eventFilter.eventsViewChannel===0 || String(row.source).startsWith("C"+eventFilter.eventsViewChannel+" · ")) &&
+                    (!filterDevice || row.deviceId===filterDevice) && (!since || row.day>=since) &&
+                    (!until || row.day<=until) && (filterLabel<0 || row.label===filterLabel))
+                function validDay(value){
+                    if(!value)return true
+                    if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false
+                    const day=new Date(value+"T00:00:00Z")
+                    return !isNaN(day.getTime()) && day.toISOString().slice(0,10)===value
+                }
                 function selectChannel(index){configChannel=index;options=channels[index].eventOptions()}
                 function updateOptions(level,preview){
                     if(configChannel===0){root.sense=level;root.keepPhotos=preview}
@@ -952,6 +968,53 @@ ApplicationWindow {
                     options=channels[configChannel].eventOptions()
                 }
                 onVisibleChanged:if(visible)selectChannel(configChannel)
+                Dialog {
+                    id:eventFilters
+                    parent:Overlay.overlay;anchors.centerIn:parent;modal:true;width:Math.min(475,parent.width-24)
+                    title:qsTr("Filtros de eventos")
+                    property var cameras:[]
+                    property string error:""
+                    onOpened:{
+                        const known=studio.savedDevices().filter(entry=>entry.valid)
+                        for(const row of root.eventRows)
+                            if(row.deviceId && !known.some(entry=>entry.id===row.deviceId))
+                                known.push({id:row.deviceId,name:row.source})
+                        cameras=known
+                        cameraFilter.currentIndex=Math.max(0,cameras.findIndex(entry=>entry.id===eventsPage.filterDevice)+1)
+                        tagFilter.currentIndex=eventsPage.filterLabel+1
+                        dateFrom.text=eventsPage.since
+                        dateTo.text=eventsPage.until
+                        error=""
+                    }
+                    contentItem:ColumnLayout {
+                        Pick {id:cameraFilter;Layout.fillWidth:true;translateOptions:false;Accessible.name:qsTr("Câmera cadastrada")
+                            model:[qsTr("Qualquer câmera")].concat(eventFilters.cameras.map(entry=>entry.name))}
+                        Pick {id:tagFilter;Layout.fillWidth:true;model:["Todas as classificações"].concat(eventsPage.labels)
+                            Accessible.name:qsTr("Classificar evento")}
+                        RowLayout {
+                            TextField {id:dateFrom;Layout.fillWidth:true;maximumLength:10;placeholderText:qsTr("De (AAAA-MM-DD)");Accessible.name:placeholderText}
+                            TextField {id:dateTo;Layout.fillWidth:true;maximumLength:10;placeholderText:qsTr("Até (AAAA-MM-DD)");Accessible.name:placeholderText}
+                        }
+                        Txt {visible:!!eventFilters.error;Layout.fillWidth:true;wrapMode:Text.WordWrap;color:root.danger;text:eventFilters.error}
+                    }
+                    footer:DialogButtonBox {
+                        ActionButton {text:"Limpar";onClicked:{
+                            eventsPage.filterDevice="";eventsPage.since="";eventsPage.until="";eventsPage.filterLabel=-1
+                            eventPager.page=0;eventFilters.close()
+                        }}
+                        ActionButton {text:"Aplicar";primary:true;onClicked:{
+                            const from=dateFrom.text.trim(),to=dateTo.text.trim()
+                            if(!eventsPage.validDay(from) || !eventsPage.validDay(to) || (from && to && from>to)){
+                                eventFilters.error=qsTr("Confira o período no formato AAAA-MM-DD.")
+                                return
+                            }
+                            eventsPage.since=from;eventsPage.until=to
+                            eventsPage.filterDevice=eventFilters.cameras[cameraFilter.currentIndex-1]?.id || ""
+                            eventsPage.filterLabel=tagFilter.currentIndex-1
+                            eventPager.page=0;eventFilters.close()
+                        }}
+                    }
+                }
                 RowLayout {
                     Txt { text:qsTr("Eventos de movimento"); font.pixelSize:23; font.bold:true; Layout.fillWidth:true }
                     CheckField {
@@ -988,6 +1051,7 @@ ApplicationWindow {
                         property int eventsViewChannel:0
                         id:eventFilter
                     }
+                    ActionButton {text:"Filtros";glyph:"Filtro";selected:eventsPage.filtered;onClicked:eventFilters.open()}
                 }
                 RowLayout {
                     Txt {text:qsTr("Ajustar canal")}
@@ -1078,6 +1142,10 @@ ApplicationWindow {
                                 id:eventControls
                                 Layout.maximumWidth:188
                                 ActionButton {
+                                    text:"Abrir gravação";glyph:"Gravações";Layout.fillWidth:true
+                                    onClicked:library.openEvent(activityRow.key)
+                                }
+                                ActionButton {
                                     text:"Anotar imagem";glyph:"Marcar"
                                     enabled:activityRow.picture && !journal.exporting
                                     Layout.fillWidth:true
@@ -1087,7 +1155,7 @@ ApplicationWindow {
                                 Pick {
                                     Layout.fillWidth:true
                                     implicitWidth:178
-                                    model:["Pendente","Ave","Inseto","Outro movimento","Falso alarme","Inconclusivo","Inseto voador","Inseto rastejante"]
+                                    model:eventsPage.labels
                                     Accessible.name:qsTr("Classificar evento")
                                     property var row: activityRow
                                     currentIndex:row.label
@@ -1108,11 +1176,13 @@ ApplicationWindow {
                             }
                         }
                     }
-                    EmptyState { theme:root;visible:!activity.count;glyph:eventPolicy.enabled ? "Eventos":"Pausar";heading:eventPolicy.enabled ? qsTr("Nenhum evento registrado"):qsTr("Eventos pausados");hint:eventPolicy.enabled ? qsTr("Inicie uma fonte com a detecção de movimento ligada. Os episódios aparecerão aqui."):qsTr("Ative o registro acima para salvar novos episódios de movimento.") }
+                    EmptyState { theme:root;visible:!activity.count;glyph:eventPolicy.enabled ? "Eventos":"Pausar"
+                        heading:eventsPage.filtered || eventFilter.eventsViewChannel ? qsTr("Nenhum resultado") : eventPolicy.enabled ? qsTr("Nenhum evento registrado"):qsTr("Eventos pausados")
+                        hint:eventsPage.filtered || eventFilter.eventsViewChannel ? qsTr("Altere os filtros ou limpe a pesquisa.") :
+                             eventPolicy.enabled ? qsTr("Inicie uma fonte com a detecção de movimento ligada. Os episódios aparecerão aqui."):qsTr("Ative o registro acima para salvar novos episódios de movimento.") }
                     ScrollBar.vertical: ScrollBar {}
                 }
-                Pager { id:eventPager; host:root; view:activity
-                    records:eventFilter.eventsViewChannel ? root.eventRows.filter(row=>String(row.source).startsWith("C"+eventFilter.eventsViewChannel+" · ")):root.eventRows }
+                Pager { id:eventPager; host:root; view:activity;records:eventsPage.filteredRows }
             }
             Journal {
                 id:journal

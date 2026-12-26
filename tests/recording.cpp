@@ -1,4 +1,10 @@
 #include "recorder.h"
+#include "recording_index.h"
+#include "studio.h"
+#include <QCoreApplication>
+#include <QDir>
+#include <QEventLoop>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <opencv2/videoio.hpp>
 #include <gtest/gtest.h>
@@ -66,4 +72,58 @@ TEST(Video, TimedClipAndSecondaryCopy) {
     cv::VideoCapture video(first.fileName().toStdString(),cv::CAP_FFMPEG);
     EXPECT_EQ(int(video.get(cv::CAP_PROP_FRAME_COUNT)),20);
     EXPECT_FALSE(visnexo::copyRecording(first.fileName(),secondary.path()));
+}
+
+TEST(Video, IndexedEventAndCopyRetry) {
+    QTemporaryDir root;
+    ASSERT_TRUE(root.isValid());
+    auto* app=QCoreApplication::instance();
+    const auto previous=app->property("testStorage");
+    releaseDatabase();
+    app->setProperty("testStorage",root.path());
+    const auto cleanup=qScopeGuard([&]{releaseDatabase();app->setProperty("testStorage",previous);});
+    QDir folder(root.path());
+    ASSERT_TRUE(folder.mkdir("primary"));
+    const auto primary=QUrl::fromLocalFile(folder.filePath("primary"));
+    const auto replica=QUrl::fromLocalFile(folder.filePath("replica"));
+    {
+        Recorder recorder;
+        ASSERT_TRUE(recorder.start(primary,3,{{"captureSession","session-test"},{"captureDevice","camera-test"},{"secondary",replica}}));
+        QImage image(80,60,QImage::Format_RGB32);
+        image.fill(Qt::blue);
+        for(int i=0;i<10;++i)recorder.push(image,{},1000+i*100,false,1);
+    }
+    Images images;
+    Studio studio(&images,2);
+    Pair event;
+    event.frames=15;
+    event.metadata={{"utc",QString("2026-12-26T12:00:00.000Z")},{"source","C3 · Entrada"},
+                    {"session","session-test"},{"deviceId","camera-test"},{"captureMs",1500}};
+    ASSERT_TRUE(recordEvent(event,1,false));
+    auto rows=studio.events();
+    ASSERT_EQ(rows.size(),1);
+    const auto row=rows.first().toMap();
+    EXPECT_EQ(row.value("deviceId").toString(),"camera-test");
+    const auto match=studio.recordingForEvent(row.value("key").toInt());
+    ASSERT_EQ(match.value("state").toString(),"ready");
+    EXPECT_EQ(match.value("frame").toInt(),5);
+    EXPECT_EQ(visnexo::indexedRecording("different-session",1500).value("state").toString(),"missing");
+    EXPECT_EQ(visnexo::indexedRecording("session-test",2000).value("state").toString(),"missing");
+    const auto file=match.value("url").toUrl();
+    const auto path=file.toLocalFile();
+    EXPECT_EQ(visnexo::recordingCopies(primary.toLocalFile()).value(path).toInt(),visnexo::CopyFailed);
+    ASSERT_TRUE(folder.mkdir("replica"));
+    QEventLoop wait;
+    bool copied=false;
+    QObject::connect(&studio,&Studio::secondaryCopyFinished,&wait,[&](QUrl result,bool ok){
+        copied=result==file && ok;
+        wait.quit();
+    });
+    ASSERT_TRUE(studio.retryRecordingCopy(file));
+    QTimer::singleShot(4000,&wait,&QEventLoop::quit);
+    wait.exec();
+    EXPECT_TRUE(copied);
+    EXPECT_EQ(visnexo::recordingCopies(primary.toLocalFile()).value(path).toInt(),visnexo::CopyComplete);
+    ASSERT_TRUE(QFile::remove(path));
+    EXPECT_EQ(studio.recordingForEvent(row.value("key").toInt()).value("state").toString(),"offline");
 }

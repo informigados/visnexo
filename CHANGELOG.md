@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.7.0
+
+- Filter events by registered camera, date range, or classification and open finalized recordings at the matching event frame.
+- Show secondary copy status per recording and retry failed copies using the original destination.
+- Keep the recording destination and status visible in the channel controls.
+
 ## 1.6.0
 
 - Make motion events easier to review with camera names, channel filtering, per-channel preview settings, and a 30-second default interval for new profiles.

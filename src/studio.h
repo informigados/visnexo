@@ -91,12 +91,15 @@ public:
     Q_INVOKABLE bool openCameraStream(QString address,QString preset,int channel,bool secondary,QString user,QString password);
     Q_INVOKABLE bool findCameraProfiles(QString address,QString user,QString password);
     Q_INVOKABLE bool record(QUrl folder,QVariantMap options);
+    Q_INVOKABLE QVariantMap recordingForEvent(int id);
+    Q_INVOKABLE bool retryRecordingCopy(QUrl file);
     Q_INVOKABLE QUrl recordingFolder(bool secondary) const;
     Q_INVOKABLE QVariantMap recordingSpace(QUrl folder) const;
     Q_INVOKABLE bool saveRecordingFolder(QUrl folder,bool secondary);
     Q_INVOKABLE void pauseRecording(bool value) { recorder.pause(value); }
     Q_INVOKABLE void endRecording() { recorder.finish(); }
     Q_INVOKABLE void seekRecording(QUrl file,int frame);
+    Q_INVOKABLE void fileAt(QUrl file,int frame);
     Q_INVOKABLE void trimRecording(QUrl file,QUrl folder,int start,int end);
     Q_INVOKABLE void scan(QUrl folder);
     Q_INVOKABLE void exportRecording(QUrl file,QUrl folder);
@@ -228,6 +231,9 @@ private:
     int level=1, eventCount=0;
     bool thumbnails=false, motion=false, storageError=false, searching=false;
     QString eventSourceName;
+    QString eventDeviceId;
+    QString captureSession;
+    void openLocalVideo(QUrl file,int frame,bool review);
     void updateEventSourceName();
     QList<visnexo::StreamProfile> profiles;
     QList<QUrl> networkEndpoints;

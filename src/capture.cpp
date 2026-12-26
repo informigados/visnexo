@@ -107,6 +107,8 @@ Reader openDevice(const Source& s,CaptureFormat& format) {
     } else {
         if (!QFileInfo(s.path).isFile() || !stream->open(s.path.toStdString(), cv::CAP_FFMPEG))
             return {};
+        if(s.startFrame>0 && (s.startFrame>=stream->get(cv::CAP_PROP_FRAME_COUNT) ||
+                             !stream->set(cv::CAP_PROP_POS_FRAMES,s.startFrame)))return {};
         format.playbackFps=stream->get(cv::CAP_PROP_FPS);
     }
     if(!s.path.isEmpty() || !s.streamUrl.isEmpty()){
@@ -177,7 +179,7 @@ QString run(Source source, std::stop_token stop, std::function<void(Frame)> publ
                 auto now = steady_clock::now();
                 if (!n) start = now;
                 double elapsed = duration<double>(now - start).count();
-                auto position=!source.live() && rate>=1 && rate<=500 ? qRound64(n*1000./rate) : -1;
+                auto position=!source.live() && rate>=1 && rate<=500 ? qRound64((source.startFrame+n)*1000./rate) : -1;
                 publish({std::move(mat), ++total, elapsed > 0 ? n / elapsed : 0,position,format.bitrateKbps});
                 ++n;
                 failures = 0;

@@ -34,6 +34,17 @@ ColumnLayout {
     property url folder:studio.recordingFolder(false)
     property url secondaryFolder:studio.recordingFolder(true)
     property int copyStatus:0
+    function openEvent(key){
+        const result=studio.recordingForEvent(key)
+        if(result.state==="ready"){clip.showAt(result.url,result.frame);return}
+        const messages={
+            legacy:qsTr("Este evento foi salvo antes do vínculo com gravações."),
+            missing:qsTr("Nenhum trecho finalizado cobre o momento do evento."),
+            offline:qsTr("O trecho está registrado, mas o arquivo está indisponível."),
+            ambiguous:qsTr("Mais de um trecho corresponde ao evento. Confira as gravações da sessão.")
+        }
+        host.alert(messages[result.state] || qsTr("Não foi possível consultar a gravação do evento."),"warning")
+    }
     property var spaceByFolder:({})
     property var warnedVolumes:({})
     property int activeCount:0
@@ -287,7 +298,8 @@ ColumnLayout {
                             function onVideoSaved(file){if(library.visible) library.reload()}
                             function onSecondaryCopyFinished(file,copied){
                                 library.copyStatus=copied ? 1:2
-                                if(!copied)library.host.alert("A cópia secundária falhou. O vídeo principal foi mantido. Use Exportar para tentar novamente.","warning")
+                                if(library.visible)library.reload()
+                                if(!copied)library.host.alert("A cópia secundária falhou. O vídeo principal foi mantido. Você pode repetir a cópia na lista de gravações.","warning")
                             }
                         }
                         RowLayout {
@@ -328,7 +340,11 @@ ColumnLayout {
                             Label {
                                 Layout.fillWidth:true; elide:Text.ElideMiddle
                                 text:control.active ? (control.paused ? qsTr("Pausada") : library.host.statusText(control.message))+"  ·  "+control.writingTo :
-                                    library.host.statusText(control.message)+(control.live ? "" : qsTr("  ·  Abra uma fonte no Mosaico"))
+                                    library.host.statusText(control.message)+(control.writingTo.toString() ? "  ·  "+control.writingTo :
+                                        control.live ? "" : qsTr("  ·  Abra uma fonte no Mosaico"))
+                                ToolTip.visible:statusHover.hovered && truncated
+                                ToolTip.text:text
+                                HoverHandler {id:statusHover}
                                 color:control.paused ? library.host.warning:library.host.severity(control.message)==="error" ? library.host.danger:control.active ? library.host.success:library.host.muted
                             }
                             Btn {
@@ -391,10 +407,21 @@ ColumnLayout {
             RowLayout {
                 anchors.fill:parent; anchors.margins:8
                 SelectRow {batch:selection;entry:modelData}
-                Label {text:modelData.name; elide:Text.ElideMiddle; Layout.fillWidth:true}
+                ColumnLayout {
+                    Layout.fillWidth:true;Layout.minimumWidth:0;spacing:2
+                    Label {text:modelData.name;elide:Text.ElideMiddle;Layout.fillWidth:true}
+                    Label {visible:modelData.copyState>0;Layout.fillWidth:true;elide:Text.ElideRight;font.pixelSize:12
+                        text:[ "",qsTr("Cópia em andamento"),qsTr("Cópia secundária concluída"),qsTr("Cópia secundária falhou") ][modelData.copyState] || ""
+                        color:modelData.copyState===3 ? library.host.warning:library.host.muted}
+                }
                 Label {text:modelData.mb<1 ? Math.ceil(modelData.mb*1024)+" KiB" : modelData.mb.toFixed(1)+" MiB"; color:library.host.muted}
                 Btn {text:"Reproduzir no monitor"; glyph:"Monitor"; compact:true; enabled:!library.host.activeSource; onClicked:{studio.file(modelData.url);library.host.page=0}}
                 Btn {text:"Selecionar trecho"; glyph:"Trecho"; compact:true; onClicked:clip.showFile(modelData.url)}
+                Btn {text:"Repetir cópia";glyph:"Atualizar";compact:true;visible:modelData.copyState===3
+                    onClicked:{
+                        if(studio.retryRecordingCopy(modelData.url))library.reload()
+                        else library.host.alert(qsTr("Confira o arquivo original ou aguarde a cópia atual."),"warning")
+                    }}
                 Btn {text:"Exportar"; compact:true; onClicked:{library.currentFile=modelData.url;copyTo.open()}}
                 Btn {text:"Lixeira"; compact:true; enabled:!library.host.activeSource; onClicked:{
                     if(studio.trashFile(modelData.url)) library.reload()

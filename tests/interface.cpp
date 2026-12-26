@@ -1062,6 +1062,7 @@ int main(int argc, char** argv) {
         studio.renameChannel("Entrada de teste");
         studio.observe(1,true);
         studio.file(QUrl::fromLocalFile(path));
+        if(!studio.record(QUrl::fromLocalFile(tmp.path()),{{"fps",10}}))return 294;
         if(!QTest::qWaitFor([&]{return studio.events().size()==1;},5000))return 200;
         const auto event=studio.events().first().toMap();
         if(event["source"].toString()!=QStringLiteral("C1 · Entrada de teste") || !event["picture"].toBool())return 292;
@@ -1069,6 +1070,14 @@ int main(int argc, char** argv) {
         if(space["total"].toLongLong()<=0 || space["free"].toLongLong()<0 ||
            !studio.recordingSpace(QUrl("https://example.com")).isEmpty())return 293;
         studio.stop();
+        const auto key=event["key"].toInt();
+        if(!QTest::qWaitFor([&]{return studio.recordingForEvent(key).value("state").toString()=="ready";},5000))return 295;
+        auto recordings=findItem(window->contentItem(),"library");
+        auto viewer=window->findChild<QObject*>("clipDialog");
+        if(!recordings || !viewer || !QMetaObject::invokeMethod(recordings,"openEvent",Q_ARG(QVariant,key)) ||
+           !QTest::qWaitFor([&]{return viewer->property("frames").toInt()>0;},3000) ||
+           viewer->property("current").toInt()!=studio.recordingForEvent(key).value("frame").toInt() ||
+           !QMetaObject::invokeMethod(viewer,"close"))return 296;
         QTest::qWait(200);
         window->grabWindow().save(output.filePath("events.png"));
         return warnings ? 201:0;

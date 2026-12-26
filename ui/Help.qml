@@ -58,6 +58,8 @@ ColumnLayout {
              body:qsTr("Verde indica vídeo ativo, cinza indica canal inativo e azul indica uma fonte abrindo. Amarelo indica falta de quadros ou reconexão. Vermelho indica erro da fonte ou da gravação. A lista e o marcador identificam o estado, e a planta pode ser renomeada ou excluída mantendo as câmeras e as gravações.")}
         ]},
         {page:6,name:"Gravações",title:qsTr("Gravações"),sections:[
+            {heading:qsTr("Acompanhar e repetir cópias"),
+             body:qsTr("A lista de gravações novas mostra o estado da cópia secundária. Use Repetir cópia quando ela falhar e o vídeo original e o destino estiverem disponíveis. A tentativa usa a pasta secundária registrada na gravação. Em pastas sincronizadas, o estado mostra a cópia local.")},
             {heading:qsTr("Escolher o destino"),
              body:qsTr("Abra a fonte no Mosaico. Em Pasta, escolha onde guardar os vídeos. Selecione o canal, a imagem, os FPS, a resolução e a duração de cada arquivo. Inicie a gravação e confira o estado do canal.")},
             {heading:qsTr("Quando gravar"),
@@ -80,6 +82,8 @@ ColumnLayout {
              body:qsTr("Exportar cria um PNG independente. Mover ou apagar a captura na galeria não altera essa cópia.")}
         ]},
         {page:1,name:"Eventos",title:qsTr("Eventos"),sections:[
+            {heading:qsTr("Encontrar a gravação de um evento"),
+             body:qsTr("Use Filtros para escolher câmera cadastrada, datas e classificação. Abrir gravação procura um segmento finalizado da mesma sessão que cubra o momento do evento. O visor abre no quadro correspondente. Para reproduzir a partir dele, deixe o canal C1 disponível. Os eventos antigos continuam acessíveis na lista, com o vínculo disponível em novas sessões gravadas pela versão 1.7.0.")},
             {heading:qsTr("O que é um evento"),
              body:qsTr("Um evento registra o início de um episódio detectado por mudanças entre quadros. Pessoas, animais, faróis, chuva e sombras podem dispará-lo. Quadro é o número da imagem na sessão. A porcentagem indica quanto da área analisada mudou. Se houver uma região de interesse, a porcentagem é calculada dentro dela. A porcentagem não é confiança da IA.")},
             {heading:qsTr("Reduzir o volume"),

@@ -1,4 +1,5 @@
 #include "studio.h"
+#include "recording_index.h"
 #include <QDir>
 #include <QSettings>
 #include <QSaveFile>
@@ -57,7 +58,34 @@ bool Studio::record(QUrl folder,QVariantMap opts) {
     if (switching || !timer.isActive() || (mode==1 && !pipeline.motion) || (mode==2 && !aiEnabled)
         || (opts["processed"].toBool() && !pipeline.filters)) return false;
     std::lock_guard guard(lock);
+    opts.insert("captureSession",captureSession);
+    opts.insert("captureDevice",deviceId);
     return running && recorder.start(folder,channel,opts);
+}
+
+QVariantMap Studio::recordingForEvent(int id) {
+    const auto metadata=eventMetadata(id);
+    const auto session=metadata.value("session").toString();
+    if(session.isEmpty() || !metadata.contains("captureMs"))return {{"state","legacy"}};
+    return visnexo::indexedRecording(session,metadata.value("captureMs").toLongLong());
+}
+
+bool Studio::retryRecordingCopy(QUrl file) {
+    if(exportingVideo || !file.isLocalFile() || !file.host().isEmpty() || !QFileInfo(file.toLocalFile()).isFile())
+        return false;
+    const auto path=file.toLocalFile();
+    const auto destination=visnexo::claimRecordingCopy(path);
+    if(destination.isEmpty())return false;
+    exportingVideo=true;
+    exporter=std::jthread([this,file,path,destination]{
+        const bool copied=visnexo::copyRecording(path,destination,true);
+        visnexo::finishRecordingCopy(path,copied);
+        QMetaObject::invokeMethod(this,[this,file,copied]{
+            exportingVideo=false;
+            emit secondaryCopyFinished(file,copied);
+        });
+    });
+    return true;
 }
 QUrl Studio::recordingFolder(bool secondary) const {
     return QSettings().value(secondary ? "recording/secondary":"recording/primary").toUrl();
@@ -78,11 +106,13 @@ void Studio::scan(QUrl folder) {
     scanner=std::jthread([this,folder] {
         QVariantList files;
         QDir dir(folder.toLocalFile());
+        const auto copies=visnexo::recordingCopies(dir.absolutePath());
+        releaseDatabase();
         auto entries=dir.entryInfoList({"Visnexo_C[1-9]_*.avi","Visnexo_C[1-9][0-9]_*.avi"},QDir::Files|QDir::NoSymLinks,QDir::Time);
         for (auto& item:entries) {
             if (item.fileName().endsWith(".part.avi")) continue;
             files.append(QVariantMap{{"name",item.fileName()},{"url",QUrl::fromLocalFile(item.filePath())},
-                {"mb",item.size()/1048576.}});
+                {"mb",item.size()/1048576.},{"copyState",copies.value(QDir::cleanPath(item.absoluteFilePath()),0)}});
         }
         bool ok=dir.exists() && dir.isReadable();
         QMetaObject::invokeMethod(this,[this,files,ok] {

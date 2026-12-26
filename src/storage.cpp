@@ -136,12 +136,17 @@ bool recordEvent(const Pair& pair, double percent, bool preview) {
 QVariantList Studio::events() {
     QSqlQuery q(database());
     QVariantList rows;
-    if (!initEvents(q) || !q.exec("SELECT id,utc,source,frame,percent,length(preview),label FROM events WHERE id NOT IN (SELECT ref FROM trash WHERE kind='events') ORDER BY id DESC")) {
+    if (!initEvents(q) || !q.exec("SELECT id,utc,source,frame,percent,length(preview),label,metadata FROM events "
+                                 "LEFT JOIN event_details USING(id) WHERE id NOT IN (SELECT ref FROM trash WHERE kind='events') ORDER BY id DESC")) {
         emit notice("Não foi possível ler os eventos");
         return {};
     }
     while(q.next()) {
-        rows.append(QVariantMap{{"key",q.value(0)},{"time",q.value(1).toDateTime().toLocalTime().toString("dd/MM/yyyy HH:mm:ss")},
+        const auto date=q.value(1).toDateTime().toLocalTime();
+        const auto metadata=QJsonDocument::fromJson(q.value(7).toByteArray()).toVariant().toMap();
+        rows.append(QVariantMap{{"key",q.value(0)},{"time",date.toString("dd/MM/yyyy HH:mm:ss")},
+            {"day",date.date().toString(Qt::ISODate)},{"deviceId",metadata.value("deviceId").toString()},
+            {"canLocate",metadata.contains("captureMs")},
             {"source",q.value(2)},{"frame",q.value(3)},{"percent",q.value(4)},
             {"picture",q.value(5).toInt()>0},{"label",q.value(6)}});
     }

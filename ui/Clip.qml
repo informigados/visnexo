@@ -21,8 +21,11 @@ Dialog {
     width:Math.min(host.width-60,780)
     height:Math.min(host.height-60,570)
     function showFile(url){
+        showAt(url,0)
+    }
+    function showAt(url,index){
         file=url;frames=0;failed=false;current=0;fps=1;range.setValues(0,0)
-        open();studio.seekRecording(file,0)
+        open();studio.seekRecording(file,index)
     }
     function stamp(index){
         const ms=Math.round(1000*index/fps)
@@ -46,6 +49,11 @@ Dialog {
         onAccepted:{studio.trimRecording(clipEditor.file,selectedFolder,range.first.value,range.second.value);clipEditor.close()}
     }
     contentItem:ColumnLayout {
+        AppButton {
+            theme:clipEditor.host; text:"Reproduzir a partir daqui";glyph:"Iniciar"
+            enabled:clipEditor.frames>0 && !clipEditor.failed && !clipEditor.host.activeSource
+            onClicked:{studio.fileAt(clipEditor.file,clipEditor.current);clipEditor.close();clipEditor.host.page=0}
+        }
         Label { visible:clipEditor.failed; Layout.fillWidth:true; padding:10; text:qsTr("Não foi possível ler o vídeo. Confira se o arquivo está disponível."); color:clipEditor.host.danger;background:Rectangle{radius:6;color:clipEditor.host.dangerWash} }
         BusyIndicator { running:!clipEditor.failed && !clipEditor.frames; visible:running; Layout.alignment:Qt.AlignHCenter }
         Image {

@@ -5,6 +5,7 @@
 #include <QCryptographicHash>
 #include <QIcon>
 #include "channels.h"
+#include "recording_index.h"
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -31,7 +32,7 @@ int main(int argc, char** argv) {
     QGuiApplication app(argc,argv);
     app.setOrganizationName("INformigados");
     app.setApplicationName("Visnexo");
-    app.setApplicationVersion("1.6.0");
+    app.setApplicationVersion("1.7.0");
     app.setWindowIcon(QIcon(":/images/app/app.png"));
     QQuickStyle::setStyle("Basic");
     const auto dir=storageRoot();
@@ -46,6 +47,7 @@ int main(int argc, char** argv) {
     QLocalServer server;
     server.setSocketOptions(QLocalServer::UserAccessOption);
     server.listen(endpoint);
+    visnexo::recoverPendingCopies();
     auto images = new Images;
     Studio studio(images);
     QQmlApplicationEngine engine;
