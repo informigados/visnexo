@@ -14,7 +14,7 @@ Local video monitoring, motion review, and image capture. Windows downloads and 
 
 ![Visnexo Monitor in English playing a bird video, with the original feed, grayscale processing, and an AI detection side by side](images/screenshots/monitor-en.png)
 
-Visnexo running in English with a local demo video and an optional AI detector. The screenshot adapts footage by Natuur Digitaal (Marc Plomp) and Stichting Natuurbeelden. [Original video](https://commons.wikimedia.org/wiki/File:Huismus_op_verschillende_feeders-4961733.webm) · [Screenshot and footage license: CC BY-SA 3.0 NL](https://creativecommons.org/licenses/by-sa/3.0/nl/).
+Visnexo 1.9.0 running in English with a local demo video and bird detection using the included YOLOX-S model. The screenshot adapts footage by Natuur Digitaal (Marc Plomp) and Stichting Natuurbeelden. [Original video](https://commons.wikimedia.org/wiki/File:Huismus_op_verschillende_feeders-4961733.webm) · [Screenshot and footage license: CC BY-SA 3.0 NL](https://creativecommons.org/licenses/by-sa/3.0/nl/).
 
 ## 📥 Install on Windows
 
