@@ -12,6 +12,40 @@
 
 using visnexo::Recorder;
 
+TEST(Video, ConcurrentEventQueueDrainsOnShutdown) {
+    QTemporaryDir root;
+    ASSERT_TRUE(root.isValid());
+    auto* app=QCoreApplication::instance();
+    const auto previous=app->property("testStorage");
+    releaseDatabase();
+    app->setProperty("testStorage",root.path());
+    const auto cleanup=qScopeGuard([&]{releaseDatabase();app->setProperty("testStorage",previous);});
+    const auto progress=std::make_shared<EventProgress>();
+    {
+        EventWriter writer;
+        std::vector<std::jthread> sources;
+        for(int channel=1;channel<=4;++channel){
+            sources.emplace_back([&writer,&progress,channel]{
+                const auto source=QString("C%1").arg(channel);
+                for(int frame=1;frame<=32;++frame)
+                    writer.enqueue({{},{{"source",source},{"utc","2026-12-29T12:00:00.000Z"},
+                                        {"session",source},{"captureMs",frame*100}},frame,1.0},progress);
+            });
+        }
+    }
+    EXPECT_EQ(progress->pending.load(),0);
+    EXPECT_EQ(progress->failed.load(),0);
+    EXPECT_EQ(progress->saved.load(),128);
+    Images images;
+    Studio studio(&images);
+    const auto events=studio.events();
+    ASSERT_EQ(events.size(),128);
+    const auto event=events.first().toMap();
+    const auto metadata=eventMetadata(event.value("key").toInt());
+    EXPECT_EQ(metadata.value("session"),event.value("source"));
+    EXPECT_EQ(metadata.value("captureMs").toInt(),event.value("frame").toInt()*100);
+}
+
 TEST(Video, Schedule) {
     EXPECT_TRUE(Recorder::scheduled(90,1320,120));
     EXPECT_FALSE(Recorder::scheduled(120,1320,120));

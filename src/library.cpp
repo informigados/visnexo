@@ -121,7 +121,8 @@ void Studio::scan(QUrl folder) {
         QDir dir(folder.toLocalFile());
         const auto copies=visnexo::recordingCopies(dir.absolutePath());
         releaseDatabase();
-        auto entries=dir.entryInfoList({"Visnexo_C[1-9]_*.avi","Visnexo_C[1-9][0-9]_*.avi"},QDir::Files|QDir::NoSymLinks,QDir::Time);
+        auto entries=dir.entryInfoList({"Visnexo_C[1-9]_*.avi","Visnexo_C[1-9][0-9]_*.avi",
+                                        "Visnexo_C[1-9][0-9][0-9]_*.avi"},QDir::Files|QDir::NoSymLinks,QDir::Time);
         for (auto& item:entries) {
             if (item.fileName().endsWith(".part.avi")) continue;
             files.append(QVariantMap{{"name",item.fileName()},{"url",QUrl::fromLocalFile(item.filePath())},

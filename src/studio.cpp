@@ -7,6 +7,9 @@
 #include <QThread>
 #include <QSaveFile>
 #include <QSettings>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #ifdef Q_OS_MACOS
 #include <QCoreApplication>
 #include <QPermissions>
@@ -67,8 +70,9 @@ void EventPolicy::setInterval(int value) {
     emit changed();
 }
 
-Studio::Studio(Images* provider,int id,std::shared_ptr<EventPolicy> policy)
-    : images(provider),eventPolicy(policy ? policy : std::make_shared<EventPolicy>()),channel(id) {
+Studio::Studio(Images* provider,int id,std::shared_ptr<EventPolicy> policy,std::shared_ptr<EventWriter> writer)
+    : images(provider),eventPolicy(policy ? policy : std::make_shared<EventPolicy>()),
+      eventWriter(writer ? writer : std::make_shared<EventWriter>()),channel(id) {
     modelIndex=availableDetectors().value(0,2).toInt();
     const auto base=QString("channel/%1/events/").arg(channel);
     level=std::clamp(QSettings().value(base+"sensitivity",1).toInt(),0,2);
@@ -79,6 +83,17 @@ Studio::Studio(Images* provider,int id,std::shared_ptr<EventPolicy> policy)
     connect(&timer, &QTimer::timeout, this, &Studio::refresh);
     timer.setInterval(16);
 }
+void Studio::prioritizePreview(int intervalMs) {
+    previewIntervalMs=std::clamp(intervalMs,16,250);
+    updatePreviewInterval();
+}
+
+void Studio::updatePreviewInterval() {
+    // The inference scheduler consumes the latest frame promoted by refresh().
+    const int interval=aiEnabled ? 16 : previewIntervalMs;
+    if(timer.interval()!=interval)timer.setInterval(interval);
+}
+
 Studio::~Studio() {
     stop();
     if (inference.joinable()) { inference.request_stop(); inference.join(); }
@@ -171,6 +186,7 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
     clock.start();
     motion=storageError=false;
     eventCount=0;
+    eventProgress=std::make_shared<EventProgress>();
     images->current = pending = {};
     ++aiGeneration;
     images->analyzed={};
@@ -182,12 +198,16 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
     timer.start();
     refresh();
     captureSession=QUuid::createUuid().toString(QUuid::Id128);
-    worker = std::jthread([this, source,id,name,generation,session=captureSession](std::stop_token token) {
+    worker = std::jthread([this, source,name,generation,session=captureSession,progress=eventProgress](std::stop_token token) {
+#ifdef _WIN32
+        // Keep capture workers from starving the GUI when video decoding saturates the CPU.
+        SetThreadPriority(GetCurrentThread(),THREAD_PRIORITY_BELOW_NORMAL);
+#endif
         QString result;
         auto started = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
         const QString kind=QString("C%1 · ").arg(channel)+(!source.streamUrl.isEmpty() ? "Rede" : source.live() ? "Webcam" : "Arquivo")+(name.isEmpty() ? QString{} : " · "+name);
         visnexo::Motion detector;
-        qint64 lastSavedEvent=-1;
+        qint64 lastEventAttempt=-1;
         QElapsedTimer elapsed;
         elapsed.start();
         Pair last;
@@ -240,18 +260,16 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
                 { std::lock_guard guard(lock); if (pipeline.epoch!=config.epoch) return; }
                 recorder.push(last.original,config.filters ? last.processed : QImage{},now,change.active,lastEpoch,utc.toMSecsSinceEpoch());
                 // Each channel throttles its own session. Recording still sees all motion.
-                const bool logEvent=!source.reviewPlayback && change.newEvent && eventPolicy->accepts(now,lastSavedEvent);
-                if(logEvent)last.metadata.insert("eventSource",QString("C%1 · %2").arg(channel).arg(eventName));
-                const bool saved=logEvent && recordEvent(last,change.percent,preview);
-                if(saved)lastSavedEvent=now;
+                if(!source.reviewPlayback && change.newEvent && eventPolicy->accepts(now,lastEventAttempt)){
+                    auto metadata=last.metadata;
+                    metadata["source"]=QString("C%1 · %2").arg(channel).arg(eventName);
+                    lastEventAttempt=now;
+                    eventWriter->enqueue({preview ? last.original : QImage{},std::move(metadata),last.frames,change.percent},progress);
+                }
                 std::lock_guard guard(lock);
                 if (pipeline.epoch!=config.epoch) return;
                 if (pending.frames) ++skipped;
                 motion=change.active;
-                if (logEvent) {
-                    if(saved)++eventCount;
-                    storageError=!saved;
-                }
                 pending = last;
                 message = !source.streamUrl.isEmpty() ? "Câmera de rede" : source.live() ? "Câmera ativa" : "Reproduzindo vídeo";
             }, [&](QString msg){ detector={}; previous.release();
@@ -276,6 +294,9 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
         ended=clock.elapsed();
         running = false;
         message = result;
+        QMetaObject::invokeMethod(this,[this,generation]{
+            if(sourceGeneration==generation && timer.isActive())refresh();
+        },Qt::QueuedConnection);
     });
 }
 
@@ -283,7 +304,13 @@ void Studio::refresh() {
     QVariantMap state;
     {
         std::lock_guard guard(lock);
-        if (!pending.frames && running && message==priorMessage) return;
+        const auto pendingEvents=eventProgress->pending.load();
+        const auto savedEvents=eventProgress->saved.load();
+        const bool failedEvents=eventProgress->failed.load()>0;
+        if (!pending.frames && running && message==priorMessage &&
+            savedEvents==eventCount && failedEvents==storageError) return;
+        eventCount=savedEvents;
+        storageError=failedEvents;
         priorMessage=message;
         if (pending.frames) {
             images->current = std::exchange(pending, Pair{});
@@ -298,7 +325,16 @@ void Studio::refresh() {
                  {"inputResolution",QString("%1 × %2").arg(p.metadata.value("inputWidth").toInt()).arg(p.metadata.value("inputHeight").toInt())},
                  {"width",p.original.width()},{"height",p.original.height()},
                  {"resolution",QString("%1 × %2").arg(p.original.width()).arg(p.original.height())}};
-        if (!running) timer.stop();
+        if (!running) {
+            timer.stop();
+            if(pendingEvents && !eventPollScheduled){
+                eventPollScheduled=true;
+                QTimer::singleShot(200,this,[this]{
+                    eventPollScheduled=false;
+                    if(!timer.isActive())refresh();
+                });
+            }
+        }
     }
     if(!timer.isActive() && switching){
         switching=false;

@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <thread>
+#include <vector>
 #ifdef _WIN32
 #include <dshow.h>
 #include <wrl/client.h>
@@ -74,14 +75,21 @@ QStringList cameras(QStringList* ids) {
     return names;
 }
 
+static std::vector<int> decoderOptions(std::vector<int> options={}) {
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 10)
+    options.insert(options.end(),{cv::CAP_PROP_N_THREADS,1});
+#endif
+    return options;
+}
+
 Reader openDevice(const Source& s,CaptureFormat& format) {
     format={};
     auto stream = std::make_shared<cv::VideoCapture>();
     if (!s.streamUrl.isEmpty()) {
         const bool hls=hlsStream(QUrl(s.streamUrl));
-        if (!stream->open(s.streamUrl.toStdString(),cv::CAP_FFMPEG,
-                          {cv::CAP_PROP_OPEN_TIMEOUT_MSEC,hls ? hlsOpenTimeoutMs : 5000,
-                           cv::CAP_PROP_READ_TIMEOUT_MSEC,hls ? 10000 : 4000}))
+        if (!stream->open(s.streamUrl.toStdString(),cv::CAP_FFMPEG,decoderOptions({
+            cv::CAP_PROP_OPEN_TIMEOUT_MSEC,hls ? hlsOpenTimeoutMs : 5000,
+            cv::CAP_PROP_READ_TIMEOUT_MSEC,hls ? 10000 : 4000})))
             return {};
     } else if (s.live()) {
         int index=s.camera;
@@ -107,7 +115,8 @@ Reader openDevice(const Source& s,CaptureFormat& format) {
         }
         if (s.fps>0) stream->set(cv::CAP_PROP_FPS,s.fps);
     } else {
-        if (!QFileInfo(s.path).isFile() || !stream->open(s.path.toStdString(), cv::CAP_FFMPEG))
+        if (!QFileInfo(s.path).isFile() ||
+            !stream->open(s.path.toStdString(),cv::CAP_FFMPEG,decoderOptions()))
             return {};
         if(s.startFrame>0 && (s.startFrame>=stream->get(cv::CAP_PROP_FRAME_COUNT) ||
                              !stream->set(cv::CAP_PROP_POS_FRAMES,s.startFrame)))return {};

@@ -10,6 +10,8 @@ Visnexo stores settings, saved camera profiles, event records, captures, and sit
 
 The recording index keeps session references, channel numbers, capture timestamps, capture positions, local file paths, and copy status in application data. The recording timeline uses this local index to find finalized recordings by channel and date.
 
+Motion events and optional thumbnails are queued in memory before being written to the local event database.
+
 Use the application's media and activity controls to move supported records to the trash or delete them. You can also delete exported files and recordings from their destination folders. Retention of a copy in a shared or synced location depends on that service and your settings.
 
 Publisher and contact information are available on the [INformigados website](https://informigados.com.br/).

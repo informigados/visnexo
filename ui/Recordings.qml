@@ -244,6 +244,8 @@ ColumnLayout {
                         property url writingSecondary
                         property string session:""
                         property bool finiteClip:false
+                        property var options:defaultOptions()
+                        property int clipIndex:1
                         function finish(){
                             control.channel.endRecording()
                         }
@@ -268,24 +270,17 @@ ColumnLayout {
                             library.refreshSpace()
                         }
                         property string registered:channel.registeredName()
-                        function preferences(){
-                            return {mode:mode.currentIndex,processed:variant.currentIndex===1,
-                                fps:parseInt(fps.currentText),side:[0,1280,640][resolution.currentIndex],
-                                seconds:[60,300,900,1800][segment.currentIndex] || 300,pre:pre.value,post:post.value,
-                                from:startH.value*60+startM.value,to:endH.value*60+endM.value}
+                        function defaultOptions(){
+                            return {mode:0,processed:false,fps:10,side:0,seconds:300,pre:2,post:5,from:480,to:1080}
+                        }
+                        function preferences(){return Object.assign({},options)}
+                        function changeOption(key,value){
+                            const updated=preferences()
+                            updated[key]=value
+                            options=updated
                         }
                         function restore(v){
-                            mode.currentIndex=v.mode || 0
-                            variant.currentIndex=v.processed ? 1:0
-                            fps.currentIndex=[5,10,15,25,30].indexOf(v.fps || 10)
-                            resolution.currentIndex=[0,1280,640].indexOf(v.side || 0)
-                            segment.currentIndex=[60,300,900,1800].indexOf(v.seconds || 300)
-                            pre.value=v.pre===undefined ? 2:v.pre
-                            post.value=v.post || 5
-                            const start=v.from===undefined ? 480:v.from
-                            const end=v.to===undefined ? 1080:v.to
-                            startH.value=Math.floor(start/60);startM.value=start%60
-                            endH.value=Math.floor(end/60);endM.value=end%60
+                            options=Object.assign(defaultOptions(),v)
                             message=v.mode===undefined ? "Pronto":"Perfil de gravação carregado"
                         }
                         Connections {
@@ -309,82 +304,89 @@ ColumnLayout {
                                 if(!copied)library.host.alert("A cópia secundária falhou. O vídeo principal foi mantido. Você pode repetir a cópia na lista de gravações.","warning")
                             }
                         }
-                        RowLayout {
-                            enabled:!control.active
-                            Choice {id:mode; Accessible.name:qsTr("Modo de gravação");model:["Contínua","Movimento","Detecção IA","Diária"]; implicitWidth:151}
-                            Choice {id:variant; Accessible.name:qsTr("Imagem a gravar");model:["Original","Processada"]; implicitWidth:132}
-                            Choice {id:fps; Accessible.name:qsTr("Taxa de quadros de gravação");model:["5 FPS","10 FPS","15 FPS","25 FPS","30 FPS"]; currentIndex:1; implicitWidth:100}
-                            Choice {id:resolution; Accessible.name:qsTr("Resolução da gravação");model:["Nativa","Até 1280 px","Até 640 px"]; implicitWidth:136}
-                            Choice {id:segment; Accessible.name:qsTr("Duração por arquivo");model:["1 min","5 min","15 min","30 min"]; currentIndex:1; Layout.fillWidth:true
-                                displayText:qsTr("%1 por arquivo").arg(qsTr(currentText))}
-                        }
-                        Label {
-                            Layout.fillWidth:true;wrapMode:Text.WordWrap;color:library.host.muted
-                            text:mode.currentIndex===0 ?
-                                qsTr("Contínua grava até você finalizar. O tempo por arquivo só define quando um novo AVI começa.") :
-                                qsTr("O tempo por arquivo divide a gravação em partes. O modo escolhido define quando gravar.")
-                        }
-                        RowLayout {
-                            enabled:!control.active
-                            visible:mode.currentIndex===1 || mode.currentIndex===2
-                            Label {text:qsTr("Pré-evento (s)")}
-                            SpinBox {id:pre; from:0; to:10; value:2}
-                            Label {text:qsTr("Pós-evento (s)")}
-                            SpinBox {id:post; from:1; to:60; value:5}
-                            Label {text:qsTr("Prévia de até 64 MiB"); color:library.host.muted}
-                        }
-                        RowLayout {
-                            enabled:!control.active; visible:mode.currentIndex===3
-                            Label {text:qsTr("Início")}
-                            SpinBox {id:startH; to:23; value:8; editable:true}
-                            SpinBox {id:startM; to:59; editable:true}
-                            Label {text:qsTr("Fim")}
-                            SpinBox {id:endH; to:23; value:18; editable:true}
-                            SpinBox {id:endM; to:59; editable:true}
-                            Label {text:qsTr("Hora local")}
-                        }
-                        RowLayout {
-                            Label {
-                                Layout.fillWidth:true; elide:Text.ElideMiddle
-                                text:control.active ? (control.paused ? qsTr("Pausada") : library.host.statusText(control.message))+"  ·  "+control.writingTo :
-                                    library.host.statusText(control.message)+(control.writingTo.toString() ? "  ·  "+control.writingTo :
-                                        control.live ? "" : qsTr("  ·  Abra uma fonte no Mosaico"))
-                                ToolTip.visible:statusHover.hovered && truncated
-                                ToolTip.text:text
-                                HoverHandler {id:statusHover}
-                                color:control.paused ? library.host.warning:library.host.severity(control.message)==="error" ? library.host.danger:control.active ? library.host.success:library.host.muted
-                            }
-                            Btn {
-                                visible:!control.active && !!control.registered
-                                text:"Salvar perfil";glyph:"Salvar registro"
-                                onClicked:{
-                                    const ok=control.channel.saveRecordingProfile(control.preferences())
-                                    control.message=ok ? qsTr("Perfil salvo para ")+control.registered:qsTr("Falha ao salvar perfil")
-                                    library.host.alert(control.message,ok ? "success":"error")
+                        Loader {
+                            Layout.fillWidth:true
+                            active:library.visible && control.index===channelBox.currentIndex
+                            sourceComponent:ColumnLayout {
+                                RowLayout {
+                                    enabled:!control.active
+                                    Choice {id:mode; Accessible.name:qsTr("Modo de gravação");model:["Contínua","Movimento","Detecção IA","Diária"]; implicitWidth:151;currentIndex:control.options.mode;onActivated:control.changeOption("mode",currentIndex)}
+                                    Choice {id:variant; Accessible.name:qsTr("Imagem a gravar");model:["Original","Processada"]; implicitWidth:132;currentIndex:control.options.processed ? 1:0;onActivated:control.changeOption("processed",currentIndex===1)}
+                                    Choice {id:fps; Accessible.name:qsTr("Taxa de quadros de gravação");model:["5 FPS","10 FPS","15 FPS","25 FPS","30 FPS"]; implicitWidth:100;currentIndex:[5,10,15,25,30].indexOf(control.options.fps);onActivated:control.changeOption("fps",[5,10,15,25,30][currentIndex])}
+                                    Choice {id:resolution; Accessible.name:qsTr("Resolução da gravação");model:["Nativa","Até 1280 px","Até 640 px"]; implicitWidth:136;currentIndex:[0,1280,640].indexOf(control.options.side);onActivated:control.changeOption("side",[0,1280,640][currentIndex])}
+                                    Choice {id:segment; Accessible.name:qsTr("Duração por arquivo");model:["1 min","5 min","15 min","30 min"]; Layout.fillWidth:true;currentIndex:[60,300,900,1800].indexOf(control.options.seconds);onActivated:control.changeOption("seconds",[60,300,900,1800][currentIndex])
+                                        displayText:qsTr("%1 por arquivo").arg(qsTr(currentText))}
+                                }
+                                Label {
+                                    Layout.fillWidth:true;wrapMode:Text.WordWrap;color:library.host.muted
+                                    text:mode.currentIndex===0 ?
+                                        qsTr("Contínua grava até você finalizar. O tempo por arquivo só define quando um novo AVI começa.") :
+                                        qsTr("O tempo por arquivo divide a gravação em partes. O modo escolhido define quando gravar.")
+                                }
+                                RowLayout {
+                                    enabled:!control.active
+                                    visible:mode.currentIndex===1 || mode.currentIndex===2
+                                    Label {text:qsTr("Pré-evento (s)")}
+                                    SpinBox {from:0;to:10;value:control.options.pre;onValueModified:control.changeOption("pre",value)}
+                                    Label {text:qsTr("Pós-evento (s)")}
+                                    SpinBox {from:1;to:60;value:control.options.post;onValueModified:control.changeOption("post",value)}
+                                    Label {text:qsTr("Prévia de até 64 MiB"); color:library.host.muted}
+                                }
+                                RowLayout {
+                                    enabled:!control.active; visible:mode.currentIndex===3
+                                    Label {text:qsTr("Início")}
+                                    SpinBox {id:startH;to:23;value:Math.floor(control.options.from/60);editable:true;onValueModified:control.changeOption("from",value*60+startM.value)}
+                                    SpinBox {id:startM;to:59;value:control.options.from%60;editable:true;onValueModified:control.changeOption("from",startH.value*60+value)}
+                                    Label {text:qsTr("Fim")}
+                                    SpinBox {id:endH;to:23;value:Math.floor(control.options.to/60);editable:true;onValueModified:control.changeOption("to",value*60+endM.value)}
+                                    SpinBox {id:endM;to:59;value:control.options.to%60;editable:true;onValueModified:control.changeOption("to",endH.value*60+value)}
+                                    Label {text:qsTr("Hora local")}
+                                }
+                                RowLayout {
+                                    Label {
+                                        Layout.fillWidth:true; elide:Text.ElideMiddle
+                                        text:control.active ? (control.paused ? qsTr("Pausada") : library.host.statusText(control.message))+"  ·  "+control.writingTo :
+                                            library.host.statusText(control.message)+(control.writingTo.toString() ? "  ·  "+control.writingTo :
+                                                control.live ? "" : qsTr("  ·  Abra uma fonte no Mosaico"))
+                                        ToolTip.visible:statusHover.hovered && truncated
+                                        ToolTip.text:text
+                                        HoverHandler {id:statusHover}
+                                        color:control.paused ? library.host.warning:library.host.severity(control.message)==="error" ? library.host.danger:control.active ? library.host.success:library.host.muted
+                                    }
+                                    Btn {
+                                        visible:!control.active && !!control.registered
+                                        text:"Salvar perfil";glyph:"Salvar registro"
+                                        onClicked:{
+                                            const ok=control.channel.saveRecordingProfile(control.preferences())
+                                            control.message=ok ? qsTr("Perfil salvo para ")+control.registered:qsTr("Falha ao salvar perfil")
+                                            library.host.alert(control.message,ok ? "success":"error")
+                                        }
+                                    }
+                                    Btn {
+                                        visible:!control.active; text:mode.currentIndex===0 ? "Gravar continuamente":"Iniciar gravação"; glyph:"Gravações"; primary:true
+                                        enabled:control.live && !!control.session
+                                        onClicked:library.folder.toString() ? control.start(false,false):library.chooseStartFolder(control,false,false)
+                                    }
+                                    Choice {
+                                        id:clipDuration
+                                        visible:!control.active
+                                        implicitWidth:84
+                                        model:["5 s","15 s","30 s","1 min","2 min","5 min","10 min"]
+                                        currentIndex:control.clipIndex
+                                        onActivated:control.clipIndex=currentIndex
+                                        Accessible.name:qsTr("Duração do clipe")
+                                    }
+                                    Btn {
+                                        visible:!control.active
+                                        text:"Gravar clipe"; glyph:"Clipe"
+                                        compact:library.width<850
+                                        enabled:control.live && !!library.folder.toString()
+                                        onClicked:control.start(false,[5,15,30,60,120,300,600][clipDuration.currentIndex])
+                                    }
+                                    Btn { visible:control.active && !control.finiteClip; text:control.paused ? "Retomar" : "Pausar"; glyph:control.paused ? "Próxima" : "Pausar"; onClicked:{control.paused=!control.paused;control.channel.pauseRecording(control.paused)} }
+                                    Btn { visible:control.active; text:"Finalizar"; danger:true; glyph:"Parar"; onClicked:control.finish() }
                                 }
                             }
-                            Btn {
-                                visible:!control.active; text:mode.currentIndex===0 ? "Gravar continuamente":"Iniciar gravação"; glyph:"Gravações"; primary:true
-                                enabled:control.live && !!control.session
-                                onClicked:library.folder.toString() ? control.start(false,false):library.chooseStartFolder(control,false,false)
-                            }
-                            Choice {
-                                id:clipDuration
-                                visible:!control.active
-                                implicitWidth:84
-                                model:["5 s","15 s","30 s","1 min","2 min","5 min","10 min"]
-                                currentIndex:1
-                                Accessible.name:qsTr("Duração do clipe")
-                            }
-                            Btn {
-                                visible:!control.active
-                                text:"Gravar clipe"; glyph:"Clipe"
-                                compact:library.width<850
-                                enabled:control.live && !!library.folder.toString()
-                                onClicked:control.start(false,[5,15,30,60,120,300,600][clipDuration.currentIndex])
-                            }
-                            Btn { visible:control.active && !control.finiteClip; text:control.paused ? "Retomar" : "Pausar"; glyph:control.paused ? "Próxima" : "Pausar"; onClicked:{control.paused=!control.paused;control.channel.pauseRecording(control.paused)} }
-                            Btn { visible:control.active; text:"Finalizar"; danger:true; glyph:"Parar"; onClicked:control.finish() }
                         }
                     }
                 }

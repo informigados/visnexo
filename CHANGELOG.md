@@ -1,5 +1,15 @@
 # Release notes
 
+## 2.0.0
+
+- Configure up to 128 camera channels and jump directly to a Mosaic page. Preview tiles load for the visible page, while background channels continue capturing and recording.
+- Recognize recordings with three-digit channel numbers, load recording controls for the selected channel, and group activity list refreshes when several channels update together.
+- Reduce preview image size automatically in dense Mosaic layouts. Single-camera views and digital zoom restore the available detail in automatic mode.
+- Write motion events in bounded background batches, keeping thumbnail processing and database writes away from the capture loop.
+- Document minimum and recommended hardware and record separate preview and recording workloads.
+
+The 128-channel limit is for configuration. Short synthetic workloads exercised all 128 channels, with reduced frame cadence and interface delays during combined recording. Sustained 128-camera recording remains under qualification. See the [system requirements](README.md#system-requirements) for sizing guidance.
+
 ## 1.9.0
 
 - Open private RTSP, HTTP, and HTTPS outputs from external camera gateways through the **Video gateway** option. HLS playlists get longer connection and read timeouts and appear as HLS in source details.

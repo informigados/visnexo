@@ -104,7 +104,7 @@ Dialog {
                         Txt {
                             color:row.stalled || row.storageError || (col===6 && row.dropped) ? hub.host.danger :
                                 row.running ? hub.host.success : hub.host.muted
-                            text:!row.channel ? "" : ["",row.storageError ? qsTr("Erro no disco") : row.stalled ? qsTr("Sem quadros") : row.running ? (row.ready ? qsTr("Ativo"):qsTr("Abrindo")) : qsTr("Parado"),
+                            text:!row.channel ? "" : ["",row.storageError ? qsTr("Falha ao registrar") : row.stalled ? qsTr("Sem quadros") : row.running ? (row.ready ? qsTr("Ativo"):qsTr("Abrindo")) : qsTr("Parado"),
                                 (row.captureFps||0).toFixed(1)+" / "+(row.deliveryFps||0).toFixed(1),
                                 row.delivered ? row.p95Ms+" ms":"—",row.analyses,row.written,row.skipped+" / "+row.dropped][col]
                         }
@@ -115,6 +115,12 @@ Dialog {
         Txt {
             Layout.fillWidth:true; color:hub.host.muted
             text:"C"+(hub.slot+1)+"    "+(hub.current.masked ? qsTr("Máscara ativa"):qsTr("Sem máscara"))+"    •    "+(hub.current.retries||0)+qsTr(" reconexões    •    Fila de gravação ")+(hub.current.queued||0)+qsTr("    •    Última IA ")+(hub.current.inferenceMs||0).toFixed(1)+" ms"
+        }
+        Txt {
+            Layout.fillWidth:true
+            color:hub.current.eventFailed>0 ? hub.host.danger : hub.host.muted
+            text:qsTr("Eventos · %1 salvos · %2 na fila · %3 falhas")
+                .arg(hub.current.eventSaved||0).arg(hub.current.eventPending||0).arg(hub.current.eventFailed||0)
         }
         Rectangle {Layout.fillWidth:true;height:1;color:hub.host.line}
         RowLayout {

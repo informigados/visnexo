@@ -318,7 +318,8 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     wall->setProperty("arrangement",1);
     QTest::qWait(50);
     if(!card(0)->isVisible() || !card(1)->isVisible() || card(2)->isVisible() || card(3)->isVisible()) return 113;
-    if(!QMetaObject::invokeMethod(view,"magnify",Q_ARG(QVariant,20),Q_ARG(QVariant,5),Q_ARG(QVariant,5)) ||
+    view=findItem(window->contentItem(),"liveView1");
+    if(!view || !QMetaObject::invokeMethod(view,"magnify",Q_ARG(QVariant,20),Q_ARG(QVariant,5),Q_ARG(QVariant,5)) ||
        view->property("zoom").toDouble()!=8 || view->property("panX").toDouble()<=0) return 114;
     if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("duo.png");
     auto before=channel(0)->photos().size();
@@ -341,7 +342,8 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     wall->setProperty("arrangement",2);
     QTest::qWait(80);
     if(card(1)->width()<=card(0)->width() || !card(3)->isVisible() || card(3)->y()<=card(2)->y()) return 115;
-    if(!QMetaObject::invokeMethod(view,"reset") || view->property("zoom").toDouble()!=1) return 116;
+    view=findItem(window->contentItem(),"liveView1");
+    if(!view || !QMetaObject::invokeMethod(view,"reset") || view->property("zoom").toDouble()!=1) return 116;
     if(qEnvironmentVariableIsSet("VISNEXO_PREVIEW")) window->grabWindow().save("focus.png");
     wall->setProperty("solo",3);
     QTest::qWait(50);
@@ -386,6 +388,8 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
         wall->setProperty("arrangement",layout);
         wall->setProperty("primary",1);
         QTest::qWait(80);
+        view=findItem(window->contentItem(),"liveView1");
+        if(!view)return 139;
         doubleClick(view);
         if(wall->property("solo").toInt()!=1 || window->property("presenting").toBool()){
             qWarning()<<"Grid double-click"<<layout<<wall->property("solo")<<wall->property("primary")
@@ -497,7 +501,7 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     };
     QTest::keyClick(window,Qt::Key_F11);
     QTest::qWait(120);
-    if(!wall->property("clean").toBool() || wall->property("pageCount").toInt()!=2 ||
+    if(!wall->property("clean").toBool() || wall->property("pageCount").toInt()!=8 ||
        !card(15)->isVisible() || !clickMosaic("mosaicNextPage"))return 234;
     if(card(0)->isVisible() || !card(16)->isVisible() || !card(31)->isVisible())return 235;
     auto presented=findItem(window->contentItem(),"mosaicPresentationTools16");
@@ -509,8 +513,13 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     if(!rotation || rotation->property("running").toBool() ||
        !clickMosaic("mosaicRotatePages") || !rotation->property("running").toBool())return 259;
     rotation->setProperty("interval",100);
-    if(!QTest::qWaitFor([&]{return card(16)->isVisible();},700) ||
-       !QTest::qWaitFor([&]{return card(0)->isVisible();},700))return 260;
+    if(!QTest::qWaitFor([&]{return card(16)->isVisible();},700))return 260;
+    auto pagePicker=findItem(window->contentItem(),"mosaicPagePicker");
+    if(!pagePicker || !pagePicker->setProperty("value",8) ||
+       !QMetaObject::invokeMethod(pagePicker,"valueModified"))return 313;
+    if(!card(127)->isVisible() || findItem(window->contentItem(),"liveView0") ||
+       !findItem(window->contentItem(),"liveView127") ||
+       !QTest::qWaitFor([&]{return card(0)->isVisible();},700))return 313;
     rotation->setProperty("interval",15000);
     if(!QMetaObject::invokeMethod(wall,"advance",Q_ARG(QVariant,0)) ||
        rotation->property("running").toBool())return 261;
@@ -640,8 +649,10 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
            !live.contains("reconnects") || live.value("port").toInt()!=QUrl(gateway).port() ||
            !gatewayChannel->saveDevice("Gateway HLS de teste"))return 310;
         const auto gatewayId=gatewayChannel->savedDevices().first().toMap().value("id").toString();
+        QSignalSpy gatewayUpdates(gatewayChannel,&Studio::updateView);
         gatewayChannel->stop();
-        if(!QTest::qWaitFor([&]{return !gatewayChannel->health()["running"].toBool();},5000) ||
+        if(!QTest::qWaitFor([&]{return !gatewayUpdates.isEmpty() &&
+            !gatewayUpdates.last().first().toMap().value("running").toBool();},5000) ||
            !gatewayChannel->openDevice(gatewayId) ||
            !QTest::qWaitFor([&]{return gatewayChannel->health()["ready"].toBool();},15000) ||
            !gatewayChannel->cameraDetails().value("gateway").toBool())return 311;
@@ -760,9 +771,9 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     invalid["fps"]=28;
     if(c->saveRecordingProfile(invalid)) return 119;
     QTemporaryDir archive;
-    if(!archive.isValid() || !QFile::copy(url.toUrl().toLocalFile(),archive.filePath("Visnexo_C16_test.avi"))) return 137;
-    QSignalSpy found(channel(15),&Studio::listing);
-    channel(15)->scan(QUrl::fromLocalFile(archive.path()));
+    if(!archive.isValid() || !QFile::copy(url.toUrl().toLocalFile(),archive.filePath("Visnexo_C128_test.avi"))) return 137;
+    QSignalSpy found(channel(127),&Studio::listing);
+    channel(127)->scan(QUrl::fromLocalFile(archive.path()));
     if(!found.wait(2500) || found.first().first().toList().size()!=1)return 138;
     auto targetChannel=channel(2);
     auto list=targetChannel->savedDevices();

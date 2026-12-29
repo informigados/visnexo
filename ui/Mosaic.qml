@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
+import QtQuick.Window
 import QtCore
 
 ColumnLayout {
@@ -366,6 +367,11 @@ ColumnLayout {
                 property bool stalled:false
                 readonly property bool hasVideo:!!state.frames
                 readonly property rect cell:wall.bounds(index,grid.width,grid.height)
+                readonly property bool previewVisible:visible && wall.visible
+                readonly property int previewInterval:!previewVisible ? 250 :
+                    wall.isolated<0 && wall.capacity>=6 ? 66 : 16
+                onPreviewIntervalChanged:if(index)channel.prioritizePreview(previewInterval)
+                Component.onCompleted:if(index)channel.prioritizePreview(previewInterval)
                 readonly property bool small:wall.isolated<0 && ((wall.capacity>=6 && wall.host.width<wall.layoutSpec.cols*380) || (wall.arrangement===2 && wall.primary!==index))
                 visible:cell.width>0 && cell.height>0
                 // Keep hidden rows laid out independently of the size of their controls.
@@ -384,8 +390,8 @@ ColumnLayout {
                         }
                     }
                     function onUpdateView(data){
-                        if(card.index && wall.host.page===1 && card.state.eventCount!==data.eventCount) wall.host.reloadEvents()
-                        if(card.index && wall.host.page===3 && !data.running) wall.host.sessionRows=studio.history()
+                        if(card.index && wall.host.page===1 && card.state.eventCount!==data.eventCount)wall.host.scheduleEventRefresh()
+                        if(card.index && wall.host.page===3 && card.state.running && !data.running)wall.host.scheduleSessionRefresh()
                         if(!data.running || data.revision!==card.state.revision)card.stalled=false
                         wall.runningChannels=wall.channelFlags(wall.runningChannels,card.index,!!data.running)
                         card.state=data
@@ -457,19 +463,26 @@ ColumnLayout {
                     Rectangle {
                         Layout.fillHeight:true; Layout.fillWidth:true
                         color:wall.clean ? "black":wall.host.bg; radius:wall.clean ? 0:6
-                        LiveView {
+                        Loader {
                             id:videoPane
-                            objectName:"liveView"+card.index
                             anchors.fill:parent
-                            host:wall.host;state:card.state;clean:wall.clean
-                            showTools:!wall.clean || wall.presentationTools
-                            ptzAvailable:card.canPan || card.canZoom
-                            onPtzRequested:button=>tools.showAt(button,true)
-                            onExpand:wall.advance(card.index)
-                            readonly property string provider:card.index ? "image://cam"+(card.index+1)+"/" : "image://frames/"
-                            sourcePath:!card.visible || !wall.visible || !card.state.frames ? "" : provider+
-                                (view.currentIndex===1 && card.filtering ? "b" : "a")+
-                                (card.previewSide>0 ? "/q"+card.previewSide+"/":"")+card.state.revision
+                            active:card.previewVisible
+                            sourceComponent:LiveView {
+                                id:tilePreview
+                                objectName:"liveView"+card.index
+                                host:wall.host;state:card.state;clean:wall.clean
+                                showTools:!wall.clean || wall.presentationTools
+                                ptzAvailable:card.canPan || card.canZoom
+                                onPtzRequested:button=>tools.showAt(button,true)
+                                onExpand:wall.advance(card.index)
+                                readonly property string provider:card.index ? "image://cam"+(card.index+1)+"/" : "image://frames/"
+                                readonly property int renderSide:card.previewSide>0 ? card.previewSide :
+                                    wall.isolated<0 && wall.capacity>=6 && zoom<=1 ?
+                                        (Math.max(width,height)*Screen.devicePixelRatio<=640 ? 640 : 1280) : 0
+                                sourcePath:!card.state.frames ? "" : provider+
+                                    (view.currentIndex===1 && card.filtering ? "b" : "a")+
+                                    (tilePreview.renderSide>0 ? "/q"+tilePreview.renderSide+"/":"")+card.state.revision
+                            }
                         }
                         Label {
                             visible:wall.clean && !card.state.frames && !card.state.running
@@ -529,7 +542,7 @@ ColumnLayout {
                 }
                 CameraTools {
                     id:tools;host:wall.host;tile:card;recorder:wall.recordings;gallery:wall.photoGallery
-                    picture:videoPane;processed:view.currentIndex===1
+                    picture:videoPane.item;processed:view.currentIndex===1
                     visualFilters:card.filtering ? wall.host.filterNames:[]
                     visualFilter:card.selectedFilter
                     onVariantRequested:view.currentIndex=processed ? 0:1
@@ -773,11 +786,16 @@ ColumnLayout {
             text:"Página anterior";glyph:"Anterior";compact:true
             enabled:wall.pageIndex>0;onClicked:--wall.pageIndex
         }
-        Label {
+        SpinBox {
+            objectName:"mosaicPagePicker"
             visible:wall.isolated<0 && wall.pageCount>1
-            text:qsTr("Página %1 de %2").arg(wall.pageIndex+1).arg(wall.pageCount)
-            color:wall.host.ink
-            Accessible.name:text
+            from:1;to:wall.pageCount;value:wall.pageIndex+1
+            editable:true
+            Accessible.name:qsTr("Ir para a página")
+            Accessible.description:qsTr("Página %1 de %2").arg(wall.pageIndex+1).arg(wall.pageCount)
+            ToolTip.visible:hovered
+            ToolTip.text:Accessible.description
+            onValueModified:wall.pageIndex=value-1
         }
         Btn {
             objectName:"mosaicNextPage"

@@ -590,6 +590,14 @@ ApplicationWindow {
         }
     }
     function reloadEvents() { eventRows=studio.events() }
+    function scheduleEventRefresh(){
+        if(!eventRefresh.running)eventRefresh.start()
+    }
+    function scheduleSessionRefresh(){
+        if(!sessionRefresh.running)sessionRefresh.start()
+    }
+    Timer {id:eventRefresh;interval:250;onTriggered:if(root.page===1)root.reloadEvents()}
+    Timer {id:sessionRefresh;interval:250;onTriggered:if(root.page===3)root.sessionRows=studio.history()}
     Connections {
         target:languages
         function onChanged(){if(root.page===3)root.sessionRows=studio.history()}
@@ -614,7 +622,7 @@ ApplicationWindow {
             }
         }
         function onUpdateView(state) {
-            if (state.eventCount!==root.dataState.eventCount && root.page===1) root.reloadEvents()
+            if (state.eventCount!==root.dataState.eventCount && root.page===1)root.scheduleEventRefresh()
             root.dataState = state
             if (!state.running) root.sessionRows = studio.history()
         }

@@ -53,6 +53,7 @@ void Studio::enableAI(bool enabled) {
     lastRequest.invalidate();
     aiRevision=-1;
     aiEnabled=enabled;
+    updatePreviewInterval();
     images->analyzed={};
     emit aiResult({});
     analyze();

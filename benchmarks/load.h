@@ -12,11 +12,14 @@ static int loadTest(QQuickWindow* window,QQmlEngine& engine,QTemporaryDir& dir) 
     const int count=qEnvironmentVariableIntValue("VISNEXO_LOAD");
     const int seconds=std::clamp(qEnvironmentVariableIntValue("VISNEXO_SECONDS"),5,1800);
     const bool ai=qEnvironmentVariableIntValue("VISNEXO_LOAD_AI")==1;
+    const bool record=qEnvironmentVariableIntValue("VISNEXO_LOAD_NO_RECORD")==0;
+    const int requestedFps=qEnvironmentVariableIntValue("VISNEXO_LOAD_INPUT_FPS");
+    const int inputFps=requestedFps>0 ? std::clamp(requestedFps,5,30) : 25;
     if(count<1 || count>channelCount) return 101;
     auto path=dir.filePath("load.avi");
-    cv::VideoWriter writer(path.toStdString(),cv::CAP_FFMPEG,cv::VideoWriter::fourcc('M','J','P','G'),25,{640,360});
+    cv::VideoWriter writer(path.toStdString(),cv::CAP_FFMPEG,cv::VideoWriter::fourcc('M','J','P','G'),inputFps,{640,360});
     if (!writer.isOpened()) return 102;
-    for (int n=0;n<(seconds+2)*25;++n) {
+    for (int n=0;n<(seconds+2)*inputFps;++n) {
         cv::Mat frame(360,640,CV_8UC3,cv::Scalar(80,90,100));
         cv::rectangle(frame,{(n*7)%600,150,32,32},cv::Scalar::all(230),-1);
         writer.write(frame);
@@ -36,36 +39,45 @@ static int loadTest(QQuickWindow* window,QQmlEngine& engine,QTemporaryDir& dir) 
         c->selectDetector(2);
         c->enableAI(ai);
         c->file(QUrl::fromLocalFile(path));
-        if (!c->record(QUrl::fromLocalFile(dir.path()),{{"fps",10}})) return 103;
+        if(record && !c->record(QUrl::fromLocalFile(dir.path()),{{"fps",10}})) return 103;
     }
     QElapsedTimer clock;
     clock.start();
     active.first()->resources();
     double cpu=0;
     int samples=0,stalls=0;
+    qint64 maxUiWaitMs=0;
     while(clock.elapsed()<seconds*1000) {
+        const auto before=clock.elapsed();
         QTest::qWait(1000);
+        maxUiWaitMs=std::max(maxUiWaitMs,clock.elapsed()-before-1000);
         cpu+=active.first()->resources()["cpu"].toDouble();
         ++samples;
         for(auto c:active) stalls+=c->health()["stalled"].toBool();
+        if(wall->property("pageCount").toInt()>1)
+            wall->setProperty("pageIndex",(wall->property("pageIndex").toInt()+1)%wall->property("pageCount").toInt());
     }
     for(auto c:active) c->stop();
     if(!QTest::qWaitFor([&]{
         for(auto c:active) {
             auto v=c->health();
-            if(v["running"].toBool() || v["recording"].toBool()) return false;
+            if(v["running"].toBool() || v["recording"].toBool() || v["eventPending"].toInt()) return false;
         }
         return true;
     },10000)) return 104;
     auto report=active.first()->resources();
     report["meanCpu"]=cpu/samples;
     report["stalledSamples"]=stalls;
+    report["maxUiWaitMs"]=maxUiWaitMs;
+    report["recording"]=record;
+    report["ai"]=ai;
+    report["inputFps"]=inputFps;
     QVariantList rows;
     bool ok=stalls==0;
     for(auto c:active){
         auto v=c->health();
         rows.append(v);
-        ok &= v["delivered"].toInt()>0 && v["written"].toInt()>0 && !v["dropped"].toInt()
+        ok &= v["delivered"].toInt()>0 && (!record || v["written"].toInt()>0) && !v["dropped"].toInt()
             && !v["storageError"].toBool() && (!ai || v["analyses"].toInt()>0);
     }
     report["channels"]=rows;

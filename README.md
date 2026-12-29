@@ -18,15 +18,32 @@ Visnexo 1.9.0 running in English with a local demo video and bird detection usin
 
 ## 📥 Install on Windows
 
-Open the [1.9.0 release](https://github.com/informigados/visnexo/releases/tag/v1.9.0) and download `Visnexo-1.9.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
+Open the [2.0.0 release](https://github.com/informigados/visnexo/releases/tag/v2.0.0) and download `Visnexo-2.0.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
 
-For portable use, extract `Visnexo-1.9.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
+For portable use, extract `Visnexo-2.0.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
+
+## System requirements
+
+These are starting points for a Windows workstation. Select hardware based on the resolution, codec, frame rate, number of simultaneously open feeds, recording settings, and AI workload.
+
+| Component | Minimum for basic use | Recommended starting point |
+| --- | --- | --- |
+| Operating system | Windows 10 or 11, 64-bit | Windows 11, 64-bit, with current graphics drivers |
+| CPU | 64-bit processor with 4 physical cores | Modern processor with 6 to 8 physical cores |
+| RAM | 8 GB | 16 GB for general use, 32 GB to plan a larger deployment |
+| GPU | Integrated or discrete GPU with a supported Windows driver | DirectX 12 GPU for optional DirectML inference. A discrete GPU with 6 GB of VRAM is a starting point for testing AI across several feeds. |
+| Storage | SSD with 2 GB free for the app and local data, plus space for recordings | SSD for the app and database, with a dedicated recording volume sized for the measured output and retention period |
+| Network for IP cameras | Private network reachable from the computer | Wired Gigabit Ethernet or faster, sized from the sum of concurrently received stream bitrates |
+
+Start with one or a few cameras when using minimum hardware. Recording and motion detection can run without a discrete GPU. DirectML accelerates supported AI inference, while video decoding and AVI encoding have their own CPU and disk costs. Size retention from measured recording output. For example, 1 Mbps recorded continuously uses approximately 10.8 GB per day before adding storage headroom or copies.
+
+Visnexo 2.0.0 has 128 configurable slots. A short Windows benchmark on a Core i5-10400F with 16 GB of RAM exercised 128 local 640 × 360 feeds at 10 FPS without AI. Preview passed the initial benchmark. Combined recording wrote video on all 128 channels, with reduced capture cadence and interface delays. Sustained operation at this scale remains under qualification. Large deployments should measure preview, recording, storage, and AI separately before choosing a camera count per computer.
 
 ## 🖥️ What you can do
 
 | Section | Tools |
 | --- | --- |
-| Monitoring | Open a local camera, an authorized IP stream, or a video file. Mosaic supports 32 channels with up to 16 per page, named sets, video and recording counts, a stalled-feed filter, and configurable patrols. |
+| Monitoring | Open a local camera, an authorized IP stream, or a video file. Mosaic provides 128 configurable channel slots with up to 16 per page, named sets, direct page selection, a stalled-feed filter, and configurable patrols. |
 | Media | Record video in segments, capture PNG images, organize albums, and restore or permanently delete items in Trash. |
 | Activity | Review movement events and session history, save observations, and export records. Event logging can be paused or limited per channel. |
 | More | Open About and search the built-in Help guide. Press F1 for help with the current page. |
@@ -45,6 +62,8 @@ In **Recordings → Timeline**, choose a channel and local date to see indexed v
 The processed view includes motion masks, optical flow, sharpening, shadow lift, green and cyan night-vision simulations, and a JPEG recompression difference view. In full screen, use the upper bar to switch between Original, Processed, and AI. The AI view can show the processed image from the same frame as its detections. In full-screen Mosaic, enlarge a channel to access its own controls. Visual differences in the JPEG view alone cannot establish whether footage was edited.
 
 In **Mosaic**, open **Sets** to save and switch between named groups of channels in a custom order. Use **Configure patrol** to save a duration of 5 to 120 seconds per page for the current set or for **All channels**. With two or more pages, select **Start patrol**. The patrol pauses while you enlarge a channel, configure the patrol, or filter stalled feeds. It stops when you switch sets, leave Mosaic, or exit full screen.
+
+Enter the page number to jump directly to it. Mosaic creates previews only for visible tiles and reduces preview cadence and image size in dense grids. Capture, recording, and enabled AI continue across pages. For lower input bandwidth and decoding load, select a camera substream where the device provides one.
 
 In **Media → Recordings**, use **Record clip** for durations from 5 seconds to 10 minutes, or start a continuous recording with file segmentation. Under **Destinations**, choose a primary folder and an optional secondary folder. For cloud storage, select a folder synced by OneDrive, Google Drive, or another Windows client. Visnexo reports the local copy result. The sync client handles cloud delivery.
 

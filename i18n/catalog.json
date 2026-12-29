@@ -4149,6 +4149,21 @@
       "es": "Desactivar rotación automática",
       "en": "Stop page rotation"
     },
+    "Eventos · %1 salvos · %2 na fila · %3 falhas": {
+      "pt-PT": "Eventos · %1 guardados · %2 em fila · %3 falhas",
+      "es": "Eventos · %1 guardados · %2 en cola · %3 fallos",
+      "en": "Events · %1 saved · %2 queued · %3 failed"
+    },
+    "Ir para a página": {
+      "pt-PT": "Ir para a página",
+      "es": "Ir a la página",
+      "en": "Go to page"
+    },
+    "O Mosaico organiza até 128 canais, com até 16 por página. Digite o número da página ou use as setas, Page Up ou Page Down. Somente canais ativos reúne as fontes em execução. As gravações continuam ao mudar de página. Em tela cheia, use Controles para mostrar ou ocultar os comandos. Clique duas vezes para isolar um canal e pressione Esc para voltar à grade.": {
+      "pt-PT": "O Mosaico organiza até 128 canais, com até 16 por página. Introduza o número da página ou use as setas, Page Up ou Page Down. Apenas canais ativos reúne as fontes em execução. As gravações continuam ao mudar de página. Em ecrã inteiro, use Controlos para mostrar ou ocultar os comandos. Faça duplo clique para isolar um canal e prima Esc para voltar à grelha.",
+      "es": "El Mosaico organiza hasta 128 canales, con hasta 16 por página. Escribe el número de página o usa las flechas, Page Up o Page Down. Solo canales activos agrupa las fuentes en ejecución. Las grabaciones continúan al cambiar de página. En pantalla completa, usa Controles para mostrar u ocultar los comandos. Haz doble clic para aislar un canal y pulsa Esc para volver a la cuadrícula.",
+      "en": "Mosaic organizes up to 128 channels with up to 16 per page. Enter a page number or use the arrows, Page Up, or Page Down. Active channels only groups running sources. Recordings continue when you change pages. In full screen, use Controls to show or hide the commands. Double-click to isolate a channel and press Esc to return to the grid."
+    },
     "Tipo de conexão": {
       "pt-PT": "Tipo de ligação",
       "es": "Tipo de conexión",

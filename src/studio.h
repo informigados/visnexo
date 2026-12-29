@@ -3,6 +3,7 @@
 #include "filters.h"
 #include "pipeline.h"
 #include "recorder.h"
+#include "event_writer.h"
 #include <QElapsedTimer>
 #include "network.h"
 #include <QQuickImageProvider>
@@ -60,9 +61,12 @@ public:
     void setPtzPanInverted(bool inverted);
     Images* images;
     const std::shared_ptr<EventPolicy> eventPolicy;
-    explicit Studio(Images* provider,int id=1,std::shared_ptr<EventPolicy> policy={});
+    const std::shared_ptr<EventWriter> eventWriter;
+    explicit Studio(Images* provider,int id=1,std::shared_ptr<EventPolicy> policy={},
+                    std::shared_ptr<EventWriter> writer={});
     Q_INVOKABLE QVariantMap health();
     Q_INVOKABLE bool videoStalled();
+    Q_INVOKABLE void prioritizePreview(int intervalMs);
     Q_INVOKABLE QVariantMap resources();
     Q_INVOKABLE bool report(QUrl file,QVariantList channels);
     Q_INVOKABLE QVariantList mosaicGroups() const;
@@ -227,6 +231,8 @@ private:
     QString message = "Aguardando fonte";
     int skipped = 0, revision = 0;
     qint64 captureElapsedMs() const;
+    void updatePreviewInterval();
+    int previewIntervalMs=16;
     bool captureStalled(qint64 gap) const;
     QTimer timer;
     QVariantMap draft;
@@ -234,6 +240,8 @@ private:
     bool writing=false;
     int motionMode=0;
     int level=1, eventCount=0;
+    std::shared_ptr<EventProgress> eventProgress=std::make_shared<EventProgress>();
+    bool eventPollScheduled=false;
     bool thumbnails=false, motion=false, storageError=false, searching=false;
     QString eventSourceName;
     QString eventDeviceId;

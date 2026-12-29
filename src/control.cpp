@@ -215,7 +215,9 @@ QVariantMap Studio::health() {
         {"received",received},{"delivered",presented},{"skipped",skipped},{"retries",retries},
         {"captureFps",rate(received)},{"deliveryFps",rate(presented)},{"p50Ms",percentile(50)},{"p95Ms",percentile(95)},
         {"gapMs",gap},{"stalled",captureStalled(gap)},{"ai",aiEnabled},{"analyses",analyses},
-        {"inferenceMs",inferenceMs},{"masked",pipeline.hide},{"storageError",storageError},
+        {"inferenceMs",inferenceMs},{"masked",pipeline.hide},{"storageError",eventProgress->failed.load()>0},
+        {"eventPending",eventProgress->pending.load()},{"eventSaved",eventProgress->saved.load()},
+        {"eventFailed",eventProgress->failed.load()},
         {"ready",bool(images->current.frames)},{"registered",!deviceId.isEmpty()}});
     return data;
 }

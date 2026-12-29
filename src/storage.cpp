@@ -100,37 +100,57 @@ void releaseDatabase() {
     if (QSqlDatabase::contains(name)) QSqlDatabase::removeDatabase(name);
 }
 
-bool recordEvent(const Pair& pair, double percent, bool preview) {
-    auto image=preview ? pair.original : QImage{};
-    QByteArray bytes;
-    if (!image.isNull()) {
-        QBuffer buffer(&bytes);
-        if (!buffer.open(QIODevice::WriteOnly) ||
-            !image.scaled(480,360,Qt::KeepAspectRatio,Qt::SmoothTransformation).save(&buffer,"JPEG",80))
-            return false;
+std::vector<bool> recordEvents(const std::vector<EventSample>& events) {
+    std::vector<bool> saved(events.size(),false);
+    std::vector<QByteArray> thumbnails(events.size());
+    for(size_t i=0;i<events.size();++i){
+        const auto& image=events[i].preview;
+        if(!image.isNull()){
+            QBuffer buffer(&thumbnails[i]);
+            if(!buffer.open(QIODevice::WriteOnly) ||
+               !image.scaled(480,360,Qt::KeepAspectRatio,Qt::SmoothTransformation).save(&buffer,"JPEG",80))
+                continue;
+        }
+        saved[i]=true;
     }
+
     auto db=database();
-    QSqlQuery q(db);
-    if (!initEvents(q) || !db.transaction()) return false;
-    q.prepare("INSERT INTO events(utc,source,frame,percent,preview) VALUES(?,?,?,?,?)");
-    q.addBindValue(pair.metadata["utc"]);
-    q.addBindValue(pair.metadata.value("eventSource",pair.metadata["source"]));
-    q.addBindValue(pair.frames);
-    q.addBindValue(percent);
-    q.addBindValue(bytes);
-    if (!q.exec()) { db.rollback(); return false; }
-    const auto id=q.lastInsertId();
-    auto details=pair.metadata;
-    if(details.contains("eventSource"))details["source"]=details.take("eventSource");
-    q.prepare("INSERT INTO event_details VALUES(?,?)");
-    q.addBindValue(id);
-    q.addBindValue(QJsonDocument::fromVariant(details).toJson(QJsonDocument::Compact));
-    if (q.exec() && q.exec("INSERT OR IGNORE INTO trash(kind,ref,title,utc) SELECT 'events',id,source||' · '||utc,"
-                           "strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM events WHERE id NOT IN "
-                           "(SELECT ref FROM trash WHERE kind='events') ORDER BY id DESC LIMIT -1 OFFSET 200")
-        && db.commit()) return true;
+    QSqlQuery row(db),details(db);
+    if(!initEvents(row) || !db.transaction())return std::vector<bool>(events.size());
+    const bool prepared=row.prepare("INSERT INTO events(utc,source,frame,percent,preview) VALUES(?,?,?,?,?)") &&
+        details.prepare("INSERT INTO event_details VALUES(?,?)");
+    if(!prepared){
+        db.rollback();
+        return std::vector<bool>(events.size());
+    }
+    for(size_t i=0;i<events.size();++i){
+        if(!saved[i])continue;
+        const auto& event=events[i];
+        auto metadata=event.metadata;
+        if(metadata.contains("eventSource"))metadata["source"]=metadata.take("eventSource");
+        row.bindValue(0,metadata.value("utc"));
+        row.bindValue(1,metadata.value("source"));
+        row.bindValue(2,event.frame);
+        row.bindValue(3,event.percent);
+        row.bindValue(4,thumbnails[i]);
+        if(row.exec()){
+            details.bindValue(0,row.lastInsertId());
+            details.bindValue(1,QJsonDocument::fromVariant(metadata).toJson(QJsonDocument::Compact));
+            if(details.exec())continue;
+        }
+        db.rollback();
+        return std::vector<bool>(events.size());
+    }
+    if(row.exec("INSERT OR IGNORE INTO trash(kind,ref,title,utc) SELECT 'events',id,source||' · '||utc,"
+                "strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM events WHERE id NOT IN "
+                "(SELECT ref FROM trash WHERE kind='events') ORDER BY id DESC LIMIT -1 OFFSET 200") && db.commit())
+        return saved;
     db.rollback();
-    return false;
+    return std::vector<bool>(events.size());
+}
+
+bool recordEvent(const Pair& pair,double percent,bool preview) {
+    return recordEvents({{preview ? pair.original : QImage{},pair.metadata,pair.frames,percent}}).front();
 }
 
 QVariantList Studio::events() {

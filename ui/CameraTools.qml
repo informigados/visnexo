@@ -162,8 +162,8 @@ Popup {
                 Accessible.name:qsTr("Limite do lado maior da imagem exibida")
                 onActivated:tools.tile.quality=currentIndex
             }
-            Btn {text:"Preencher";compact:true;selected:tools.picture.crop;onClicked:{tools.picture.crop=!tools.picture.crop;tools.picture.panX=0;tools.picture.panY=0}}
-            Btn {text:"Restaurar";compact:true;onClicked:tools.picture.reset()}
+            Btn {text:"Preencher";compact:true;enabled:!!tools.picture;selected:!!tools.picture?.crop;onClicked:{tools.picture.crop=!tools.picture.crop;tools.picture.panX=0;tools.picture.panY=0}}
+            Btn {text:"Restaurar";compact:true;enabled:!!tools.picture;onClicked:tools.picture.reset()}
         }
         Label {
             Layout.fillWidth:true;wrapMode:Text.WordWrap;color:tools.info.busy || tools.tile.active ? tools.host.warning:tools.host.info;font.pixelSize:13
