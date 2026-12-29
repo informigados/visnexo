@@ -109,7 +109,7 @@ public:
     Q_INVOKABLE QString aliasName() const;
     Q_INVOKABLE QString channelName() const;
     Q_INVOKABLE void renameChannel(QString name);
-    Q_INVOKABLE QVariantMap cameraDetails(int profile=-1) const;
+    Q_INVOKABLE QVariantMap cameraDetails(int profile=-1);
     Q_INVOKABLE QStringList discoveredEndpoints() const;
     Q_INVOKABLE void usbRate(int fps) { requestedRate=std::clamp(fps,0,60); }
     ~Studio();
@@ -215,7 +215,7 @@ private:
     void finishQuality(quint64 generation,bool ok,visnexo::Source source);
     QString deviceId,deviceName;
     QElapsedTimer clock;
-    qint64 arrival=-1,ended=-1;
+    qint64 arrival=-1,ended=-1,firstFrameMs=-1;
     int received=0,presented=0,retries=0,analyses=0;
     double inferenceMs=0;
     std::deque<qint64> delays;
@@ -227,6 +227,7 @@ private:
     QString message = "Aguardando fonte";
     int skipped = 0, revision = 0;
     qint64 captureElapsedMs() const;
+    bool captureStalled(qint64 gap) const;
     QTimer timer;
     QVariantMap draft;
     std::jthread writer;

@@ -4149,6 +4149,61 @@
       "es": "Desactivar rotación automática",
       "en": "Stop page rotation"
     },
+    "Tipo de conexão": {
+      "pt-PT": "Tipo de ligação",
+      "es": "Tipo de conexión",
+      "en": "Connection type"
+    },
+    "Estado da conexão": {
+      "pt-PT": "Estado da ligação",
+      "es": "Estado de la conexión",
+      "en": "Connection status"
+    },
+    "Tempo até o primeiro quadro": {
+      "pt-PT": "Tempo até ao primeiro fotograma",
+      "es": "Tiempo hasta el primer fotograma",
+      "en": "Time to first frame"
+    },
+    "Tempo desde o último quadro": {
+      "pt-PT": "Tempo desde o último fotograma",
+      "es": "Tiempo desde el último fotograma",
+      "en": "Time since last frame"
+    },
+    "Tentativas de reconexão": {
+      "pt-PT": "Tentativas de restabelecer a ligação",
+      "es": "Intentos de reconexión",
+      "en": "Reconnection attempts"
+    },
+    "Taxa de transmissão": {
+      "pt-PT": "Taxa de transmissão",
+      "es": "Tasa de transmisión",
+      "en": "Bitrate"
+    },
+    "Em Identificação da fonte, confira o estado da conexão, o tempo até o primeiro quadro, a idade do último quadro e as tentativas de reconexão. A taxa de transmissão aparece quando informada pelo leitor. Após receber vídeo, salve a fonte para reabri-la pela Central.": {
+      "pt-PT": "Em Identificação da fonte, consulte o estado da ligação, o tempo até ao primeiro fotograma, o tempo desde o último fotograma e as tentativas de restabelecer a ligação. A taxa de transmissão é apresentada quando disponibilizada pelo leitor. Após receber vídeo, guarde a fonte para a reabrir pela Central.",
+      "es": "En Identificación de la fuente, consulta el estado de la conexión, el tiempo hasta el primer fotograma, el tiempo desde el último fotograma y los intentos de reconexión. La tasa de transmisión aparece cuando el lector la informa. Una vez recibido el vídeo, guarda la fuente para volver a abrirla desde la Central.",
+      "en": "In Source identification, check connection status, time to first frame, time since last frame, and reconnection attempts. Bitrate appears when the reader reports it. Once video arrives, save the source to reopen it from the Camera Hub."
+    },
+    "Gateway de vídeo": {
+      "pt-PT": "Gateway de vídeo",
+      "es": "Pasarela de vídeo",
+      "en": "Video gateway"
+    },
+    "Use a URL privada do fluxo publicado pelo gateway em RTSP, HTTP ou HTTPS. Cole o link do vídeo, como uma playlist HLS, em vez da página do painel.": {
+      "pt-PT": "Use o URL privado do fluxo publicado pelo gateway em RTSP, HTTP ou HTTPS. Introduza a ligação do vídeo, por exemplo uma lista HLS, em vez da página do painel.",
+      "es": "Usa la URL privada de la transmisión publicada por la pasarela en RTSP, HTTP o HTTPS. Pega el enlace de vídeo, como una lista HLS, en lugar de la página del panel.",
+      "en": "Use the private RTSP, HTTP, or HTTPS stream URL from your gateway. Paste the video link, such as an HLS playlist, instead of the dashboard page."
+    },
+    "Confira a URL completa do vídeo em um IP privado. Para HTTP ou HTTPS, use uma saída sem credenciais nem parâmetros.": {
+      "pt-PT": "Verifique o URL completo do vídeo num IP privado. Para HTTP ou HTTPS, use uma saída sem credenciais nem parâmetros.",
+      "es": "Comprueba la URL completa del vídeo en una IP privada. Para HTTP o HTTPS, usa una salida sin credenciales ni parámetros.",
+      "en": "Check the full video URL on a private IP address. For HTTP or HTTPS, use an output without credentials or query parameters."
+    },
+    "Para câmeras celulares, abra Fonte, escolha Gateway de vídeo e informe a URL privada do fluxo publicado em RTSP, HTTP ou HTTPS. Uma playlist HLS pode demorar alguns segundos para iniciar. Use o servidor da câmera para ativar e disponibilizar o vídeo JT/T 1078.": {
+      "pt-PT": "Para câmaras com ligação móvel, abra Fonte, escolha Gateway de vídeo e introduza o URL privado do fluxo publicado em RTSP, HTTP ou HTTPS. Uma lista HLS pode demorar alguns segundos a iniciar. Utilize o servidor da câmara para ativar e disponibilizar o vídeo JT/T 1078.",
+      "es": "Para cámaras con conexión móvil, abre Fuente, elige Pasarela de vídeo e introduce la URL privada de la transmisión publicada en RTSP, HTTP o HTTPS. Una lista HLS puede tardar unos segundos en iniciarse. Usa el servidor de la cámara para activar y publicar el vídeo JT/T 1078.",
+      "en": "For cellular cameras, open Source, choose Video gateway, and enter the private RTSP, HTTP, or HTTPS stream URL. An HLS playlist may take several seconds to start. Use the camera server to start and publish JT/T 1078 video."
+    },
     "Linha do tempo": {
       "pt-PT": "Linha temporal",
       "es": "Línea de tiempo",

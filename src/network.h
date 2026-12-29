@@ -33,6 +33,8 @@ QList<StreamProfile> discover(QList<QUrl>* endpoints=nullptr);
 QList<StreamProfile> deviceProfiles(const QUrl& device,const CameraLogin& login={});
 QString resolveStream(const StreamProfile& profile);
 bool localStream(const QUrl& url);
+inline constexpr int hlsOpenTimeoutMs=12000;
+bool hlsStream(const QUrl& url);
 bool onvifEndpoint(const QUrl& url);
 QUrl cameraServiceAddress(QString address);
 QUrl cameraStream(QUrl address,const QString& preset,int channel,bool secondary,const CameraLogin& login);

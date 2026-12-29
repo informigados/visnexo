@@ -42,6 +42,16 @@ TEST(Capture, CameraAddressPresets) {
     EXPECT_EQ(cameraServiceAddress("192.168.1.20:2020"),QUrl("http://192.168.1.20:2020/onvif/device_service"));
     EXPECT_EQ(cameraServiceAddress("https://192.168.1.20/device"),QUrl("https://192.168.1.20/device"));
     EXPECT_TRUE(cameraServiceAddress("camera.test:80").isEmpty());
+
+    const QUrl playlist("http://192.168.1.20:8080/live/c1.M3U8");
+    EXPECT_EQ(cameraStream(playlist,"gateway",1,false,{}),playlist);
+    EXPECT_TRUE(hlsStream(playlist));
+    EXPECT_FALSE(hlsStream(QUrl("rtsp://192.168.1.20/live/c1.m3u8")));
+    EXPECT_TRUE(cameraStream(QUrl("http://192.168.1.20:8080"),"gateway",1,false,{}).isEmpty());
+    EXPECT_TRUE(cameraStream(QUrl("https://8.8.8.8/live/c1.m3u8"),"gateway",1,false,{}).isEmpty());
+    EXPECT_TRUE(cameraStream(QUrl("https://192.168.1.20/live/c1.m3u8?token=secret"),"gateway",1,false,{}).isEmpty());
+    EXPECT_TRUE(cameraStream(playlist,"gateway",1,false,login).isEmpty());
+    EXPECT_EQ(cameraStream(QUrl("rtsp://192.168.1.20/live?channel=1"),"gateway",1,false,login).query(),"channel=1");
 }
 
 TEST(Capture, OnvifLocalAccount) {

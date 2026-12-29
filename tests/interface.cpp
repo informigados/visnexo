@@ -616,7 +616,40 @@ static int exerciseChannels(QQuickWindow* window,QQmlEngine& engine,const QStrin
     if(!clickMosaic("openCameraNetwork") || !feedback->isVisible() ||
        channel(1)->health()["running"].toBool())return 267;
     auto sourceDialog=card(1)->findChild<QObject*>("mosaicSource1");
-    if(!sourceDialog || !QMetaObject::invokeMethod(sourceDialog,"close"))return 268;
+    auto method=findItem(window->contentItem(),"cameraNetworkMethod");
+    if(!sourceDialog || !method || !method->setProperty("currentIndex",7))return 268;
+    address->setProperty("text","http://8.8.8.8/live.m3u8");
+    if(!clickMosaic("openCameraNetwork") || !feedback->isVisible() ||
+       channel(1)->health()["running"].toBool())return 308;
+    const auto gateway=qEnvironmentVariable("VISNEXO_TEST_GATEWAY");
+    if(!gateway.isEmpty()){
+        if(!QMetaObject::invokeMethod(sourceDialog,"close") ||
+           !QMetaObject::invokeMethod(wall,"openSource",Q_ARG(QVariant,29)))return 309;
+        QTest::qWait(130);
+        if(!clickMosaic("manualCameraNetwork"))return 309;
+        auto gatewayMethod=card(29)->findChild<QObject*>("cameraNetworkMethod");
+        auto gatewayAddress=card(29)->findChild<QObject*>("cameraNetworkAddress");
+        if(!gatewayMethod || !gatewayAddress || !gatewayMethod->setProperty("currentIndex",7) ||
+           !gatewayAddress->setProperty("text",gateway))return 309;
+        if(!clickMosaic("openCameraNetwork") ||
+           !QTest::qWaitFor([&]{return channel(29)->health()["ready"].toBool();},15000))return 309;
+        auto gatewayChannel=channel(29);
+        const auto live=gatewayChannel->cameraDetails();
+        if(!live.value("protocol").toString().startsWith("HLS") || !live.value("gateway").toBool() ||
+           !live.contains("firstFrameMs") || !live.contains("lastFrameAgeMs") ||
+           !live.contains("reconnects") || live.value("port").toInt()!=QUrl(gateway).port() ||
+           !gatewayChannel->saveDevice("Gateway HLS de teste"))return 310;
+        const auto gatewayId=gatewayChannel->savedDevices().first().toMap().value("id").toString();
+        gatewayChannel->stop();
+        if(!QTest::qWaitFor([&]{return !gatewayChannel->health()["running"].toBool();},5000) ||
+           !gatewayChannel->openDevice(gatewayId) ||
+           !QTest::qWaitFor([&]{return gatewayChannel->health()["ready"].toBool();},15000) ||
+           !gatewayChannel->cameraDetails().value("gateway").toBool())return 311;
+        gatewayChannel->stop();
+        if(!QTest::qWaitFor([&]{return !gatewayChannel->health()["running"].toBool();},5000) ||
+           !gatewayChannel->forgetDevice(gatewayId))return 312;
+    }
+    if(!QMetaObject::invokeMethod(sourceDialog,"close"))return 268;
     auto identity=wall->findChild<QObject*>("mosaicCameraIdentity");
     const QVariant details=QVariantMap{{"manufacturer","Fixture"},{"model","VC-01"},{"firmware","2.7"}};
     if(!identity || !QMetaObject::invokeMethod(identity,"inspect",Q_ARG(QVariant,details)) ||

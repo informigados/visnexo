@@ -612,7 +612,8 @@ ColumnLayout {
                                     id:method
                                     objectName:"cameraNetworkMethod"
                                     model:["ONVIF","URL de vídeo","TP-Link Tapo · RTSP","Hikvision / HiLook · RTSP",
-                                           "Intelbras / Dahua · RTSP","EZVIZ · RTSP","TP-Link Tapo · Lente teleobjetiva"]
+                                           "Intelbras / Dahua · RTSP","EZVIZ · RTSP","TP-Link Tapo · Lente teleobjetiva",
+                                           "Gateway de vídeo"]
                                     Layout.fillWidth:true
                                     Accessible.name:qsTr("Método de conexão")
                                     onActivated:{address.clear();card.profiles=[];networkFeedback.text=""}
@@ -624,10 +625,12 @@ ColumnLayout {
                                     maximumLength:512
                                     placeholderText:method.currentIndex===0 ? "192.168.1.20:2020" :
                                                     method.currentIndex===1 ? qsTr("RTSP, HTTP ou HTTPS · IP privado sem credenciais") :
+                                                    method.currentIndex===7 ? "http://192.168.1.20/live/index.m3u8" :
                                                     "192.168.1.20:554"
                                     Accessible.name:qsTr("Endereço da câmera ou do gravador")
                                 }
                                 RowLayout {
+                                    visible:method.currentIndex!==7 || address.text.trim().toLowerCase().startsWith("rtsp://")
                                     TextField {
                                         id:localUser
                                         Layout.fillWidth:true; maximumLength:128
@@ -638,6 +641,13 @@ ColumnLayout {
                                         Layout.fillWidth:true; maximumLength:128;echoMode:TextInput.Password
                                         placeholderText:qsTr("Senha local"); Accessible.name:placeholderText
                                     }
+                                }
+                                Label {
+                                    visible:method.currentIndex===7
+                                    Layout.fillWidth:true
+                                    wrapMode:Text.WordWrap
+                                    color:wall.host.muted
+                                    text:qsTr("Use a URL privada do fluxo publicado pelo gateway em RTSP, HTTP ou HTTPS. Cole o link do vídeo, como uma playlist HLS, em vez da página do painel.")
                                 }
                                 RowLayout {
                                     visible:(method.currentIndex>=2 && method.currentIndex<=4) || method.currentIndex===6
@@ -666,12 +676,17 @@ ColumnLayout {
                                             } else networkFeedback.text=qsTr("Confira o endereço local e preencha usuário e senha juntos.")
                                             return
                                         }
-                                        const preset=["","","tapo","hikvision","realmonitor","ezviz","tapo-telephoto"][method.currentIndex]
+                                        const gateway=method.currentIndex===7
+                                        const allowLogin=!gateway || address.text.trim().toLowerCase().startsWith("rtsp://")
+                                        const preset=["","","tapo","hikvision","realmonitor","ezviz","tapo-telephoto","gateway"][method.currentIndex]
                                         if(card.channel.openCameraStream(address.text,preset,channelField.value,
                                                                          method.currentIndex!==5 && secondaryStream.checked,
-                                                                         localUser.text,localPassword.text)){
+                                                                         allowLogin ? localUser.text : "",
+                                                                         allowLogin ? localPassword.text : "")){
                                             setup.close()
-                                        } else networkFeedback.text=qsTr("Confira o endereço local e preencha usuário e senha juntos.")
+                                        } else networkFeedback.text=gateway ?
+                                            qsTr("Confira a URL completa do vídeo em um IP privado. Para HTTP ou HTTPS, use uma saída sem credenciais nem parâmetros.") :
+                                            qsTr("Confira o endereço local e preencha usuário e senha juntos.")
                                     }
                                 }
                             }
@@ -685,7 +700,7 @@ ColumnLayout {
                         Label { visible:card.index===0; text:qsTr("Ajuste o filtro visual do canal 1 no Monitor.") }
                         RowLayout {
                             Btn { text:"Parar fonte"; glyph:"Fechar"; enabled:card.state.running; onClicked:card.channel.stop() }
-                            Btn { text:"Identificação da fonte";glyph:"Sobre"; enabled:!!card.state.frames || card.state.running;onClicked:identity.inspect(card.channel.cameraDetails()) }
+                            Btn { text:"Identificação da fonte";glyph:"Sobre"; enabled:!!card.state.frames || card.state.running;onClicked:identity.inspectLive(card.channel) }
                             Item { Layout.fillWidth:true }
                             Btn { text:"Fechar"; onClicked:setup.close() }
                         }

@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.9.0
+
+- Open private RTSP, HTTP, and HTTPS outputs from external camera gateways through the **Video gateway** option. HLS playlists get longer connection and read timeouts and appear as HLS in source details.
+- Save and reopen gateway sources from the Camera Hub. Live source details show connection status, time to first frame, time since the last frame, reconnection attempts, explicit port, and bitrate when reported.
+
 ## 1.8.0
 
 - Start and pause Mosaic patrols in the regular grid or in full screen. Set a duration of 5 to 120 seconds per page for each camera set and for All channels.

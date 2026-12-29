@@ -27,6 +27,10 @@ bool localStream(const QUrl& url) {
     return url.isValid() && local(QHostAddress(url.host())) && !url.hasFragment()
         && (url.scheme()=="rtsp" || url.scheme()=="http" || url.scheme()=="https");
 }
+bool hlsStream(const QUrl& url) {
+    return (url.scheme()=="http" || url.scheme()=="https") &&
+           url.path().endsWith(".m3u8",Qt::CaseInsensitive);
+}
 bool CameraLogin::valid() const {
     const auto validField=[](const QString& value) {
         return value.size()<=128 && std::none_of(value.begin(),value.end(),[](QChar c){
@@ -48,9 +52,11 @@ QUrl cameraServiceAddress(QString address) {
 }
 QUrl cameraStream(QUrl address,const QString& preset,int channel,bool secondary,const CameraLogin& login) {
     if(!localStream(address) || address.authority().contains('@') ||
-       (address.hasQuery() && (!preset.isEmpty() || address.scheme()!="rtsp")) ||
+       (address.hasQuery() && ((!preset.isEmpty() && preset!="gateway") || address.scheme()!="rtsp")) ||
        address.port()==0 || !login.valid() || (!login.user.isEmpty() && address.scheme()!="rtsp"))return {};
-    if(!preset.isEmpty()){
+    if(preset=="gateway"){
+        if(address.path().isEmpty() || address.path()=="/")return {};
+    } else if(!preset.isEmpty()){
         if(address.scheme()!="rtsp" || (!address.path().isEmpty() && address.path()!="/") ||
            channel<1 || channel>256)return {};
         if(preset=="tapo")address.setPath(secondary ? "/stream2":"/stream1");

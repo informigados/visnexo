@@ -19,11 +19,12 @@ void Studio::stream(QUrl url) {
 bool Studio::openCameraStream(QString address,QString preset,int channel,bool secondary,QString user,QString password) {
     if(searching || timer.isActive())return false;
     address=address.trimmed();
-    if(!preset.isEmpty() && !address.contains("://"))address.prepend("rtsp://");
+    if(!preset.isEmpty() && preset!="gateway" && !address.contains("://"))address.prepend("rtsp://");
     const QUrl url=visnexo::cameraStream(QUrl(address,QUrl::StrictMode),preset,channel,secondary,{user,password});
     if(url.isEmpty())return false;
     visnexo::Source input;
     input.streamUrl=url.toString(QUrl::FullyEncoded);
+    input.videoGateway=preset=="gateway";
     begin(input);
     return true;
 }

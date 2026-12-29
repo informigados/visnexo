@@ -167,7 +167,7 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
     received=presented=retries=analyses=0;
     inferenceMs=0;
     delays.clear();
-    arrival=ended=-1;
+    arrival=ended=firstFrameMs=-1;
     clock.start();
     motion=storageError=false;
     eventCount=0;
@@ -205,7 +205,7 @@ void Studio::begin(visnexo::Source source,QString id,QString name) {
                 bool preview;
                 QString eventName,eventDevice;
                 visnexo::Pipeline config;
-                { std::lock_guard guard(lock); arrival=now; ++received; params=profile; config=pipeline; sensitivity=level; mode=motionMode; preview=thumbnails;
+                { std::lock_guard guard(lock); arrival=now; if(!received)firstFrameMs=now; ++received; params=profile; config=pipeline; sensitivity=level; mode=motionMode; preview=thumbnails;
                     eventName=eventSourceName; eventDevice=eventDeviceId; }
                 if (lastEpoch!=config.epoch) {
                     lastEpoch=config.epoch;
@@ -428,7 +428,7 @@ QStringList Studio::discoveredEndpoints() const {
     return addresses;
 }
 
-QVariantMap Studio::cameraDetails(int profile) const {
+QVariantMap Studio::cameraDetails(int profile) {
     if(profile>=0 && profile>=profiles.size())return {};
     const auto& p=profile>=0 ? profiles.at(profile):currentSource.onvif;
     auto result=p.identity;
@@ -436,17 +436,30 @@ QVariantMap Studio::cameraDetails(int profile) const {
     const auto host=p.media.isEmpty() ? stream.host():p.media.host();
     if(!host.isEmpty()){
         result.insert("address",host);
-        result.insert("protocol",p.media.isEmpty() ? stream.scheme().toUpper():QString("ONVIF"));
+        result.insert("protocol",!p.media.isEmpty() ? QString("ONVIF") :
+            visnexo::hlsStream(stream) ? QString("HLS · ")+stream.scheme().toUpper() : stream.scheme().toUpper());
+        const int port=!p.media.isEmpty() ? p.media.port() : stream.port();
+        if(port>0)result.insert("port",port);
     } else if(profile<0 && !currentSource.expectedName.isEmpty()){
         result.insert("reportedName",currentSource.expectedName);
         result.insert("protocol","USB");
     } else if(profile<0 && !currentSource.path.isEmpty())result.insert("reportedName",QFileInfo(currentSource.path).fileName());
     if(p.width>0 && p.height>0)result.insert("profileSize",QString("%1 × %2").arg(p.width).arg(p.height));
+    if(profile<0 && !stream.isEmpty()){
+        std::lock_guard guard(lock);
+        result.insert("gateway",currentSource.videoGateway);
+        result.insert("connectionState",message);
+        result.insert("reconnects",retries);
+        if(firstFrameMs>=0)result.insert("firstFrameMs",firstFrameMs);
+        if(running && arrival>=0)result.insert("lastFrameAgeMs",std::max<qint64>(0,captureElapsedMs()-arrival));
+    }
     if(profile<0 && images->current.frames){
         const auto& metadata=images->current.metadata;
         result.insert("receivedSize",QString("%1 × %2").arg(metadata.value("inputWidth").toInt())
                                                      .arg(metadata.value("inputHeight").toInt()));
         if(images->current.fps>0)result.insert("receivedFps",images->current.fps);
+        const auto bitrate=metadata.value("bitrateKbps").toDouble();
+        if(bitrate>0)result.insert("bitrateKbps",bitrate);
     }
     return result;
 }

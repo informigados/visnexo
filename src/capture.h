@@ -18,6 +18,7 @@ struct Source {
     QList<StreamProfile> alternatives;
     int startFrame=0;
     bool reviewPlayback=false;
+    bool videoGateway=false;
     bool live() const { return path.isEmpty(); }
 };
 struct Frame {

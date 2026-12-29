@@ -18,9 +18,9 @@ Visnexo running in English with a local demo video and an optional AI detector. 
 
 ## 📥 Install on Windows
 
-Open the [1.8.0 release](https://github.com/informigados/visnexo/releases/tag/v1.8.0) and download `Visnexo-1.8.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
+Open the [1.9.0 release](https://github.com/informigados/visnexo/releases/tag/v1.9.0) and download `Visnexo-1.9.0-windows-x64-setup.exe`. The installer creates shortcuts in the Start menu and on your desktop. It runs under your Windows account and lets you choose the interface language.
 
-For portable use, extract `Visnexo-1.8.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
+For portable use, extract `Visnexo-1.9.0-windows-x64-portable.zip` and run `Visnexo.exe` from the extracted folder. Keep the files together. The release includes `SHA256SUMS.txt` for download verification. The installer is unsigned and Windows may show a SmartScreen notice.
 
 ## 🖥️ What you can do
 
@@ -50,7 +50,22 @@ In **Media → Recordings**, use **Record clip** for durations from 5 seconds to
 
 New recordings show their secondary copy status in the recordings list. **Retry copy** uses the destination saved with the original segment when both the source file and destination are available.
 
-Use **Local network** to discover compatible ONVIF cameras. Select **Source → Connect by address** to enter the private ONVIF IP and port, use a vendor RTSP preset, or provide a custom RTSP URL with device-specific stream parameters. Enter local credentials in the separate fields. ONVIF discovery lists detected endpoints even when a login is required. **Source identification** shows the manufacturer, model, firmware, and stream details when the device reports them. Rename channels independently of saved source names.
+### Camera connections
+
+| Connection | Supported by Visnexo |
+| --- | --- |
+| ONVIF | Discover compatible cameras on the local network or connect by private IPv4 address and port. ONVIF supplies device information and stream profiles when the device reports them. Video uses RTSP. PTZ is available when the selected profile exposes it. |
+| RTSP | Open a video URL on a private IPv4 address. Custom RTSP URLs can include stream parameters. Enter local credentials in the separate fields. Presets are available for compatible Intelbras/Dahua, Hikvision/HiLook, TP-Link Tapo, and EZVIZ devices. Channel and stream options depend on the device. |
+| HTTP or HTTPS | Open a direct video URL on a private IPv4 address, without credentials or query parameters. The endpoint must deliver a video stream that the app can decode. |
+| USB | Open webcams and capture devices that the operating system exposes as cameras. |
+
+Use **Local network** for discovery or **Source → Connect by address** for manual setup. **Source identification** shows manufacturer, model, firmware, and stream details when available. Wi-Fi, Ethernet, and PoE can carry compatible IP camera connections. For coaxial cameras connected to a DVR, use the video channel exposed by the recorder over RTSP or ONVIF.
+
+A remote camera may be reachable through a private routed network, such as a VPN, if it exposes a supported stream. Use its private address for manual setup. JT/T 808 and JT/T 1078 cellular devices require a compatible gateway to make their video available through a supported private stream. Visnexo 1.8.0 has no native receiver for these protocols.
+
+Use **Source → Connect by address → Video gateway** for private gateway outputs, including HLS playlists over HTTP or HTTPS. Paste the media URL after the gateway starts the stream. For HTTP and HTTPS, use an authorized output that works without a dashboard login, API headers, or URL tokens. Enter RTSP credentials separately if required.
+
+After video appears, save the source to reopen it from the Camera Hub. Open **Source identification** from the source controls to check live connection status, time to first frame, time since the last frame, reconnection attempts, and bitrate when reported.
 
 In **Monitoring → Maps**, draw areas, walls, doors, and gates or import a floor plan image. Group plans by property or building and label each floor or sector. Enter the overall width and height in meters to place and size elements precisely. Zoom into large plans and open live channels directly from their markers. The legend distinguishes inactive cameras, live video, reconnection, and errors.
 

@@ -120,7 +120,7 @@ Dialog {
         RowLayout {
             Txt {text:qsTr("Fonte de C")+(hub.slot+1);font.bold:true}
             Btn {text:"Identificação da fonte";glyph:"Sobre";compact:true;enabled:!!hub.current.ready
-                onClicked:identity.inspect(channels[hub.slot].cameraDetails())}
+                onClicked:identity.inspectLive(channels[hub.slot])}
             TextField {id:nameEdit;Layout.fillWidth:true; maximumLength:48;placeholderText:hub.current.ready ? qsTr("Nome para salvar a fonte e seus ajustes"):qsTr("Abra uma fonte no mosaico e aguarde a imagem");enabled:!!hub.current.ready}
             Btn {
                 text:hub.current.registered ? "Atualizar cadastro":"Cadastrar"

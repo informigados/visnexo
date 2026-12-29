@@ -93,6 +93,7 @@ bool Studio::saveDevice(QString name) {
         {"hide",p.hide},{"mask",rect(p.mask)},{"roi",rect(p.roi)},{"confidence",p.confidence},
         {"hz",p.hz},{"label",p.label},{"model",modelIndex},{"mode",motionMode},{"level",level},
         {"filter",profile.filter},{"brightness",profile.brightness},{"contrast",profile.contrast},{"threshold",profile.threshold}};
+    if(s.videoGateway)v["videoGateway"]=true;
     if(!s.onvif.token.isEmpty()){
         v["onvif"]=encodeProfile(s.onvif);
         QVariantList profilesForSensor;
@@ -156,6 +157,7 @@ bool Studio::openDevice(QString id) {
     visnexo::Source s;
     s.path=v["path"].toString();
     s.streamUrl=v["url"].toString();
+    s.videoGateway=!s.streamUrl.isEmpty() && v.value("videoGateway").toBool();
     s.fingerprint=v["usb"].toString();
     s.expectedName=v.take("usbName").toString();
     s.width=v["width"].toInt();
@@ -193,7 +195,11 @@ qint64 Studio::captureElapsedMs() const {
 
 bool Studio::videoStalled() {
     std::lock_guard guard(lock);
-    return running && captureElapsedMs()-std::max<qint64>(arrival,0)>=stalledAfterMs;
+    return captureStalled(captureElapsedMs()-std::max<qint64>(arrival,0));
+}
+bool Studio::captureStalled(qint64 gap) const {
+    const bool openingHls=arrival<0 && visnexo::hlsStream(QUrl(currentSource.streamUrl));
+    return running && gap>=(openingHls ? visnexo::hlsOpenTimeoutMs : stalledAfterMs);
 }
 
 QVariantMap Studio::health() {
@@ -208,7 +214,7 @@ QVariantMap Studio::health() {
     data.insert(QVariantMap{{"channel",channel},{"running",running},{"elapsedMs",elapsed},
         {"received",received},{"delivered",presented},{"skipped",skipped},{"retries",retries},
         {"captureFps",rate(received)},{"deliveryFps",rate(presented)},{"p50Ms",percentile(50)},{"p95Ms",percentile(95)},
-        {"gapMs",gap},{"stalled",running && gap>=stalledAfterMs},{"ai",aiEnabled},{"analyses",analyses},
+        {"gapMs",gap},{"stalled",captureStalled(gap)},{"ai",aiEnabled},{"analyses",analyses},
         {"inferenceMs",inferenceMs},{"masked",pipeline.hide},{"storageError",storageError},
         {"ready",bool(images->current.frames)},{"registered",!deviceId.isEmpty()}});
     return data;

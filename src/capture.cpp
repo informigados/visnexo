@@ -78,8 +78,10 @@ Reader openDevice(const Source& s,CaptureFormat& format) {
     format={};
     auto stream = std::make_shared<cv::VideoCapture>();
     if (!s.streamUrl.isEmpty()) {
+        const bool hls=hlsStream(QUrl(s.streamUrl));
         if (!stream->open(s.streamUrl.toStdString(),cv::CAP_FFMPEG,
-                          {cv::CAP_PROP_OPEN_TIMEOUT_MSEC,5000,cv::CAP_PROP_READ_TIMEOUT_MSEC,4000}))
+                          {cv::CAP_PROP_OPEN_TIMEOUT_MSEC,hls ? hlsOpenTimeoutMs : 5000,
+                           cv::CAP_PROP_READ_TIMEOUT_MSEC,hls ? 10000 : 4000}))
             return {};
     } else if (s.live()) {
         int index=s.camera;
